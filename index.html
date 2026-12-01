@@ -87,7 +87,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;background:var(--soft);color:var(--acc)}
 .pill.warn{background:none;border:1px solid var(--line);color:var(--mute)}
 /* TODAY */
-.hello{margin:0 0 18px}
+.hello{margin:0 0 16px}
 .hello p{margin:0;color:var(--mute);font-size:14px}
 .hello h1{font:800 clamp(28px,4.5vw,38px)/1.1 Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:4px 0 0;text-wrap:balance}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:0 0 22px}
@@ -1004,6 +1004,14 @@ function renderHome(){
   const hello=el("div","hello");
   hello.append(el("p",null,now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})),el("h1",null,h<5?"Up late? One word, then sleep.":h<12?"Good morning.":h<18?"Good afternoon.":"Good evening."));
   T.append(hello);
+  // search right on Today
+  const f=el("form","search");f.setAttribute("role","search");f.autocomplete="off";f.style.marginBottom="20px";
+  f.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+  const qi=el("input");qi.type="text";qi.placeholder="Type any word";qi.maxLength=40;qi.spellcheck=false;qi.setAttribute("autocapitalize","none");qi.setAttribute("autocorrect","off");qi.setAttribute("enterkeyhint","go");qi.setAttribute("aria-label","Word");
+  const go=el("button","go");go.type="submit";go.disabled=true;go.setAttribute("aria-label","Explain word");go.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  qi.oninput=()=>{go.disabled=!qi.value.trim()};
+  f.onsubmit=e=>{e.preventDefault();if(qi.value.trim())lookup(qi.value)};
+  f.append(qi,go);T.append(f);
   // this week
   const wk=el("div","week");const set=new Set(saved.days);const start=new Date();start.setDate(start.getDate()-((start.getDay()+6)%7));
   for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const isNow=ymd(d)===ymd(now);const c=el("div",isNow?"now":"");c.append(document.createTextNode("MTWTFSS"[i]));c.append(el("i",(set.has(ymd(d))?"on":"")+(isNow?" now":"")));c.title=ymd(d);wk.append(c)}
