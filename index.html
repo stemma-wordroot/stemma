@@ -125,6 +125,10 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 /* SEARCH */
 .backd{display:flex;align-items:center;gap:8px;height:44px;margin:0 0 14px;padding:0 16px 0 12px;border-radius:22px;background:var(--ink);color:var(--bg);font-size:14px}
 .backd::before{content:"←";font-size:16px}
+.dbar{position:fixed;z-index:29;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 40px));display:flex;gap:8px;padding:8px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+.dbar button{flex:1;padding:0 12px}
+body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+@media(max-width:600px){.dbar{bottom:calc(74px + env(safe-area-inset-bottom))}}
 .search{display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 16px;border:1px solid transparent;border-radius:16px;background:var(--wash);transition:border-color .15s,background .15s}
 .search:focus-within{background:var(--bg);border-color:var(--ink)}
 .search>svg{width:20px;height:20px;flex:none;color:var(--mute)}
@@ -441,6 +445,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
   </div>
   <footer><span>Stemma</span><a href="privacy.html">Privacy</a><button type="button" class="text" id="wipe" style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Erase my data on this device</button><span>Explanations are AI-written and double-checked. Tap “Something wrong?” if you spot a mistake.</span></footer>
 </div>
+<div class="dbar" id="dBar" hidden><button type="button" class="ghost" id="dBack">Back to Daily 5</button><button type="button" id="dNext">Next word</button></div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Root" tabindex="-1" hidden></div>
 
@@ -737,8 +742,7 @@ function renderHanja(d){
 }
 function setKo(on,hj){
   const koNew=on&&!koOn,hjNew=on&&hj&&(!hjOn||koNew);
-  koOn=on;hjOn=hj;$("koOn").checked=on;$("hjOn").checked=hj;
-  $("hjWrap").setAttribute("aria-disabled",!on);$("hjOn").disabled=!on;
+  koOn=on;hjOn=hj;$("koOn").checked=on;$("hjOn").checked=on&&hj;
   saved.ko=on;saved.hanja=hj;store.set(saved);
   if(current)render(current,true);renderTray();renderRoots();renderResult();
   if(koNew)typeIn([...document.querySelectorAll("#vS .pt .k"),$("ko"),...document.querySelectorAll("#exl:not([hidden]) .exk")]);
@@ -1438,8 +1442,8 @@ function renderHome(){
   // numbers
   const nums=el("div","nums");
   const n=(v,l)=>{const d=el("div","num");d.append(el("b",null,String(v)),el("span",null,l));return d};
-  nums.append(n(weekWords(),"words this week"),n(roots.size,"roots saved"),n(mastered(),"mastered"));
-  T.append(nums);
+  [[weekWords(),"words this week"],[roots.size,"roots saved"],[mastered(),"mastered"]].forEach(([v,l])=>{if(v>0)nums.append(n(v,l))});
+  if(nums.children.length)T.append(nums);
 }
 function refreshBadges(){$("dDot").hidden=dailyDone();$("rDot").hidden=!dueList().length}
 
@@ -1450,8 +1454,11 @@ function setMode(m){
   for(const k in map){$(map[k][0]).hidden=k!==m;$(map[k][1]).setAttribute("aria-selected",k===m)}
   if(m==="T")renderHome();
   if(m==="R"){drawReview();renderRoots()}
-  if(m==="S"){fitParse($("parse"));const B=$("backD"),on=fromDaily&&playing&&dq;B.hidden=!on;if(on)B.textContent="Back to Daily 5 · word "+(dq.i+1)+" of "+dq.cards.length}
+  if(m==="S"){fitParse($("parse"));$("backD").hidden=true}
   if(m!=="S")fromDaily=false;
+  const dOn=!!(m==="S"&&fromDaily&&playing&&dq);$("dBar").hidden=!dOn;document.body.classList.toggle("dnav",dOn);
+  if(dOn)$("dNext").textContent=dq.i+1>=dq.cards.length?"See my score":"Next word ("+(dq.i+2)+"/"+dq.cards.length+")";
+  document.querySelector("footer").hidden=m!=="S";
   const h={T:"",S:"#search",R:"#roots"}[m];if(location.hash!==h){try{history.replaceState(null,"",h||location.pathname+location.search)}catch(e){}}
   if(changed)window.scrollTo({top:0});
 }
@@ -1543,6 +1550,8 @@ document.addEventListener("keydown",e=>{
 
 /* ---------- wiring ---------- */
 $("backD").onclick=()=>{fromDaily=false;setMode("T")};
+$("dBack").onclick=()=>{fromDaily=false;setMode("T")};
+$("dNext").onclick=()=>{fromDaily=false;setMode("T");const n=$("today").querySelector("[data-next]");if(n)n.click()};
 $("home").onclick=()=>{playing=false;setMode("T")};
 $("tabT").onclick=()=>{if(mode==="T"&&playing){playing=false}setMode("T")};$("tabS").onclick=()=>setMode("S");$("tabR").onclick=()=>setMode("R");
 const hashMode=()=>location.hash==="#roots"?"R":location.hash==="#search"?"S":"T";
@@ -1559,7 +1568,7 @@ $("shuffle").onclick=()=>{
   if(!reduce&&$("bprev").animate)$("bprev").animate([{transform:"scale(.98)"},{transform:"none"}],{duration:250});
 };
 $("koOn").addEventListener("change",e=>setKo(e.target.checked,hjOn));
-$("hjOn").addEventListener("change",e=>setKo(koOn,e.target.checked));
+$("hjOn").addEventListener("change",e=>{if(e.target.checked&&!koOn)setKo(true,true);else setKo(koOn,e.target.checked)});
 $("exOn").addEventListener("change",e=>{const on=e.target.checked;setEx(on);saved.examples=on;store.set(saved);if(on&&!reduce){const L=$("exl");L.classList.remove("drop");void L.offsetWidth;L.classList.add("drop")}});
 $("copy").addEventListener("click",async()=>{
   if(!current)return;const d=current;
@@ -1581,7 +1590,7 @@ async function loadWords(){
 
 applyTheme();
 setEx(saved.examples!==false);
-$("koOn").checked=koOn;$("hjOn").checked=hjOn;$("hjOn").disabled=!koOn;$("hjWrap").setAttribute("aria-disabled",!koOn);
+$("koOn").checked=koOn;$("hjOn").checked=koOn&&hjOn;
 new ResizeObserver(()=>fitParse($("parse"))).observe($("parse"));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitParse($("parse")));
 renderRecent();
