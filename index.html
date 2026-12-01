@@ -89,6 +89,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 /* TODAY */
 .hello{margin:0 0 16px}
 .hello p{margin:0;color:var(--mute);font-size:14px}
+.hello .sub{margin:8px 0 0;font-size:16px;color:var(--ink2);max-width:46ch}
 .hello h1{font:800 clamp(28px,4.5vw,38px)/1.1 Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:4px 0 0;text-wrap:balance}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:0 0 22px}
 .week div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
@@ -132,7 +133,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .card{border-top:1px solid var(--line);margin-top:10px;padding-top:clamp(24px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:clamp(24px,4vw,56px)}
 .intro{border-top:1px solid var(--line);margin-top:10px;padding-top:28px;max-width:560px}
 .intro p{margin:0 0 14px;font-size:17px;color:var(--ink2)}
-.busy .pic,.busy .notes{opacity:.4;transition:opacity .2s}
+.busy .pic,.busy .notes,.busy .eq,.busy .keep,.busy .hanja,.busy .now,.busy .meta{display:none}
 .meta{color:var(--mute);font-size:15px;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .parse{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 0;margin:8px 0 22px}
 .pt{display:flex;flex-direction:column;padding-inline:.1em;width:min-content;animation:pull .6s cubic-bezier(.2,.7,.2,1) both;border-radius:8px}
@@ -150,6 +151,17 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .skel i{height:clamp(60px,8vw,88px);border-radius:12px;background:var(--wash);animation:shimmer 1.2s ease-in-out infinite alternate}
 .skel i:nth-child(1){width:28%}.skel i:nth-child(2){width:22%;animation-delay:.15s}.skel i:nth-child(3){width:18%;animation-delay:.3s}
 @keyframes shimmer{from{opacity:1}to{opacity:.45}}
+.wait{margin:0 0 24px;max-width:520px}
+.steps{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:9px}
+.steps li{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:15px}
+.steps li::before{content:"";width:10px;height:10px;border-radius:5px;background:var(--wash2);flex:none;transition:background .3s}
+.steps li.on{color:var(--ink);font-weight:600}.steps li.on::before{background:var(--root);animation:shimmer .7s ease-in-out infinite alternate}
+.steps li.done{color:var(--ink2)}.steps li.done::before{background:var(--acc)}
+.teaser{background:var(--wash);border-radius:16px;padding:16px 18px;animation:rise .4s ease both}
+.teaser .k{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 4px}
+.teaser .tq{font:600 19px/1.35 Manrope,Inter,sans-serif;margin:0 0 12px;text-wrap:balance}
+.teaser .chip{background:var(--bg)}
+.teaser .ans{margin:0;font-size:15px;color:var(--ink2)}
 .now{font-size:19px;line-height:1.5;font-weight:500;margin:0;max-width:44ch;text-wrap:pretty}
 .ko{color:var(--mute);margin:2px 0 0}.ko:empty{display:none}
 .eq{font:600 20px/1.35 Manrope,Inter,sans-serif;margin:22px 0 20px;text-wrap:balance}
@@ -333,6 +345,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
         <div class="meta" id="meta"></div>
         <div class="parse" id="parse"></div>
         <div class="skel" id="skel" hidden><i></i><i></i><i></i></div>
+        <div class="wait" id="wait" hidden aria-live="polite"></div>
         <p class="now" id="gist"></p>
         <p class="ko" id="ko"></p>
         <p class="eq" id="eq"></p>
@@ -395,7 +408,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <button type="button" id="instGo" hidden>Install</button>
     <button type="button" class="xx" id="instX" aria-label="Dismiss">✕</button>
   </div>
-  <footer><span>Stemma</span><a href="privacy.html">Privacy</a><span>Explanations are AI-written and double-checked. Tap “Something wrong?” if you spot a mistake.</span></footer>
+  <footer><span>Stemma</span><a href="privacy.html">Privacy</a><button type="button" class="text" id="wipe" style="height:auto;font-size:13px;color:var(--mute)">Erase my data on this device</button><span>Explanations are AI-written and double-checked. Tap “Something wrong?” if you spot a mistake.</span></footer>
 </div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Root" tabindex="-1" hidden></div>
@@ -730,6 +743,7 @@ function renderEx(d){
 function renderRecent(){
   const R=$("recent");R.replaceChildren();if(!saved.recent.length)return;R.append(el("span",null,"Recent"));
   saved.recent.slice(0,8).forEach(w=>R.appendChild(btn("chip",w,()=>lookup(w))));
+  const c=btn("text","Clear",()=>{saved.recent=[];persistLocal();renderRecent()});c.style.height="32px";c.style.fontSize="13px";c.style.color="var(--mute)";c.setAttribute("aria-label","Clear recent words");R.append(c);
 }
 function renderSugg(){
   const v=norm($("q").value);
@@ -743,14 +757,56 @@ function renderSugg(){
 function remember(w){saved.recent=[w,...saved.recent.filter(x=>x!==w)].slice(0,12);persistLocal();renderRecent()}
 function skeleton(on){if(on){$("card").hidden=false;$("intro").hidden=true}$("skel").hidden=!on;$("parse").hidden=on;$("card").classList.toggle("busy",on);if(on){$("gist").textContent="";$("meta").replaceChildren();$("ko").textContent=""}}
 
+/* ---------- something worth waiting for (first lookup of a new word) ---------- */
+const PREFIXES=[["ambi","both"],["ante","before"],["anti","against"],["auto","self"],["bene","good, well"],["circum","around"],["contra","against"],["extra","beyond"],["hyper","over, too much"],["hypo","under"],["inter","between"],["intra","within"],["micro","small"],["mono","one"],["multi","many"],["omni","all"],["peri","around"],["poly","many"],["post","after"],["pre","before"],["semi","half"],["sub","under"],["super","above"],["syn","together"],["sym","together"],["tele","far"],["trans","across"],["tri","three"],["uni","one"],["mal","bad"]];
+const FACTS=[
+ ["companion","com (with) + panis (bread): someone you share bread with."],
+ ["disaster","dis (bad) + astro (star): an event under an unlucky star."],
+ ["muscle","From Latin musculus, “little mouse”. Flex your arm and watch it move."],
+ ["hippopotamus","Greek hippos (horse) + potamos (river): a river horse."],
+ ["dinosaur","Greek deinos (terrible) + sauros (lizard): a terrible lizard."],
+ ["breakfast","break + fast: the meal that ends the night's fast."],
+ ["window","Old Norse vindauga: wind + eye, a hole that lets the wind in."],
+ ["alphabet","alpha + beta, the first two letters of the Greek alphabet."],
+ ["nice","Once meant “foolish”, from Latin nescius, “not knowing”."],
+ ["clue","From clew, a ball of thread, like the one that led Theseus out of the maze."],
+ ["salary","From Latin salarium, linked to sal, “salt”."],
+ ["telephone","tele (far) + phone (sound): sound from far away."]];
+let waitT=[];
+function waitStop(){waitT.forEach(t=>{clearTimeout(t);clearInterval(t)});waitT=[];$("wait").hidden=true;$("wait").replaceChildren()}
+function waitStart(w){
+  waitStop();const W=$("wait");W.hidden=false;
+  const st=el("ol","steps");["Splitting it into roots","Writing a memory trick","Double-checking every fact"].forEach((t,i)=>st.append(el("li",i?"":"on",t)));W.append(st);
+  const mark=i=>[...st.children].forEach((li,j)=>{li.className=j<i?"done":j===i?"on":""});
+  waitT.push(setTimeout(()=>mark(1),7000),setTimeout(()=>mark(2),15000));
+  const box=el("div","teaser");W.append(box);
+  const p=PREFIXES.filter(([x])=>w.startsWith(x)&&w.length>=x.length+3).sort((a,b)=>b[0].length-a[0].length)[0];
+  if(p)prefixQuiz(box,w,p);else factRotate(box,w);
+}
+function prefixQuiz(box,w,[x,m]){
+  box.append(el("p","k","While you wait"),el("p","tq","The prefix "+x+"- usually means…"));
+  const wrong=[...new Set(PREFIXES.map(q=>q[1]).filter(v=>v!==m))];const g=el("div","chips");
+  shuffle([m,...shuffle(wrong).slice(0,2)]).forEach(o=>g.append(btn("chip",o,()=>{
+    const ok=o===m;buzz(ok);
+    g.replaceWith(el("p","ans",(ok?"Yes! ":"Close. ")+x+"- usually means “"+m+"”. Let's see if “"+w+"” really uses it."));
+    waitT.push(setTimeout(()=>{if(!$("wait").hidden){box.replaceChildren();factRotate(box,w)}},5000));
+  })));
+  box.append(g);
+}
+function factRotate(box,w){
+  const list=shuffle(FACTS.filter(f=>f[0]!==w));let i=0;
+  const show=()=>{const [word,t]=list[i++%list.length];box.replaceChildren(el("p","k","Did you know?"),el("p","tq",word),el("p","ans",t));if(!reduce&&box.animate)box.animate([{opacity:0},{opacity:1}],{duration:300})};
+  show();waitT.push(setInterval(show,7000));
+}
+
 async function lookup(raw){
   const w=norm(raw);
   if(!w||busy)return;
   setMode("S");$("q").value=w;
   if(!/^[a-z][a-z' .\/-]{0,39}$/.test(w)){status("st","Use English letters only, one word or short phrase.",true);return}
   if(cache[w]){render(cache[w]);remember(w);status("st","");addFound([w]);markActive();window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});return}
-  busy=true;$("go").disabled=true;skeleton(true);status("st","Taking “"+w+"” apart…");
-  const slow=setTimeout(()=>{if(busy)status("st","Double-checking the roots… new words take a few seconds the first time.")},7000);
+  busy=true;$("go").disabled=true;skeleton(true);
+  status("st","");waitStart(w);
   try{
     const d=await api({type:"explain",word:w});
     if(!d||typeof d!=="object")throw{};
@@ -759,7 +815,7 @@ async function lookup(raw){
     const key=txt(d.word).toLowerCase()||w;
     fixParts(d);keepCard(key,d);cache[w]=d;skeleton(false);render(d);remember(key);status("st","");addFound([key]);markActive();
   }catch(e){skeleton(false);if(current)render(current,true);else{$("card").hidden=true;$("intro").hidden=false}status("st",errMsg(e,"break down “"+w+"”"),true)}
-  finally{clearTimeout(slow);busy=false;$("go").disabled=!$("q").value.trim();$("q").blur()}
+  finally{waitStop();busy=false;$("go").disabled=!$("q").value.trim();$("q").blur()}
 }
 
 /* ---------- share as image ---------- */
@@ -1003,12 +1059,40 @@ function dailyResult(fresh){
 }
 
 /* ---------- Today ---------- */
+/* Today's headline: changes with the time of day, and a new one each day */
+function doneLine(){
+  const rec=dailyRec(),right=rec.marks.filter(Boolean).length,n=rec.marks.length,k=dailyStreak();
+  if(right===n&&k>=2)return "Perfect score, "+k+" days running. You're getting good at this.";
+  if(right===n)return "All "+n+" right. Nicely done.";
+  if(k>=3)return k+" days in a row. This is turning into a habit.";
+  if(k===2)return "Two days in a row. Nice start.";
+  if(right>=3)return right+" out of "+n+" today. Solid work.";
+  return "You showed up today. That's what counts.";
+}
+const HELLO={
+  night:["Up late with a word on your mind?","Can't sleep? Let's look something up.","The quiet hours are good for curious minds."],
+  morning:["Morning. What word's been on your mind?","Coffee and a few good words?","Fresh start. What shall we dig into?"],
+  afternoon:["How's your afternoon going?","Got a minute for a word or two?","Afternoon break? Let's find some roots."],
+  evening:["How was your day?","Winding down with a word or two?","Evening. Anything you've been meaning to look up?"]};
+function pick(list){const d=new Date();return list[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%list.length]}
+function greeting(h){
+  if(dailyDone())return doneLine();
+  return pick(h<5?HELLO.night:h<12?HELLO.morning:h<18?HELLO.afternoon:HELLO.evening);
+}
+function subLine(){
+  if(dailyDone())return "";
+  const k=streak(),due=dueList().length;
+  if(!saved.found.length)return "Type any word to see where it comes from, or try today's five below.";
+  if(k>=2)return "You're on a "+k+"-day streak. Today's five will keep it going.";
+  if(due)return (due===1?"One of your roots is":due+" of your roots are")+" ready for a quick review.";
+  return "Welcome back. Today's five words are ready when you are.";
+}
 function renderHome(){
   if(playing){if(dq)drawDaily();return}
   const T=$("today");T.replaceChildren();
   const now=new Date(),h=now.getHours();
   const hello=el("div","hello");
-  hello.append(el("p",null,now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})),el("h1",null,h<5?"Up late? One word, then sleep.":h<12?"Good morning.":h<18?"Good afternoon.":"Good evening."));
+  hello.append(el("p",null,now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})),el("h1",null,greeting(h)));{const sl=subLine();if(sl)hello.append(el("p","sub",sl))}
   T.append(hello);
   // search right on Today
   const f=el("form","search");f.setAttribute("role","search");f.autocomplete="off";f.style.marginBottom="20px";
@@ -1073,6 +1157,14 @@ function maybeInstall(){
 }
 $("instGo").onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("inst").hidden=true};
 $("instX").onclick=()=>{saved.instX=true;store.set(saved);$("inst").hidden=true};
+
+/* ---------- erase everything on this device (shared computers) ---------- */
+$("wipe").onclick=()=>{
+  const b=$("wipe");
+  if(b.dataset.sure){try{localStorage.removeItem("stemma")}catch(e){}location.reload();return}
+  b.dataset.sure="1";b.textContent="Tap again to erase recent words, saved roots and progress";b.style.color="var(--err)";
+  setTimeout(()=>{delete b.dataset.sure;b.textContent="Erase my data on this device";b.style.color="var(--mute)"},4000);
+};
 
 /* ---------- report a mistake ---------- */
 $("repBtn").onclick=()=>{$("rep").hidden=!$("rep").hidden;if(!$("rep").hidden)$("repTxt").focus()};
