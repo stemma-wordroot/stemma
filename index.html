@@ -130,6 +130,8 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 18px;margin-top:12px}
 .opts{display:flex;flex-wrap:wrap;gap:0 18px}
 .card{border-top:1px solid var(--line);margin-top:10px;padding-top:clamp(24px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:clamp(24px,4vw,56px)}
+.intro{border-top:1px solid var(--line);margin-top:10px;padding-top:28px;max-width:560px}
+.intro p{margin:0 0 14px;font-size:17px;color:var(--ink2)}
 .busy .pic,.busy .notes{opacity:.4;transition:opacity .2s}
 .meta{color:var(--mute);font-size:15px;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .parse{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 0;margin:8px 0 22px}
@@ -322,7 +324,11 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
       </div>
     </div>
     <div class="status" id="st" role="status" aria-live="polite"></div>
-    <article class="card" id="card">
+    <div class="intro" id="intro" hidden>
+      <p>Type any English word above. Stemma splits it into its roots, explains each one, and gives you a trick to remember it.</p>
+      <div class="chips" id="tryChips"><span>Try</span></div>
+    </div>
+    <article class="card" id="card" hidden>
       <div class="head">
         <div class="meta" id="meta"></div>
         <div class="parse" id="parse"></div>
@@ -477,7 +483,7 @@ const $=id=>document.getElementById(id);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store={get(){try{return JSON.parse(localStorage.getItem("stemma")||"{}")}catch(e){return{}}},set(v){try{localStorage.setItem("stemma",JSON.stringify(v))}catch(e){}}};
 let saved=store.get();
-saved.cards=saved.cards||{};saved.recent=saved.recent||["telescope","benevolent","transparent"];saved.roots=saved.roots||{};
+saved.cards=saved.cards||{};saved.recent=saved.recent||[];if(!saved.clean1){saved.recent=saved.recent.filter(w=>!["telescope","benevolent","transparent"].includes(w));saved.clean1=true}saved.roots=saved.roots||{};
 saved.days=saved.days||[];saved.found=saved.found||[];saved.daily=saved.daily||{};saved.hist=saved.hist||{};
 const cache=Object.assign({},PRESETS,saved.cards);
 const DAY=864e5,GAPS=[1,2,4,7,15,30];
@@ -694,7 +700,7 @@ function setKo(on,hj){
   if(mode==="T")renderHome();
 }
 function render(d,quiet){
-  fixParts(d);current=d;$("rep").hidden=true;
+  fixParts(d);current=d;$("rep").hidden=true;$("card").hidden=false;$("intro").hidden=true;
   const M=$("meta");M.replaceChildren(document.createTextNode([txt(d.pos),txt(d.ipa)].filter(Boolean).join("  ·  ")));
   if(d._checked)M.append(el("span","pill","✓ human-checked"));
   if(d._unsure)M.append(el("span","pill warn","not double-checked yet"));
@@ -722,7 +728,7 @@ function renderEx(d){
     L.appendChild(li)});
 }
 function renderRecent(){
-  const R=$("recent");R.replaceChildren(el("span",null,"Recent"));
+  const R=$("recent");R.replaceChildren();if(!saved.recent.length)return;R.append(el("span",null,"Recent"));
   saved.recent.slice(0,8).forEach(w=>R.appendChild(btn("chip",w,()=>lookup(w))));
 }
 function renderSugg(){
@@ -735,7 +741,7 @@ function renderSugg(){
   hits.forEach(w=>R.appendChild(btn("chip",w,()=>lookup(w))));
 }
 function remember(w){saved.recent=[w,...saved.recent.filter(x=>x!==w)].slice(0,12);persistLocal();renderRecent()}
-function skeleton(on){$("skel").hidden=!on;$("parse").hidden=on;$("card").classList.toggle("busy",on);if(on){$("gist").textContent="";$("meta").replaceChildren();$("ko").textContent=""}}
+function skeleton(on){if(on){$("card").hidden=false;$("intro").hidden=true}$("skel").hidden=!on;$("parse").hidden=on;$("card").classList.toggle("busy",on);if(on){$("gist").textContent="";$("meta").replaceChildren();$("ko").textContent=""}}
 
 async function lookup(raw){
   const w=norm(raw);
@@ -748,11 +754,11 @@ async function lookup(raw){
   try{
     const d=await api({type:"explain",word:w});
     if(!d||typeof d!=="object")throw{};
-    if(d.error){skeleton(false);if(current)render(current,true);status("st","“"+w+"” doesn't look like an English word: "+txt(d.error),true);return}
+    if(d.error){skeleton(false);if(current)render(current,true);else{$("card").hidden=true;$("intro").hidden=false}status("st","“"+w+"” doesn't look like an English word: "+txt(d.error),true);return}
     if(!goodCard(d))throw{};
     const key=txt(d.word).toLowerCase()||w;
     fixParts(d);keepCard(key,d);cache[w]=d;skeleton(false);render(d);remember(key);status("st","");addFound([key]);markActive();
-  }catch(e){skeleton(false);if(current)render(current,true);status("st",errMsg(e,"break down “"+w+"”"),true)}
+  }catch(e){skeleton(false);if(current)render(current,true);else{$("card").hidden=true;$("intro").hidden=false}status("st",errMsg(e,"break down “"+w+"”"),true)}
   finally{clearTimeout(slow);busy=false;$("go").disabled=!$("q").value.trim();$("q").blur()}
 }
 
@@ -1129,7 +1135,8 @@ $("koOn").checked=koOn;$("hjOn").checked=hjOn;$("hjOn").disabled=!koOn;$("hjWrap
 new ResizeObserver(()=>fitParse($("parse"))).observe($("parse"));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitParse($("parse")));
 renderRecent();
-render(cache[saved.recent[0]]||PRESETS.telescope);
+["benevolent","telescope","transparent"].forEach(w=>$("tryChips").append(btn("chip",w,()=>lookup(w))));
+if(saved.recent.length&&cache[saved.recent[0]])render(cache[saved.recent[0]]);else $("intro").hidden=false;
 renderTray();renderStreak();refreshBadges();
 setMode(hashMode());
 loadWords();
