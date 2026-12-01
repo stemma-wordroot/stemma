@@ -366,9 +366,9 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     </form>
     <div class="bar">
       <div class="chips" id="recent"></div>
-      <div class="opts">
+      <div class="opts" id="koOpts">
         <label class="sw"><input type="checkbox" role="switch" id="koOn"><span class="track" aria-hidden="true"><span class="knob">가</span></span><span>한국어 뜻</span></label>
-        <label class="sw" id="hjWrap"><input type="checkbox" role="switch" id="hjOn"><span class="track" aria-hidden="true"><span class="knob">漢</span></span><span>한자 비교</span></label>
+        <label class="sw" id="hjWrap"><input type="checkbox" role="switch" id="hjOn"><span class="track" aria-hidden="true"><span class="knob">漢</span></span><span>한자</span></label>
       </div>
     </div>
     <div class="status" id="st" role="status" aria-live="polite"></div>
@@ -446,7 +446,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <button type="button" id="instGo" hidden>Install</button>
     <button type="button" class="xx" id="instX" aria-label="Dismiss">✕</button>
   </div>
-  <footer><span>Stemma</span><a href="privacy.html">Privacy</a><button type="button" class="text" id="wipe" style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Erase my data on this device</button><span>Explanations are AI-written and double-checked. Tap “Something wrong?” if you spot a mistake.</span></footer>
+  <footer><span>Stemma</span><a href="privacy.html">Privacy</a><button type="button" class="text" id="koShow" hidden style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Korean meanings (한국어 뜻)</button><button type="button" class="text" id="wipe" style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Erase my data on this device</button><span>Explanations are AI-written and double-checked. Tap “Something wrong?” if you spot a mistake.</span></footer>
 </div>
 <div class="dbar" id="dBar" hidden><button type="button" class="ghost" id="dBack">Back to Daily 5</button><button type="button" id="dNext">Next word</button></div>
 <div class="scrim" id="scrim" hidden></div>
@@ -539,7 +539,7 @@ saved.cards=saved.cards||{};saved.recent=saved.recent||[];if(!saved.clean1){save
 saved.days=saved.days||[];saved.found=saved.found||[];saved.daily=saved.daily||{};saved.hist=saved.hist||{};
 const cache=Object.assign({},PRESETS,saved.cards);
 const DAY=864e5,GAPS=[1,2,4,7,15,30];
-let koOn=!!saved.ko,hjOn=saved.hanja!==false,current=null,busy=false,tray=[],roots=new Map(Object.entries(saved.roots)),mode="T";
+let koOn=!!saved.ko,hjOn=saved.hanja===true||(saved.hanja===undefined&&!!saved.ko),current=null,busy=false,tray=[],roots=new Map(Object.entries(saved.roots)),mode="T";
 let COMMON=new Set(),WORDS_C=[],WORDS_M=[],POOL=[];
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const NP=NATIVE?(window.Capacitor.Plugins||{}):{};
@@ -729,7 +729,7 @@ function renderKeep(){const K=$("keep");K.replaceChildren();if(current)K.append(
 function renderHanja(d){
   const H=$("hanja");H.replaceChildren();H.classList.remove("stamp");
   const h=d&&d.hanja;
-  if(!koOn||!hjOn||!h||!Array.isArray(h.chars)||!h.chars.length){H.hidden=true;return}
+  if(!hjOn||!h||!Array.isArray(h.chars)||!h.chars.length){H.hidden=true;return}
   ensureSerif();H.hidden=false;
   H.append(el("h3",null,"한자로 보면"));
   const row=el("div","hj"),parts=d.parts||[];
@@ -744,8 +744,8 @@ function renderHanja(d){
   if(txt(h.note)){const n=el("p","note",h.note);n.style.marginTop="6px";H.append(n)}
 }
 function setKo(on,hj){
-  const koNew=on&&!koOn,hjNew=on&&hj&&(!hjOn||koNew);
-  koOn=on;hjOn=hj;$("koOn").checked=on;$("hjOn").checked=on&&hj;
+  const koNew=on&&!koOn,hjNew=hj&&!hjOn;
+  koOn=on;hjOn=hj;$("koOn").checked=on;$("hjOn").checked=hj;
   saved.ko=on;saved.hanja=hj;store.set(saved);
   if(current)render(current,true);renderTray();renderRoots();renderResult();
   if(koNew)typeIn([...document.querySelectorAll("#vS .pt .k"),$("ko"),...document.querySelectorAll("#exl:not([hidden]) .exk")]);
@@ -1571,7 +1571,7 @@ $("shuffle").onclick=()=>{
   if(!reduce&&$("bprev").animate)$("bprev").animate([{transform:"scale(.98)"},{transform:"none"}],{duration:250});
 };
 $("koOn").addEventListener("change",e=>setKo(e.target.checked,hjOn));
-$("hjOn").addEventListener("change",e=>{if(e.target.checked&&!koOn)setKo(true,true);else setKo(koOn,e.target.checked)});
+$("hjOn").addEventListener("change",e=>setKo(koOn,e.target.checked));
 $("exOn").addEventListener("change",e=>{const on=e.target.checked;setEx(on);saved.examples=on;store.set(saved);if(on&&!reduce){const L=$("exl");L.classList.remove("drop");void L.offsetWidth;L.classList.add("drop")}});
 $("copy").addEventListener("click",async()=>{
   if(!current)return;const d=current;
@@ -1593,7 +1593,12 @@ async function loadWords(){
 
 applyTheme();
 setEx(saved.examples!==false);
-$("koOn").checked=koOn;$("hjOn").checked=koOn&&hjOn;
+$("koOn").checked=koOn;$("hjOn").checked=hjOn;
+/* Korean toggles: shown to Korean-language or Korea-based users, or anyone who asks for them */
+const KO_USER=(navigator.languages||[navigator.language||""]).some(l=>/^ko\b/i.test(l))||(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone==="Asia/Seoul"}catch(e){return false}})();
+function koVisibility(){const on=KO_USER||!!saved.ko||!!saved.hanja||!!saved.showKo;$("koOpts").hidden=!on;$("koShow").hidden=on}
+koVisibility();
+$("koShow").onclick=()=>{saved.showKo=true;store.set(saved);koVisibility()};
 new ResizeObserver(()=>fitParse($("parse"))).observe($("parse"));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitParse($("parse")));
 renderRecent();
