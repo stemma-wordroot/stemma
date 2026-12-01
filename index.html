@@ -385,6 +385,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
         </div>
         <div class="tools">
           <button type="button" class="ghost" id="share">Share</button>
+          <button type="button" class="ghost" id="post" hidden>Instagram post</button>
           <button type="button" class="ghost" id="copy">Copy</button>
           <button type="button" class="ghost" id="repBtn">Something wrong?</button>
         </div>
@@ -872,7 +873,7 @@ async function cardBlob(d){
   ["M50 10V72","M50 46C50 60 28 56 28 74","M50 46C50 60 72 56 72 74"].forEach(s=>x.stroke(new Path2D(s)));
   [[28,BRAND.prefix],[50,BRAND.root],[72,BRAND.suffix]].forEach(([cx,c])=>{x.fillStyle=c;x.beginPath();x.arc(cx,82,9,0,7);x.fill()});x.restore();
   x.fillStyle=BRAND.ink;x.font="800 56px Manrope, Inter, sans-serif";x.fillText("stemma",190,H-92);
-  x.fillStyle=BRAND.mute;x.font="500 30px Inter, sans-serif";x.textAlign="right";x.fillText("Type any word. See its roots.",W-90,H-96);x.textAlign="left";
+  x.fillStyle=BRAND.mute;x.font="500 30px Inter, sans-serif";x.textAlign="right";x.fillText("stemma-wordroot.github.io/stemma",W-90,H-96);x.textAlign="left";
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 $("share").onclick=async()=>{
@@ -884,6 +885,83 @@ $("share").onclick=async()=>{
     else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
   }catch(e){if(!(e&&e.name==="AbortError"))status("st","Couldn't make the image here. Try on the live site.",true)}
   finally{b.disabled=false}
+};
+
+/* ---------- studio: a 5-slide Instagram carousel + caption for the current word ---------- */
+try{if(new URLSearchParams(location.search).get("studio")==="1"){saved.studio=true;store.set(saved)}}catch(e){}
+const SITE="stemma-wordroot.github.io/stemma";
+function slideBase(x,n,total){
+  const W=1080,H=1350;x.fillStyle="#ffffff";x.fillRect(0,0,W,H);x.textBaseline="alphabetic";x.textAlign="left";
+  x.save();x.translate(96,H-150);x.scale(.5,.5);x.lineCap="round";x.lineWidth=9;x.strokeStyle=BRAND.ink;
+  ["M50 10V72","M50 46C50 60 28 56 28 74","M50 46C50 60 72 56 72 74"].forEach(t=>x.stroke(new Path2D(t)));
+  [[28,BRAND.prefix],[50,BRAND.root],[72,BRAND.suffix]].forEach(([cx,c])=>{x.fillStyle=c;x.beginPath();x.arc(cx,82,9,0,7);x.fill()});x.restore();
+  x.fillStyle=BRAND.ink;x.font="800 34px Manrope, Inter, sans-serif";x.fillText("stemmaroots",160,H-98);
+  x.fillStyle=BRAND.mute;x.font="500 30px Inter, sans-serif";x.textAlign="right";x.fillText(n+" / "+total,W-96,H-98);x.textAlign="left";
+}
+function kick(x,t,y){x.fillStyle=BRAND.mute;x.font="600 38px Inter, 'Noto Sans KR', sans-serif";x.fillText(t,96,y)}
+function para(x,t,y,font,color,lh,max=888,lines=9){x.font=font;x.fillStyle=color;wrapText(x,t,max).slice(0,lines).forEach(l=>{x.fillText(l,96,y);y+=lh});return y}
+function fitFont(x,t,weight,start,min,max){let f=start;x.font=`${weight} ${f}px Manrope, Inter, sans-serif`;while(x.measureText(t).width>max&&f>min){f-=4;x.font=`${weight} ${f}px Manrope, Inter, sans-serif`}return f}
+function drawSplit(x,parts,y,maxSize){
+  let fs=maxSize;const tot=()=>parts.reduce((a,p)=>a+x.measureText(txt(p.text)).width,0)+(parts.length-1)*fs*.1;
+  x.font=`800 ${fs}px Manrope, Inter, sans-serif`;while(tot()>888&&fs>56){fs-=4;x.font=`800 ${fs}px Manrope, Inter, sans-serif`}
+  let px=96;parts.forEach(p=>{const t=txt(p.text),w=x.measureText(t).width;x.fillStyle=BRAND.ink;x.fillText(t,px,y);x.fillStyle=BRAND[typ(p.type)];x.fillRect(px,y+fs*.22,w,Math.max(10,fs*.09));px+=w+fs*.1});
+  return fs;
+}
+async function postBlobs(d){
+  try{await Promise.all(["800 60px Manrope","700 60px Manrope","600 36px Inter","500 36px Inter","400 36px Inter","500 34px 'Noto Sans KR'"].map(f=>document.fonts.load(f)))}catch(e){}
+  const word=txt(d.word),parts=(d.parts||[]),real=parts.filter(p=>typ(p.type)!=="link"&&txt(p.meaning)),T=5,out=[];
+  const mk=draw=>{const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const x=cv.getContext("2d");draw(x);return new Promise(r=>cv.toBlob(r,"image/png"))};
+  // 1 cover
+  out.push(await mk(x=>{slideBase(x,1,T);kick(x,"Word of the day",360);
+    const f=fitFont(x,word,800,160,64,888);x.fillStyle=BRAND.ink;x.fillText(word,96,360+f+40);
+    x.fillStyle=BRAND.mute;x.font="500 40px Inter, sans-serif";x.fillText([txt(d.pos),txt(d.ipa)].filter(Boolean).join("  ·  "),96,360+f+120);
+    x.fillStyle=BRAND.ink;x.font="700 54px Manrope, Inter, sans-serif";x.fillText("Guess the meaning first.",96,1030);
+    x.fillStyle=BRAND.prefix;x.font="600 40px Inter, sans-serif";x.fillText("Then swipe to check →",96,1095)}));
+  // 2 split
+  out.push(await mk(x=>{slideBase(x,2,T);kick(x,"Split at the roots",260);
+    const fs=drawSplit(x,parts,260+150,150);let y=260+150+fs*.22+150;
+    real.forEach(p=>{const c=BRAND[typ(p.type)];x.fillStyle=c;x.fillRect(96,y-30,36,12);x.font="800 50px Manrope, Inter, sans-serif";x.fillText(txt(p.text),156,y);
+      const w=x.measureText(txt(p.text)).width;x.fillStyle=BRAND.ink;x.font="500 44px Inter, 'Noto Sans KR', sans-serif";x.fillText("= "+txt(p.meaning)+(koOn&&txt(p.ko)?"  ·  "+p.ko:""),156+w+18,y);
+      if(txt(p.origin)){x.fillStyle=BRAND.mute;x.font="400 34px Inter, sans-serif";x.fillText(txt(p.origin),156,y+50)}y+=140})}));
+  // 3 literal + meaning
+  out.push(await mk(x=>{slideBase(x,3,T);kick(x,"Read piece by piece, it says",300);
+    let y=para(x,"“"+txt(d.literal)+"”",400,"800 84px Manrope, Inter, sans-serif",BRAND.ink,96,888,3);
+    kick(x,"How people actually use it",y+90);y=para(x,txt(d.gist),y+180,"500 52px Inter, sans-serif",BRAND.ink,70,888,5);
+    if(koOn&&txt(d.ko))para(x,"한국어: "+d.ko,y+30,"500 44px 'Noto Sans KR', sans-serif",BRAND.mute,60)}));
+  // 4 memory trick + example
+  out.push(await mk(x=>{slideBase(x,4,T);kick(x,"A way to keep it",260);
+    let y=para(x,txt(d.hook),350,"500 48px Inter, sans-serif",BRAND.ink,68,888,8);
+    const ex=exs(d)[0];if(ex){kick(x,"In a sentence",y+80);para(x,ex,y+165,"italic 400 44px Inter, sans-serif","#3d424a",62,888,4)}}));
+  // 5 lead to the website
+  out.push(await mk(x=>{slideBase(x,5,T);
+    x.fillStyle=BRAND.ink;x.font="800 92px Manrope, Inter, sans-serif";x.fillText("Stuck on a word",96,400);x.fillText("this week?",96,500);
+    x.fillStyle="#f4f4f2";x.beginPath();x.roundRect(96,600,888,140,36);x.fill();
+    x.fillStyle=BRAND.mute;x.font="500 46px Inter, sans-serif";x.fillText("Type any word",150,686);
+    x.fillStyle=BRAND.ink;x.beginPath();x.roundRect(860,624,100,92,22);x.fill();
+    x.strokeStyle="#ffffff";x.lineWidth=8;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(886,670);x.lineTo(934,670);x.moveTo(914,648);x.lineTo(936,670);x.lineTo(914,692);x.stroke();
+    para(x,"Type it into Stemma and it splits the same way you just saw. It's free and there's no sign-up.",840,"500 44px Inter, sans-serif","#3d424a",62,888,3);
+    x.fillStyle=BRAND.prefix;x.font="600 44px Inter, sans-serif";x.fillText(SITE,96,1040);
+    x.fillStyle=BRAND.mute;x.font="500 38px Inter, sans-serif";x.fillText("Link in bio",96,1100)}));
+  return out;
+}
+function postCaption(d){
+  const real=(d.parts||[]).filter(p=>typ(p.type)!=="link"&&txt(p.meaning));
+  const ex=exs(d)[0];
+  return txt(d.word)+". Did you guess it before swiping?\n\n"+real.map(p=>txt(p.text)+" means "+txt(p.meaning)).join(", ")+". Read straight through, that's “"+txt(d.literal)+"”. In real use: "+txt(d.gist)+(ex?"\n\n\""+ex+"\"":"")+"\n\n"+txt(d.hook)+"\n\nIf a word has been bugging you, type it at "+SITE+" (link in bio) and tell us which one in the comments.\n\n#wordroots #etymology #vocabulary #englishwords #영어단어 #wordoftheday";
+}
+$("post").hidden=!saved.studio;
+if(saved.studio)window.stemmaStudio={postBlobs,postCaption};
+$("post").onclick=async()=>{
+  if(!current)return;const b=$("post");b.disabled=true;b.textContent="Making…";
+  try{
+    const blobs=await postBlobs(current),w=clean(current.word);
+    const files=blobs.map((bl,i)=>new File([bl],w+"-"+(i+1)+".png",{type:"image/png"}));
+    try{await navigator.clipboard.writeText(postCaption(current))}catch(e){}
+    if(navigator.canShare&&navigator.canShare({files}))await navigator.share({files});
+    else files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove()},i*400));
+    status("st","5 slides saved. The caption is copied: paste it into Instagram.");
+  }catch(e){if(!(e&&e.name==="AbortError"))status("st","Couldn't make the post here.",true)}
+  finally{b.disabled=false;b.textContent="Instagram post"}
 };
 
 /* ---------- progress ---------- */
