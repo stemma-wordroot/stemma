@@ -535,7 +535,7 @@ function errMsg(e,what){
   return "Couldn't "+what+". Try again.";
 }
 function goodCard(d){return d&&typeof d==="object"&&!d.error&&Array.isArray(d.parts)&&d.parts.length}
-function keepCard(w,d){cache[w]=d;if(!PRESETS[w]&&!d._unsure){saved.cards[w]=d;const ks=Object.keys(saved.cards);if(ks.length>120)delete saved.cards[ks[0]]}persistLocal()}
+function keepCard(w,d){cache[w]=d;if(!PRESETS[w]){saved.cards[w]=d;const ks=Object.keys(saved.cards);if(ks.length>120)delete saved.cards[ks[0]]}persistLocal()}
 const inflight=new Map();
 function getCard(w){
   if(cache[w])return Promise.resolve(cache[w]);
