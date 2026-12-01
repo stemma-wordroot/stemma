@@ -33,7 +33,11 @@ LAYOUT: Today, Search, Roots. Bottom bar on phones, top tabs on computers. A she
 --line:light-dark(#e9ebef,#24282e);--wash:light-dark(#f4f4f2,#1a1d21);--wash2:light-dark(#ececea,#23272c);
 --pre:light-dark(#1E6B52,#5FC39A);--root:light-dark(#B4532A,#F08C5C);--suf:light-dark(#3B3A8C,#A3A2F2);--link:light-dark(#8a909a,#7c838e);
 --acc:light-dark(#1E6B52,#5FC39A);--soft:light-dark(#e7f1ec,#17281f);--ink2:light-dark(#4a505a,#c4c9d1);--err:light-dark(#b3261e,#ff8a80);
---hok:light-dark(#5FC39A,#1E6B52);--hno:light-dark(#ff8a80,#b3261e)}
+--hok:light-dark(#5FC39A,#1E6B52);--hno:light-dark(#ff8a80,#b3261e);--sel:light-dark(#CFE5D8,#2E5443)}
+/* highlight: sage; brand, counts and navigation can't be selected */
+::selection{background:var(--sel);color:inherit}
+.hero ::selection{background:light-dark(#2E5443,#CFE5D8)}
+header,nav,.brand,.streak,.week,.nums,.segs,.ptop,.k,button,.chips,.sw,footer>span:first-child{-webkit-user-select:none;user-select:none}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
