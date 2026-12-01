@@ -1,5 +1,5 @@
 // Keeps Stemma working offline. When you change index.html, bump VERSION (v1 → v2) so phones get the new copy.
-const VERSION = "stemma-v6";
+const VERSION = "stemma-v7";
 const SHELL = ["./", "index.html", "config.js", "privacy.html", "manifest.webmanifest", "words.json",
   "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
