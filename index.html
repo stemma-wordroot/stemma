@@ -119,6 +119,8 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .num b{display:block;font:800 28px/1.1 Manrope,Inter,sans-serif}
 .num span{font-size:13px;color:var(--mute);display:block;line-height:1.3}
 /* SEARCH */
+.backd{display:flex;align-items:center;gap:8px;height:44px;margin:0 0 14px;padding:0 16px 0 12px;border-radius:22px;background:var(--ink);color:var(--bg);font-size:14px}
+.backd::before{content:"←";font-size:16px}
 .search{display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 16px;border:1px solid transparent;border-radius:16px;background:var(--wash);transition:border-color .15s,background .15s}
 .search:focus-within{background:var(--bg);border-color:var(--ink)}
 .search>svg{width:20px;height:20px;flex:none;color:var(--mute)}
@@ -252,6 +254,26 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .lv i{width:16px;height:4px;border-radius:2px;background:var(--wash2)}
 .lv i.on{background:var(--c)}
 .empty{border:1px dashed var(--line);border-radius:18px;padding:22px;color:var(--mute);font-size:15px}
+.builder{margin-top:28px;background:var(--wash);border-radius:22px;padding:22px}
+.builder .bt{font:800 22px/1.2 Manrope,Inter,sans-serif;color:var(--ink);margin:0 0 4px}
+.bsub{margin:0 0 16px;font-size:15px;color:var(--ink2);max-width:56ch}
+.bpreview{min-height:96px;background:var(--bg);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px 0;margin-bottom:16px}
+.bpreview .pc{display:flex;flex-direction:column;width:min-content;margin-right:4px}
+.builder .ghost{background:var(--bg)}
+.bpreview .pc b{font:700 clamp(32px,6vw,48px)/1.05 Manrope,Inter,sans-serif;letter-spacing:-.02em;border-bottom:5px solid var(--c);padding-bottom:4px}
+.bpreview .pc span{font-size:12px;line-height:1.3;color:var(--c);font-weight:600;padding-top:6px;overflow-wrap:normal}
+.bpreview .pc.ph b{color:var(--line);border-bottom-style:dashed}
+.slot{margin-bottom:12px}
+.sl{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--ink)}
+.sl b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:11px;margin-right:6px}
+.sl span{color:var(--mute);font-weight:500;margin-left:4px}
+.srow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.srow::-webkit-scrollbar{display:none}
+.pick{flex:none;height:auto;min-height:44px;padding:6px 12px;border-radius:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;font-weight:600;font-size:16px;line-height:1.2}
+.pick small{font-size:12px;font-weight:500;color:var(--mute)}
+.pick.mine::after{content:"saved";font-size:10px;font-weight:600;color:var(--c);margin-top:1px}
+.pick[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--bg)}
+.pick[aria-pressed=true] small,.pick[aria-pressed=true].mine::after{color:var(--bg)}
 .tray{min-height:140px;border:1px dashed var(--line);border-radius:18px;padding:18px 16px 12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 0}
 .tray .pt{animation:none;cursor:pointer;background:none;border:0;padding:0 .1em;height:auto;color:inherit;text-align:left;font:inherit}
 .tray .pt .w{font-size:clamp(34px,5.2vw,54px)}
@@ -321,6 +343,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
   <section id="vT" role="tabpanel" aria-labelledby="tabT"><div id="today"></div></section>
 
   <section id="vS" role="tabpanel" aria-labelledby="tabS" hidden>
+    <button type="button" class="backd" id="backD" hidden></button>
     <form id="f" class="search" autocomplete="off" role="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <label for="q" style="position:absolute;left:-9999px">Word</label>
@@ -385,19 +408,21 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <div id="rootsHome">
       <div class="rhead"><h1>Your roots</h1><p class="note" id="rsum" style="margin:0"></p></div>
       <div id="rgrid" style="margin-top:18px"></div>
-      <h2>Build a word</h2>
-      <div class="tray" id="tray" aria-label="Your build"></div>
-      <div class="row">
-        <button type="button" id="find">Find real words</button>
-        <button type="button" class="ghost" id="shuffle">Surprise me</button>
-        <button type="button" class="ghost" id="clear">Clear</button>
-      </div>
-      <div class="status" id="st2" role="status" aria-live="polite"></div>
-      <div id="out"></div>
-      <h2>Your roots — tap to add</h2>
-      <div class="tiles" id="myTiles"></div>
-      <h2>Common add-ons</h2>
-      <div class="tiles" id="addTiles"></div>
+      <section class="builder" aria-labelledby="bTitle">
+        <h2 id="bTitle" class="bt">Build a word</h2>
+        <p class="bsub">Pick a beginning, a root and an ending. Stemma tells you if it's a real word, and which real words use those pieces.</p>
+        <div class="bpreview" id="bprev" aria-live="polite"></div>
+        <div class="slot"><p class="sl"><b>1</b> Beginning <span>optional</span></p><div class="srow" id="sPre"></div></div>
+        <div class="slot"><p class="sl"><b>2</b> Root</p><div class="srow" id="sRoot"></div></div>
+        <div class="slot"><p class="sl"><b>3</b> Ending <span>optional</span></p><div class="srow" id="sSuf"></div></div>
+        <div class="row">
+          <button type="button" id="find" disabled>Is it a word?</button>
+          <button type="button" class="ghost" id="shuffle">Surprise me</button>
+          <button type="button" class="ghost" id="clear">Start over</button>
+        </div>
+        <div class="status" id="st2" role="status" aria-live="polite"></div>
+        <div id="out"></div>
+      </section>
       <p class="note">Saved roots and progress stay on this device.</p>
     </div>
   </section>
@@ -524,14 +549,14 @@ async function api(body){
   if(!apiOn())throw{code:"none"};
   let r;
   try{r=await fetch(window.STEMMA_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})}catch(e){throw{code:"offline"}}
-  if(r.status===429)throw{code:"rate_limited"};
+  if(r.status===429){let why="";try{why=(await r.json()).reason}catch(e){}throw{code:"rate_limited",why}}
   if(!r.ok)throw{code:"server"};
   return r.json();
 }
 function errMsg(e,what){
   if(e&&e.code==="none")return "This preview only knows the sample words. New words work on the live site.";
   if(e&&e.code==="offline")return "You seem to be offline. Words you've already opened still work.";
-  if(e&&e.code==="rate_limited")return "Lots of people are using Stemma right now. Try again in a few minutes.";
+  if(e&&e.code==="rate_limited")return e.why==="everyone"?"Stemma has reached today's limit for new words. Words already looked up still work. New ones are back tomorrow.":"You've looked up a lot of new words this hour. Take a short break and try again. Words you've opened before still work.";
   return "Couldn't "+what+". Try again.";
 }
 function goodCard(d){return d&&typeof d==="object"&&!d.error&&Array.isArray(d.parts)&&d.parts.length}
@@ -668,7 +693,7 @@ function openRoot(p,from){
   S.append(el("p","mean",txt(p.meaning)));
   if(koOn&&txt(p.ko))S.append(el("p","ko",p.ko));
   const r=el("div","row");r.append(saveChip(p,from));
-  r.append(btn("ghost","Find words with “"+txt(p.text)+"”",()=>{closeSheet();tray=[rootData(p,from)];lastR=null;setMode("R");renderTray();$("tray").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});find()}));
+  r.append(btn("ghost","Find words with “"+txt(p.text)+"”",()=>{closeSheet();putInBuilder(rootData(p,from));setMode("R");$("bprev").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});if(build.root)find();else status("st2","Now pick a root to go with “"+txt(p.text)+"”.")}));
   S.append(r);
   const mine=wordsWith(p).filter(w=>!from||w!==norm(from.word));
   const fam=from&&Array.isArray(from.family)?from.family.filter(f=>clean(f.note)&&(clean(f.note)===clean(p.text)||clean(p.text).startsWith(clean(f.note))||clean(f.note).startsWith(clean(p.text)))).map(f=>norm(f.word)).filter(w=>!mine.includes(w)):[];
@@ -921,22 +946,40 @@ function renderRoots(){
   if(due){const r=el("div","tile2 hero");r.style.minHeight="0";r.style.marginBottom="14px";r.append(el("p","k","Review"),el("h3",null,due+(due===1?" root is":" roots are")+" ready"),el("p",null,"A one-minute quiz. Spaced out so they stick."));const a=el("div","act");a.append(btn(null,"Start review",startReview));r.append(a);G.append(r)}
   if(list.length){const g=el("div","rgrid");list.forEach(p=>g.append(rootTile(p)));G.append(g)}
   else G.append(el("p","empty","No roots yet. When a root is hard, tap “+” next to it on any word. It lands here, and comes back for quick reviews so it sticks."));
-  const M=$("myTiles");M.replaceChildren();
-  if(!list.length)M.append(el("p","note","Saved roots appear here."));
-  list.forEach(p=>M.appendChild(tileBtn(p)));
+  renderBuilder();
 }
-function tileBtn(p){
-  const b=btn("tile "+typ(p.type));
-  b.append(el("b",null,txt(p.text)),el("span",null,koOn&&txt(p.ko)?txt(p.meaning)+" · "+p.ko:txt(p.meaning)));
-  b.onclick=()=>{if(tray.length<6){tray.push(p);renderTray()}};return b;
+/* ---------- word builder: beginning + root + ending ---------- */
+const B_PRE=[["un","not"],["re","again, back"],["pre","before"],["in","not; into"],["dis","apart, not"],["con","with"],["ex","out"],["sub","under"],["de","down, away"],["inter","between"],["trans","across"],["pro","forward"]];
+const B_ROOT=[["spect","look"],["port","carry"],["dict","say"],["ject","throw"],["vert","turn"],["rupt","break"],["struct","build"],["vis","see"],["duct","lead"],["tract","pull"],["press","press"],["form","shape"],["cred","believe"],["scrib","write"],["mit","send"],["voc","call"]];
+const B_SUF=[["ion","act of"],["ive","tending to"],["able","can be"],["ible","can be"],["er","one who"],["ment","result of"],["ous","full of"],["ist","person who"]];
+const COMBOS=[["in","spect","ion"],["trans","port",""],["pre","dict","ion"],["re","ject",""],["con","struct","ion"],["inter","rupt",""],["pro","ject","ion"],["in","vis","ible"],["re","port","er"],["ex","press","ive"],["con","tract",""],["in","cred","ible"],["de","form",""],["sub","vert",""],["dis","rupt","ive"],["ex","tract",""],["con","vert","ible"]];
+let build={prefix:null,root:null,suffix:null};
+const piece=(text,type,meaning)=>({text,type,meaning});
+function slotItems(type){
+  const mine=[...roots.values()].filter(r=>typ(r.type)===type).map(r=>({...r,mine:true}));
+  const base=(type==="prefix"?B_PRE:type==="suffix"?B_SUF:B_ROOT).map(([t,m])=>piece(t,type,m));
+  return [...mine,...base.filter(b=>!mine.some(m=>clean(m.text)===b.text))];
 }
-function renderTray(){
-  const T=$("tray");T.replaceChildren();
-  if(!tray.length)T.append(el("p","hint","Tap roots below to snap them together here.\nThen ask which real words they make."));
-  tray.forEach((p,i)=>{const b=partEl(p,"button");b.type="button";b.title="Remove";b.setAttribute("aria-label","Remove "+txt(p.text));
-    b.onclick=()=>{tray.splice(i,1);renderTray()};T.appendChild(b)});
-  $("find").disabled=!tray.length;
+function renderBuilder(){
+  [["prefix","sPre"],["root","sRoot"],["suffix","sSuf"]].forEach(([type,id])=>{
+    const R=$(id);R.replaceChildren();
+    slotItems(type).forEach(p=>{
+      const on=!!build[type]&&clean(build[type].text)===clean(p.text);
+      const b=btn("pick "+type+(p.mine?" mine":""));b.setAttribute("aria-pressed",on);
+      b.append(document.createTextNode(txt(p.text)),el("small",null,koOn&&txt(p.ko)?txt(p.meaning)+" · "+p.ko:txt(p.meaning)));
+      b.onclick=()=>{build[type]=on?null:p;lastR=null;$("out").replaceChildren();status("st2","");renderBuilder()};
+      R.append(b)});
+  });
+  const P=$("bprev");P.replaceChildren();
+  [["prefix","beginning"],["root","root"],["suffix","ending"]].forEach(([type,label])=>{
+    const p=build[type];const c=el("div","pc "+type+(p?"":" ph"));
+    c.append(el("b",null,p?txt(p.text):"···"),el("span",null,p?txt(p.meaning):label));
+    if(p||type==="root")P.append(c)});
+  $("find").disabled=!build.root||busy;
 }
+function buildPieces(){return ["prefix","root","suffix"].map(t=>build[t]).filter(Boolean)}
+function putInBuilder(p){const t=typ(p.type)==="link"?"root":typ(p.type);build={prefix:null,root:null,suffix:null};build[t]=p;if(t!=="root")build.root=null;lastR=null;renderBuilder()}
+function renderTray(){renderBuilder()}
 function wordEl(w,parts){
   const s=el("div","w");
   const ps=Array.isArray(parts)?parts.filter(p=>p&&txt(p.text)):[];
@@ -959,7 +1002,7 @@ function renderResult(){
   else O.append(el("p","note","No common words use all of these pieces. Try removing one."));
 }
 async function find(){
-  if(!tray.length||busy)return;
+  const tray=buildPieces();if(!build.root||busy)return;
   busy=true;$("find").disabled=true;$("out").classList.add("busy");status("st2","Looking for words built from these pieces…");
   try{
     const r=await api({type:"build",pieces:tray.map(p=>({text:txt(p.text),type:typ(p.type),meaning:txt(p.meaning)}))});
@@ -968,7 +1011,7 @@ async function find(){
     const x=r.exact||{};addFound([...(x.real&&txt(x.word)?[x.word]:[]),...(Array.isArray(r.words)?r.words.map(w=>txt(w.word)):[])]);markActive();
     status("st2","");
   }catch(e){status("st2",errMsg(e,"check these pieces"),true)}
-  finally{busy=false;$("find").disabled=!tray.length;$("out").classList.remove("busy")}
+  finally{busy=false;renderBuilder();$("out").classList.remove("busy")}
 }
 
 /* ---------- Daily 5: the same five words for everyone, every day ---------- */
@@ -985,7 +1028,7 @@ function dailyRec(){return saved.daily[todays().key]}
 function dailyDone(){const r=dailyRec();return !!(r&&r.done)}
 function dailyStreak(){if(!apiOn())return 0;let n=dayNum();if(!(saved.daily[n]&&saved.daily[n].done))n--;let k=0;while(n>0&&saved.daily[n]&&saved.daily[n].done){k++;n--}return k}
 function prefetchDaily(){if(dailyDone())return;idle(()=>todays().words.forEach(w=>getCard(w).catch(()=>{})))}
-let dq=null,playing=false;
+let dq=null,playing=false,fromDaily=false;
 async function startDaily(){
   const t=todays();playing=true;setMode("T");
   if(dq&&dq.key===t.key){drawDaily();return}
@@ -1024,7 +1067,7 @@ function drawDaily(){
     const k=el("div","keep");k.append(keepRow(c));r.append(k);
     const last=dq.i+1>=dq.cards.length,row=el("div","row");
     const nx=btn(null,last?"See my score":"Next word",()=>{if(last)finishDaily();else{dq.i++;dq.picked=null;dq.hint=false;dq.opts=null;drawDaily();window.scrollTo({top:0})}});nx.dataset.next="1";
-    row.append(nx,btn("ghost","Open full card",()=>lookup(txt(c.word||w))));r.append(row);box.append(r);
+    row.append(nx,btn("ghost","Open full card",()=>{fromDaily=true;lookup(txt(c.word||w))}));r.append(row);box.append(r);
     setTimeout(()=>nx.focus({preventScroll:true}),0);
   }
   T.append(box);fitParse(P);
@@ -1140,7 +1183,8 @@ function setMode(m){
   for(const k in map){$(map[k][0]).hidden=k!==m;$(map[k][1]).setAttribute("aria-selected",k===m)}
   if(m==="T")renderHome();
   if(m==="R"){drawReview();renderRoots()}
-  if(m==="S")fitParse($("parse"));
+  if(m==="S"){fitParse($("parse"));const B=$("backD"),on=fromDaily&&playing&&dq;B.hidden=!on;if(on)B.textContent="Back to Daily 5 · word "+(dq.i+1)+" of "+dq.cards.length}
+  if(m!=="S")fromDaily=false;
   const h={T:"",S:"#search",R:"#roots"}[m];if(location.hash!==h){try{history.replaceState(null,"",h||location.pathname+location.search)}catch(e){}}
   if(changed)window.scrollTo({top:0});
 }
@@ -1188,6 +1232,7 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ---------- wiring ---------- */
+$("backD").onclick=()=>{fromDaily=false;setMode("T")};
 $("home").onclick=()=>{playing=false;setMode("T")};
 $("tabT").onclick=()=>{if(mode==="T"&&playing){playing=false}setMode("T")};$("tabS").onclick=()=>setMode("S");$("tabR").onclick=()=>setMode("R");
 const hashMode=()=>location.hash==="#roots"?"R":location.hash==="#search"?"S":"T";
@@ -1195,11 +1240,14 @@ window.addEventListener("hashchange",()=>setMode(hashMode()));
 $("f").addEventListener("submit",e=>{e.preventDefault();lookup($("q").value)});
 $("q").addEventListener("input",()=>{renderSugg();$("go").disabled=busy||!$("q").value.trim()});
 $("find").onclick=find;
-$("clear").onclick=()=>{tray=[];lastR=null;renderTray();$("out").replaceChildren()};
-$("shuffle").onclick=()=>{const l=[...roots.values()];const pool=l.length>=2?l:l.concat(ADDONS.filter(a=>a.type!=="link"));
-  const pick=shuffle(pool.slice()).slice(0,2);
-  const pre=pick.filter(p=>typ(p.type)==="prefix"),suf=pick.filter(p=>typ(p.type)==="suffix"),mid=pick.filter(p=>!["prefix","suffix"].includes(typ(p.type)));
-  tray=[...pre,...mid,...suf];lastR=null;renderTray();$("out").replaceChildren()};
+$("clear").onclick=()=>{build={prefix:null,root:null,suffix:null};lastR=null;status("st2","");$("out").replaceChildren();renderBuilder()};
+$("shuffle").onclick=()=>{
+  const [a,b,c]=COMBOS[Math.floor(Math.random()*COMBOS.length)];
+  const f=(list,t,type)=>{if(!t)return null;const x=list.find(q=>q[0]===t);return x?piece(x[0],type,x[1]):piece(t,type,type==="suffix"?"ending":"")};
+  build={prefix:f(B_PRE,a,"prefix"),root:f(B_ROOT,b,"root"),suffix:f(B_SUF,c,"suffix")};
+  lastR=null;$("out").replaceChildren();status("st2","");renderBuilder();
+  if(!reduce&&$("bprev").animate)$("bprev").animate([{transform:"scale(.98)"},{transform:"none"}],{duration:250});
+};
 $("koOn").addEventListener("change",e=>setKo(e.target.checked,hjOn));
 $("hjOn").addEventListener("change",e=>setKo(koOn,e.target.checked));
 $("exOn").addEventListener("change",e=>{const on=e.target.checked;setEx(on);saved.examples=on;store.set(saved);if(on&&!reduce){const L=$("exl");L.classList.remove("drop");void L.offsetWidth;L.classList.add("drop")}});
@@ -1221,7 +1269,6 @@ async function loadWords(){
 }
 
 applyTheme();
-ADDONS.forEach(a=>$("addTiles").appendChild(tileBtn(a)));
 setEx(saved.examples!==false);
 $("koOn").checked=koOn;$("hjOn").checked=hjOn;$("hjOn").disabled=!koOn;$("hjWrap").setAttribute("aria-disabled",!koOn);
 new ResizeObserver(()=>fitParse($("parse"))).observe($("parse"));
