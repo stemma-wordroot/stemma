@@ -838,7 +838,7 @@ async function lookup(raw){
     if(d.error){skeleton(false);if(current)render(current,true);else{$("card").hidden=true;$("intro").hidden=false}status("st","“"+w+"” doesn't look like an English word: "+txt(d.error),true);return}
     if(!goodCard(d))throw{};
     const key=txt(d.word).toLowerCase()||w;
-    fixParts(d);keepCard(key,d);cache[w]=d;skeleton(false);render(d);remember(key);status("st","");addFound([key]);markActive();
+    fixParts(d);keepCard(key,d);cache[w]=d;skeleton(false);render(d);remember(key);status("st","");addFound([key]);markActive();track("word-looked-up");
   }catch(e){skeleton(false);if(current)render(current,true);else{$("card").hidden=true;$("intro").hidden=false}status("st",errMsg(e,"break down “"+w+"”"),true)}
   finally{waitStop();busy=false;$("go").disabled=!$("q").value.trim();$("q").blur()}
 }
@@ -1076,7 +1076,7 @@ function finishDaily(){
   const t=todays();
   saved.daily[t.key]={done:true,marks:dq.marks,words:dq.cards.map(x=>txt(x[1].word||x[0]))};
   const ks=Object.keys(saved.daily);if(ks.length>400)delete saved.daily[ks[0]];
-  addFound(saved.daily[t.key].words);dq=null;persistLocal();markActive();
+  addFound(saved.daily[t.key].words);dq=null;persistLocal();markActive();track("daily-5-finished");
   const T=$("today");T.replaceChildren();T.append(dailyResult(true));refreshBadges();
 }
 function untilMidnight(){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const mins=Math.round((m-d)/6e4);return Math.floor(mins/60)+"h "+(mins%60)+"m"}
@@ -1189,6 +1189,13 @@ function setMode(m){
   if(changed)window.scrollTo({top:0});
 }
 
+/* ---------- anonymous usage counts (GoatCounter: no cookies, no personal data) ---------- */
+function track(name){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}
+(()=>{const code=txt(window.STEMMA_GOATCOUNTER).trim();if(!/^[a-z0-9-]+$/.test(code))return;
+  const sc=document.createElement("script");sc.async=true;sc.src="https://gc.zgo.at/count.js";sc.dataset.goatcounter="https://"+code+".goatcounter.com/count";
+  sc.onload=()=>{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)track("opened-as-app")};document.head.append(sc)})();
+window.addEventListener("appinstalled",()=>track("installed"));
+
 /* ---------- install prompt ---------- */
 let deferred=null;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone;
@@ -1199,7 +1206,7 @@ function maybeInstall(){
   if(deferred){$("inst").hidden=false;$("instGo").hidden=false}
   else if(isIOS){$("inst").hidden=false;$("instTxt").textContent="Add Stemma to your home screen: tap Share, then “Add to Home Screen”."}
 }
-$("instGo").onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("inst").hidden=true};
+$("instGo").onclick=async()=>{if(!deferred)return;track("install-button");deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("inst").hidden=true};
 $("instX").onclick=()=>{saved.instX=true;store.set(saved);$("inst").hidden=true};
 
 /* ---------- erase everything on this device (shared computers) ---------- */
