@@ -36,6 +36,9 @@ LAYOUT: Today, Search, Roots. Bottom bar on phones, top tabs on computers. A she
 --hok:light-dark(#5FC39A,#1E6B52);--hno:light-dark(#ff8a80,#b3261e);--sel:light-dark(#CFE5D8,#2E5443)}
 /* highlight: sage; brand, counts and navigation can't be selected */
 ::selection{background:var(--sel);color:inherit}
+/* root underlines are drawn on a layer above the highlight, so selecting text never hides them */
+.pt .w,.qw .w,.rt b,.bpreview .pc b,.sheet .big,.hc b,.res .w span{position:relative;border-bottom-color:transparent!important}
+.pt .w::after,.qw .w::after,.rt b::after,.bpreview .pc b::after,.sheet .big::after,.hc b::after,.res .w span::after{content:"";position:absolute;left:0;right:0;top:100%;z-index:1;border-bottom-width:inherit;border-bottom-style:inherit;border-bottom-color:var(--c);pointer-events:none}
 .hero ::selection{background:light-dark(#2E5443,#CFE5D8)}
 header,nav,.brand,.streak,.week,.nums,.segs,.ptop,.k,button,.chips,.sw,footer>span:first-child{-webkit-user-select:none;user-select:none}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
