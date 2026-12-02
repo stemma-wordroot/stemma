@@ -760,7 +760,8 @@ function renderKeep(){const K=$("keep");K.replaceChildren();if(current)K.append(
 function renderHanja(d){
   const H=$("hanja");H.replaceChildren();H.classList.remove("stamp");
   const h=d&&d.hanja;
-  if(!hjOn||!h||!Array.isArray(h.chars)||!h.chars.length){H.hidden=true;return}
+  if(!hjOn){H.hidden=true;return}
+  if(!h||!Array.isArray(h.chars)||!h.chars.length){H.hidden=false;H.append(el("h3",null,"한자로 보면"));const n=el("p","note","정확하다고 확인된 한자어가 없어서 비워 뒀어요.");n.style.marginTop="6px";H.append(n);return}
   ensureSerif();H.hidden=false;
   H.append(el("h3",null,"한자로 보면"));
   const row=el("div","hj"),parts=d.parts||[];
