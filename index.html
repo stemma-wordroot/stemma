@@ -387,7 +387,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <form id="f" class="search" autocomplete="off" role="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <label for="q" style="position:absolute;left:-9999px">Word</label>
-      <input id="q" type="text" placeholder="Type any word" maxlength="40" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="go">
+      <input id="q" type="text" placeholder="Type any word" maxlength="60" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="go">
       <span class="kbd" aria-hidden="true">/</span>
       <button id="go" class="go" type="submit" aria-label="Explain word" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
@@ -1131,7 +1131,7 @@ async function lookup(raw){
   const w=norm(raw);
   if(!w||busy)return;
   setMode("S");$("q").value=w;
-  if(!/^[a-z][a-z' .\/-]{0,39}$/.test(w)){status("st","Use English letters only, one word or short phrase.",true);return}
+  if(!/^[a-z][a-z' .\/-]{0,59}$/.test(w)){status("st","Use English letters only, one word or short phrase.",true);return}
   if(cache[w]){render(cache[w]);remember(w);status("st","");addFound([w]);markActive();window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});return}
   busy=true;$("go").disabled=true;skeleton(true);
   status("st","");waitStart(w);
