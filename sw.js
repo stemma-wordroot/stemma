@@ -1,7 +1,8 @@
 // Keeps Stemma working offline. When you change index.html, bump VERSION (v1 → v2) so phones get the new copy.
-const VERSION = "stemma-v21";
+const VERSION = "stemma-v22";
 const SHELL = ["./", "index.html", "config.js", "privacy.html", "manifest.webmanifest", "words.json",
-  "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+  "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
+  "fonts/inter-latin.woff2", "fonts/inter-latin-ext.woff2", "fonts/manrope-latin.woff2", "fonts/manrope-latin-ext.woff2"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

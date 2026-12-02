@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stemma: see the roots of any word</title>
-<meta name="description" content="Type any English word. Stemma splits it into its roots, explains each one simply, and adds a memory trick and a picture. Five new words every day.">
+<title>Stemma: Don't memorize words. Read them.</title>
+<meta name="description" content="Don't memorize words. Read them. Type any English word and Stemma splits it into its roots, explains each one simply, and gives you a trick to remember it. Five new words every day.">
 <meta name="theme-color" content="#ffffff" id="themeColor">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -13,11 +13,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stemma">
 <meta property="og:title" content="Stemma">
-<meta property="og:description" content="Type any word. See its roots.">
+<meta property="og:description" content="Don't memorize words. Read them.">
 <meta property="og:image" content="icons/icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/inter-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/manrope-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/manrope-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Noto Serif KR";font-style:normal;font-display:swap;font-weight:500;src:url(fonts/serif-kr-hangul.woff2) format("woff2");unicode-range:U+AC00-D7A3}
+@font-face{font-family:"Noto Serif KR";font-style:normal;font-display:swap;font-weight:500;src:url(fonts/serif-kr-hanja-1.woff2) format("woff2");unicode-range:U+4E00-60A6}
+@font-face{font-family:"Noto Serif KR";font-style:normal;font-display:swap;font-weight:500;src:url(fonts/serif-kr-hanja-2.woff2) format("woff2");unicode-range:U+60A7-7309}
+@font-face{font-family:"Noto Serif KR";font-style:normal;font-display:swap;font-weight:500;src:url(fonts/serif-kr-hanja-3.woff2) format("woff2");unicode-range:U+730A-8906}
+@font-face{font-family:"Noto Serif KR";font-style:normal;font-display:swap;font-weight:500;src:url(fonts/serif-kr-hanja-4.woff2) format("woff2");unicode-range:U+8907-9FFF,U+F900-FAFF}
+</style>
 <script src="config.js"></script>
 <script>try{var t=JSON.parse(localStorage.getItem("stemma")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
@@ -41,7 +51,7 @@ LAYOUT: Today, Search, Roots. Bottom bar on phones, top tabs on computers. A she
 .cseg button{height:38px;padding:0 18px;border-radius:19px;background:none;color:var(--mute);font-size:15px}
 .cseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .wtools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 4px}
-.wfind{flex:1 1 200px;height:44px;padding:0 14px;border-radius:12px;border:2.5px solid transparent;background:var(--wash);color:var(--ink);font:16px Inter,"Noto Sans KR",sans-serif}
+.wfind{flex:1 1 200px;height:44px;padding:0 14px;border-radius:12px;border:2.5px solid transparent;background:var(--wash);color:var(--ink);font:16px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .wfind:focus{outline:none;background:var(--bg);border-color:var(--acc)}
 .wsort{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--wash)}
 .wsort button{height:36px;padding:0 12px;border-radius:9px;background:none;color:var(--mute);font-size:14px}
@@ -69,17 +79,18 @@ header,nav,.brand,.streak,.week,.nums,.segs,.ptop,.k,button,.chips,.sw,footer>sp
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:1040px;margin:0 auto;padding:max(clamp(20px,3.5vw,44px),env(safe-area-inset-top)) max(5vw,20px) 72px}
 [hidden]{display:none!important}
-button{font:600 16px Inter,"Noto Sans KR",sans-serif;height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;transition:transform .12s ease}
+button{font:600 16px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;transition:transform .12s ease}
 button:active:not(:disabled){transform:scale(.97)}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--suf);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 .ghost{background:var(--wash);color:var(--ink);height:42px;font-size:14px;padding:0 14px}
 .text{background:none;color:var(--acc);height:36px;padding:0;font-size:15px}
-h2{font:600 13px Inter,"Noto Sans KR",sans-serif;letter-spacing:.01em;margin:28px 0 10px;color:var(--mute)}
+h2{font:600 13px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:.01em;margin:28px 0 10px;color:var(--mute)}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.sec.picsw{margin-top:0;padding:0;border-top:0}
 .status{min-height:22px;margin:12px 0 4px;color:var(--mute);font-size:15px}
 .status.err{color:var(--err)}
 /* header and navigation */
@@ -102,7 +113,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .sw{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-weight:500;font-size:14px;position:relative;user-select:none}
 .sw input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .track{position:relative;width:40px;height:24px;border-radius:12px;background:var(--wash2);flex:none;transition:background .2s}
-.knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:var(--bg);display:grid;place-items:center;font:700 9px/1 "Noto Sans KR",Inter,sans-serif;color:var(--mute);transition:transform .32s cubic-bezier(.34,1.6,.5,1),width .15s,color .2s}
+.knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:var(--bg);display:grid;place-items:center;font:700 9px/1 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",Inter,sans-serif;color:var(--mute);transition:transform .32s cubic-bezier(.34,1.6,.5,1),width .15s,color .2s}
 .sw input:checked+.track{background:var(--acc)}
 .sw input:checked+.track .knob{transform:translateX(16px);color:var(--acc)}
 .sw:active .knob{width:22px}
@@ -113,7 +124,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .sw[aria-disabled=true] .knob{transform:none!important;color:var(--mute)!important}
 /* chips and pills */
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
-.chip{font:500 14px Inter,"Noto Sans KR",sans-serif;height:32px;padding:0 12px;border-radius:16px;border:1px solid transparent;background:var(--wash);color:var(--ink);flex:none}
+.chip{font:500 14px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;height:32px;padding:0 12px;border-radius:16px;border:1px solid transparent;background:var(--wash);color:var(--ink);flex:none}
 .chip small{color:var(--mute);font-size:12px;margin-left:6px}
 .chip.miss{background:none;border-color:var(--err);color:var(--err)}
 .pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;background:var(--soft);color:var(--acc)}
@@ -123,6 +134,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .hello p{margin:0;color:var(--mute);font-size:14px}
 .hello .sub{margin:8px 0 0;font-size:16px;color:var(--ink2);max-width:46ch}
 .hello h1{font:800 clamp(28px,4.5vw,38px)/1.1 Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:4px 0 0;text-wrap:balance}
+.wkcap{margin:0 0 8px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:0 0 22px}
 .week div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
 .week i{width:30px;height:30px;border-radius:15px;background:var(--wash);display:grid;place-items:center}
@@ -161,7 +173,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .search:focus-within{background:var(--bg);border-color:var(--acc)}
 .search input:focus-visible{outline:none}
 .search>svg{width:20px;height:20px;flex:none;color:var(--mute)}
-.search input{flex:1;height:100%;border:0;background:none;padding:0;font:500 17px Inter,"Noto Sans KR",sans-serif;color:var(--ink);outline:none}
+.search input{flex:1;height:100%;border:0;background:none;padding:0;font:500 17px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);outline:none}
 .search input::placeholder{color:var(--mute);font-weight:400}
 .go{width:44px;height:44px;padding:0;border-radius:12px;display:grid;place-items:center;flex:none;transition:opacity .15s}
 .go svg{width:20px;height:20px}
@@ -179,7 +191,8 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .pt.tap{cursor:pointer}
 .pt.gap{margin-left:calc(var(--ws,clamp(48px,7.2vw,80px))*.3)}
 .parse .pt{width:auto;padding-inline:0}.parse .pt .lb{display:none}.parse .pt+.pt .w::after{left:3px}
-.rlist{display:grid;grid-template-columns:max-content 1fr;row-gap:2px;margin:-10px 0 22px}
+.rlist{display:grid;grid-template-columns:max-content 1fr;row-gap:2px;margin:-10px 0 0}
+.taphint{margin:6px 0 22px}
 .lg{display:grid;grid-column:1/-1;grid-template-columns:subgrid;column-gap:16px;align-items:baseline;padding:6px 0;background:none;border:0;border-radius:6px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .lg .r{justify-self:start;font:700 18px/1.3 Manrope,Inter,sans-serif;border-bottom:3px solid var(--c)}
 .lg .m{font-size:15px;line-height:1.4}.lg .m b{font-weight:600}.lg .m .o{color:var(--mute);margin-left:8px}.lg .m .k{display:block;font-size:14px}
@@ -210,12 +223,12 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .now{font-size:19px;line-height:1.5;font-weight:500;margin:0;max-width:44ch;text-wrap:pretty}
 .ko{color:var(--mute);margin:2px 0 0}.ko:empty{display:none}
 .eq{font:600 20px/1.35 Manrope,Inter,sans-serif;margin:22px 0 20px;text-wrap:balance}
-.eq em{color:var(--mute);font:500 13px Inter,"Noto Sans KR",sans-serif;font-style:normal;display:block;margin-bottom:2px}
+.eq em{color:var(--mute);font:500 13px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-style:normal;display:block;margin-bottom:2px}
 .keep{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
 .keep .chip{background:none;border-color:var(--c);color:var(--c)}
 .keep .chip[aria-pressed=true]{background:var(--c);color:var(--bg)}
 .sec{border-top:1px solid var(--line);padding:20px 0}
-.sec h3{font:600 13px Inter,"Noto Sans KR",sans-serif;color:var(--mute);margin:0 0 6px}
+.sec h3{font:600 13px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--mute);margin:0 0 6px}
 .sec p{margin:0;max-width:62ch}
 .hook{background:var(--soft);border-radius:16px;padding:18px 20px;border-top:0;margin:12px 0 6px}
 .hook h3{color:var(--acc)}
@@ -223,17 +236,17 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .exl{margin:4px 0 0;padding-left:1.3em;font-size:17px}
 .exl li{padding:6px 0}
 .exl mark{background:linear-gradient(var(--acc),var(--acc)) 0 100%/100% 2px no-repeat;color:var(--acc);font-weight:600}
-.exk{display:block;font:15px/1.5 "Noto Sans KR",Inter,sans-serif;color:var(--ink2);margin-top:2px}
+.exk{display:block;font:15px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",Inter,sans-serif;color:var(--ink2);margin-top:2px}
 .hanja{margin:0 0 22px;padding:16px 18px 14px;border:1px solid var(--line);border-radius:16px}
-.hanja h3{font:600 13px Inter,"Noto Sans KR",sans-serif;color:var(--mute);margin:0}
+.hanja h3{font:600 13px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--mute);margin:0}
 .hj{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 10px;align-items:flex-start}
 .hc{display:flex;flex-direction:column;align-items:center;min-width:58px;text-align:center}
-.hc b{font:500 42px/1.1 "Noto Serif KR","Noto Sans KR",serif;border-bottom:4px solid var(--c);padding:0 6px 4px;display:block}
+.hc b{font:500 42px/1.1 "Noto Serif KR","Nanum Myeongjo",AppleMyungjo,Batang,serif;border-bottom:4px solid var(--c);padding:0 6px 4px;display:block}
 .hc span{font-size:13px;color:var(--mute);margin-top:6px}
 .hc i{font-style:normal;font-size:13px;font-weight:600;color:var(--c)}
 .hc.none{--c:var(--line)}
 .hanja p{margin:0;font-size:15px}
-.hanja .hw{font:500 20px "Noto Serif KR","Noto Sans KR",serif;margin-right:8px}
+.hanja .hw{font:500 20px "Noto Serif KR","Nanum Myeongjo",AppleMyungjo,Batang,serif;margin-right:8px}
 .fam{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pic{display:flex;flex-direction:column;gap:10px;grid-column:2;grid-row:1/3;align-self:start}
 .head,.notes{grid-column:1;align-self:start}
@@ -241,11 +254,11 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .frame svg{width:100%;height:100%;overflow:visible}
 .frame svg *{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .frame svg .f-none{fill:none}.frame svg .f-soft{fill:var(--soft)}.frame svg .f-accent{fill:var(--acc)}.frame svg .f-ink{fill:var(--ink)}
-.frame svg text{stroke:none;fill:var(--mute);font:500 11px Inter,"Noto Sans KR",sans-serif}
+.frame svg text{stroke:none;fill:var(--mute);font:500 11px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .cap{font-size:14px;color:var(--mute);margin:0;text-align:center}
 .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .report{display:grid;gap:8px}
-.report textarea{font:15px/1.4 Inter,"Noto Sans KR",sans-serif;min-height:80px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
+.report textarea{font:15px/1.4 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:80px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
 .report textarea:focus{outline:none;border-color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:22px}
 .legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:6px}
@@ -311,6 +324,8 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .sl b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:11px;margin-right:6px}
 .sl span{color:var(--mute);font-weight:500;margin-left:4px}
 .srow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.srow.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+.bhint{margin:0;align-self:center;color:var(--mute);font-size:15px}
 .srow::-webkit-scrollbar{display:none}
 .pick{flex:none;height:auto;min-height:44px;padding:6px 12px;border-radius:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;font-weight:600;font-size:16px;line-height:1.2}
 .pick small{font-size:12px;font-weight:500;color:var(--mute)}
@@ -324,7 +339,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .tiles{display:flex;flex-wrap:wrap;gap:8px}
 .tile{display:flex;flex-direction:column;align-items:flex-start;height:auto;min-height:44px;padding:8px 12px;border-radius:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-bottom:4px solid var(--c);text-align:left}
 .tile b{font:700 19px/1.1 Manrope,Inter,sans-serif}
-.tile span{font:500 12px Inter,"Noto Sans KR",sans-serif;color:var(--mute)}
+.tile span{font:500 12px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--mute)}
 .res{list-style:none;padding:0;margin:0}
 .res li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
 .res .w{font:700 24px/1.2 Manrope,Inter,sans-serif}
@@ -380,7 +395,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <nav class="seg" role="tablist" aria-label="Sections">
       <button type="button" role="tab" id="tabT" aria-selected="true" aria-controls="vT"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Today</span><span class="dot" id="dDot" hidden></span></button>
       <button type="button" role="tab" id="tabS" aria-selected="false" aria-controls="vS"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button>
-      <button type="button" role="tab" id="tabR" aria-selected="false" aria-controls="vR"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v11M12 9c0 3.5-5 3-5 7M12 9c0 3.5 5 3 5 7"/><circle cx="7" cy="19.5" r="1.5" fill="currentColor"/><circle cx="12" cy="17.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span>Roots</span><span class="dot" id="rDot" hidden></span></button>
+      <button type="button" role="tab" id="tabR" aria-selected="false" aria-controls="vR"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v11M12 9c0 3.5-5 3-5 7M12 9c0 3.5 5 3 5 7"/><circle cx="7" cy="19.5" r="1.5" fill="currentColor"/><circle cx="12" cy="17.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span>Library</span><span class="dot" id="rDot" hidden></span></button>
     </nav>
   </header>
 
@@ -405,7 +420,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     </div>
     <div class="status" id="st" role="status" aria-live="polite"></div>
     <div class="intro" id="intro" hidden>
-      <p>Type any English word above. Stemma splits it into its roots, explains each one, and gives you a trick to remember it.</p>
+      <p><b>Don't memorize words. Read them.</b> Type any English word above. Stemma splits it into its roots, explains each one, and gives you a trick to remember it.</p>
       <div class="chips" id="tryChips"><span>Try</span></div>
     </div>
     <article class="card" id="card" hidden>
@@ -421,8 +436,11 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
         <div class="keep" id="keep"></div>
       </div>
       <div class="pic">
+        <div class="sec picsw"><label class="sw"><input type="checkbox" role="switch" id="picOn"><span class="track" aria-hidden="true"><span class="knob">✎</span></span><span>Sketch</span></label></div>
+        <div id="picBox" hidden>
         <div class="frame"><svg id="draw" viewBox="0 0 200 160" role="img" aria-labelledby="cap"></svg></div>
         <p class="cap" id="cap"></p>
+        </div>
         <div class="sec hook"><h3>Remember it</h3><p id="hook"></p></div>
         <div class="sec">
           <label class="sw"><input type="checkbox" role="switch" id="exOn"><span class="track" aria-hidden="true"><span class="knob">“</span></span><span>Example sentences</span></label>
@@ -442,8 +460,6 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
       <div class="notes">
         <div class="sec"><h3>How it got there</h3><p id="story"></p></div>
         <div class="sec"><h3>Same roots, other words</h3><div class="fam" id="fam"></div></div>
-        <div class="legend"><span style="--c:var(--pre)">prefix</span><span style="--c:var(--root)">root</span><span style="--c:var(--suf)">suffix</span><span style="--c:var(--link)">connecting letter</span></div>
-        <p class="note">Tap any part of the word to see what it means and which words use it.</p>
       </div>
     </article>
   </section>
@@ -482,7 +498,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <button type="button" id="instGo" hidden>Install</button>
     <button type="button" class="xx" id="instX" aria-label="Dismiss">✕</button>
   </div>
-  <footer><span>Stemma</span><a href="privacy.html">Privacy</a><button type="button" class="text" id="koShow" hidden style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Korean meanings (한국어 뜻)</button><button type="button" class="text" id="wipe" style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Erase my data on this device</button><span>Explanations are AI-written and double-checked. Tap “Something wrong?” if you spot a mistake.</span></footer>
+  <footer><span>Stemma</span><a href="privacy.html">Privacy</a><a href="mailto:hello@stemmaroots.com">hello@stemmaroots.com</a><button type="button" class="text" id="koShow" hidden style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Korean meanings (한국어 뜻)</button><button type="button" class="text" id="wipe" style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Erase my data on this device</button><span>Explanations are written by AI, then reviewed by a second AI check. “✓ human-checked” means a person verified that card. Tap “Something wrong?” if you spot a mistake.</span></footer>
 </div>
 <div class="dbar" id="dBar" hidden><button type="button" class="ghost" id="dBack">Back to Daily 5</button><button type="button" id="dNext">Next word</button></div>
 <div class="scrim" id="scrim" hidden></div>
@@ -575,7 +591,7 @@ saved.cards=saved.cards||{};saved.recent=saved.recent||[];if(!saved.clean1){save
 saved.days=saved.days||[];saved.found=saved.found||[];saved.daily=saved.daily||{};saved.hist=saved.hist||{};
 const cache=Object.assign({},PRESETS,saved.cards);
 const DAY=864e5,GAPS=[1,2,4,7,15,30];
-let koOn=!!saved.ko,hjOn=saved.hanja===true||(saved.hanja===undefined&&!!saved.ko),current=null,busy=false,tray=[],roots=new Map(Object.entries(saved.roots)),mode="T";
+let koOn=!!saved.ko,hjOn=saved.hanja===true||(saved.hanja===undefined&&(!!saved.ko||(navigator.languages||[navigator.language||""]).some(l=>/^ko\b/i.test(l))||(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone==="Asia/Seoul"}catch(e){return false}})())),current=null,busy=false,tray=[],roots=new Map(Object.entries(saved.roots)),mode="T";
 let COMMON=new Set(),WORDS_C=[],WORDS_M=[],POOL=[];
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const NP=NATIVE?(window.Capacitor.Plugins||{}):{};
@@ -770,9 +786,10 @@ $("scrim").onclick=closeSheet;
 
 /* ---------- Search (explain) ---------- */
 let serifLoaded=false;
-function ensureSerif(){if(serifLoaded)return;serifLoaded=true;const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap";document.head.append(l)}
+function ensureSerif(){if(serifLoaded)return;serifLoaded=true;}
 function exs(d){return (Array.isArray(d.examples)?d.examples:[d.example]).map(txt).filter(Boolean).slice(0,5)}
 function setEx(on){$("exOn").checked=on;$("exl").hidden=!on}
+function setPic(on){$("picOn").checked=on;$("picBox").hidden=!on}
 function renderKeep(){const K=$("keep");K.replaceChildren();if(current)K.append(keepRow(current))}
 function renderHanja(d){
   const H=$("hanja");H.replaceChildren();H.classList.remove("stamp");
@@ -811,6 +828,7 @@ function render(d,quiet){
   const gaps=gapsOf(d.word);let at=0;
   (d.parts||[]).forEach((p,i)=>{const e=partEl(p,null,x=>openRoot(x,d));if(i&&gaps.has(at))e.classList.add("gap");at+=clean(p.text).length;if(quiet)e.style.animation="none";else e.style.animationDelay=(i*70)+"ms";P.appendChild(e)});
   let L=$("rlist");if(!L){L=el("div","rlist");L.id="rlist";P.after(L)}L.replaceChildren();
+  {let H=$("taphint");if(!H){H=el("p","note taphint","Tap a root to see which other words use it.");H.id="taphint";L.after(H)}}
   (d.parts||[]).forEach(p=>{const t=typ(p.type);if(t==="link"||!txt(p.meaning))return;const r=el("button","lg "+t);r.type="button";const m=el("span","m");m.append(el("b",null,txt(p.meaning)));if(txt(p.origin))m.append(el("span","o",txt(p.origin)));if(koOn&&txt(p.ko))m.append(el("span","k",p.ko));r.append(el("span","r",txt(p.text)),m);r.onclick=()=>openRoot(p,d);L.appendChild(r)});
   const eq=$("eq");eq.replaceChildren(el("em",null,"Put together, literally:"),document.createTextNode("“"+txt(d.literal)+"”"));
   renderKeep();renderHanja(d);
@@ -1213,7 +1231,7 @@ $("share").onclick=async()=>{
 
 /* ---------- progress ---------- */
 function streak(){const set=new Set(saved.days),d=new Date();if(!set.has(ymd(d))){d.setDate(d.getDate()-1);if(!set.has(ymd(d)))return 0}let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
-function renderStreak(){const k=streak(),S=$("streak");S.hidden=!k;S.replaceChildren(el("i"),document.createTextNode(k+(k===1?" day":" days")));S.title=k+"-day streak";S.setAttribute("aria-label",k+"-day streak")}
+function renderStreak(){const k=streak(),S=$("streak");S.hidden=!k;S.replaceChildren(el("i"),document.createTextNode(k+(k===1?" day":" days")));S.title=k+"-day streak: days in a row you studied";S.setAttribute("aria-label",k+"-day streak")}
 function markActive(){const t=ymd(new Date());if(!saved.days.includes(t)){saved.days.push(t);saved.days=saved.days.slice(-400)}persistLocal();renderStreak();maybeInstall()}
 function addFound(ws){let n=0;ws.forEach(w=>{w=txt(w).toLowerCase().trim();if(w&&!saved.found.includes(w)){saved.found.push(w);n++}});if(n){const t=ymd(new Date());saved.hist[t]=(saved.hist[t]||0)+n;const ks=Object.keys(saved.hist).sort();while(ks.length>60)delete saved.hist[ks.shift()];saved.found=saved.found.slice(-3000);persistLocal()}}
 function weekWords(){let n=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);n+=saved.hist[ymd(d)]||0}return n}
@@ -1367,12 +1385,15 @@ function renderBuilder(){
       R.append(b)});
   });
   const P=$("bprev");P.replaceChildren();
-  [["prefix","beginning"],["root","root"],["suffix","ending"]].forEach(([type,label])=>{
+  if(!build.prefix&&!build.root&&!build.suffix)P.append(el("p","bhint","Your word appears here. Start by picking a root in step 2."));
+  else [["prefix","beginning"],["root","root"],["suffix","ending"]].forEach(([type,label])=>{
     const p=build[type];const c=el("div","pc "+type+(p?"":" ph"));
     c.append(el("b",null,p?txt(p.text):"···"),el("span",null,p?txt(p.meaning):label));
     if(p||type==="root")P.append(c)});
-  $("find").disabled=!build.root||busy;
+  $("find").disabled=!build.root||busy;$("find").textContent=build.root?"Is it a word?":"Pick a root first";
+  document.querySelectorAll(".srow").forEach(fadeRow);
 }
+function fadeRow(r){r.classList.toggle("more",r.scrollWidth-r.scrollLeft-r.clientWidth>4)}
 function buildPieces(){return ["prefix","root","suffix"].map(t=>build[t]).filter(Boolean)}
 function putInBuilder(p){const t=typ(p.type)==="link"?"root":typ(p.type);build={prefix:null,root:null,suffix:null};build[t]=p;if(t!=="root")build.root=null;lastR=null;renderBuilder()}
 function renderTray(){renderBuilder()}
@@ -1517,13 +1538,14 @@ const HELLO={
 function pick(list){const d=new Date();return list[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%list.length]}
 function greeting(h){
   if(dailyDone())return doneLine();
+  if(!saved.found.length)return "Don't memorize words. Read them.";
   return pick(h<5?HELLO.night:h<12?HELLO.morning:h<18?HELLO.afternoon:HELLO.evening);
 }
 function subLine(){
   if(dailyDone())return "";
   const k=streak(),due=dueList().length;
-  if(!saved.found.length)return "Type any word to see where it comes from, or try today's five below.";
-  if(k>=2)return "You're on a "+k+"-day streak. Today's five will keep it going.";
+  if(!saved.found.length)return "Type any word to see the roots it's built from, or try today's five below.";
+  if(k>=2)return "You're on a "+k+"-day streak. Look up a word or play today's five to keep it going.";
   if(due)return (due===1?"One of your roots is":due+" of your roots are")+" ready for a quick review.";
   return "Welcome back. Today's five words are ready when you are.";
 }
@@ -1537,15 +1559,16 @@ function renderHome(){
   // search right on Today
   const f=el("form","search");f.setAttribute("role","search");f.autocomplete="off";f.style.marginBottom="20px";
   f.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
-  const qi=el("input");qi.type="text";qi.placeholder="Type any word";qi.maxLength=40;qi.spellcheck=false;qi.setAttribute("autocapitalize","none");qi.setAttribute("autocorrect","off");qi.setAttribute("enterkeyhint","go");qi.setAttribute("aria-label","Word");
+  const qi=el("input");qi.type="text";qi.placeholder="Type any word";qi.maxLength=60;qi.spellcheck=false;qi.setAttribute("autocapitalize","none");qi.setAttribute("autocorrect","off");qi.setAttribute("enterkeyhint","go");qi.setAttribute("aria-label","Word");
   const go=el("button","go");go.type="submit";go.disabled=true;go.setAttribute("aria-label","Explain word");go.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  qi.oninput=()=>{go.disabled=!qi.value.trim()};
-  f.onsubmit=e=>{e.preventDefault();if(qi.value.trim())lookup(qi.value)};
+  qi.readOnly=true;go.hidden=true;
+  const toSearch=e=>{if(e)e.preventDefault();setMode("S");const q=$("q");q.focus();q.select()};
+  qi.addEventListener("focus",toSearch);f.onclick=toSearch;f.onsubmit=toSearch;f.style.cursor="text";
   f.append(qi,go);T.append(f);
   // this week
   const wk=el("div","week");const set=new Set(saved.days);const start=new Date();start.setDate(start.getDate()-((start.getDay()+6)%7));
   for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const isNow=ymd(d)===ymd(now);const c=el("div",isNow?"now":"");c.append(document.createTextNode("MTWTFSS"[i]));c.append(el("i",(set.has(ymd(d))?"on":"")+(isNow?" now":"")));c.title=ymd(d);wk.append(c)}
-  T.append(wk);
+  T.append(el("p","note wkcap","Days you studied: looking up a word, reviewing or playing the Daily 5 all count."));T.append(wk);
   const g=el("div","grid2");
   // Daily card
   const t=todays(),rec=dailyRec(),inprog=dq&&dq.key===t.key&&dq.marks.length;
@@ -1568,7 +1591,7 @@ function renderHome(){
   // numbers
   const nums=el("div","nums");
   const n=(v,l)=>{const d=el("div","num");d.append(el("b",null,String(v)),el("span",null,l));return d};
-  [[weekWords(),"words this week"],[roots.size,"roots saved"],[mastered(),"mastered"]].forEach(([v,l])=>{if(v>0)nums.append(n(v,l))});
+  {const ww=weekWords(),rs=roots.size;[[ww,ww===1?"word this week":"words this week"],[rs,rs===1?"root saved":"roots saved"],[mastered(),"mastered"]].forEach(([v,l])=>{if(v>0)nums.append(n(v,l))})}
   if(nums.children.length)T.append(nums);
 }
 function refreshBadges(){$("dDot").hidden=dailyDone();$("rDot").hidden=!dueList().length}
@@ -1687,6 +1710,8 @@ window.addEventListener("hashchange",()=>setMode(hashMode()));
 $("f").addEventListener("submit",e=>{e.preventDefault();lookup($("q").value)});
 $("q").addEventListener("input",()=>{renderSugg();$("go").disabled=busy||!$("q").value.trim()});
 $("find").onclick=find;
+document.querySelectorAll(".srow").forEach(r=>r.addEventListener("scroll",()=>fadeRow(r),{passive:true}));
+addEventListener("resize",()=>document.querySelectorAll(".srow").forEach(fadeRow));
 $("clear").onclick=()=>{build={prefix:null,root:null,suffix:null};lastR=null;status("st2","");$("out").replaceChildren();renderBuilder()};
 $("shuffle").onclick=()=>{
   const [a,b,c]=COMBOS[Math.floor(Math.random()*COMBOS.length)];
@@ -1718,6 +1743,8 @@ async function loadWords(){
 
 applyTheme();
 setEx(saved.examples!==false);
+setPic(saved.pic===true);
+$("picOn").addEventListener("change",e=>{const on=e.target.checked;setPic(on);saved.pic=on;store.set(saved)});
 $("koOn").checked=koOn;$("hjOn").checked=hjOn;
 /* Korean toggles: shown to Korean-language or Korea-based users, or anyone who asks for them */
 const KO_USER=(navigator.languages||[navigator.language||""]).some(l=>/^ko\b/i.test(l))||(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone==="Asia/Seoul"}catch(e){return false}})();
@@ -1731,6 +1758,7 @@ renderRecent();
 if(saved.recent.length&&cache[saved.recent[0]])render(cache[saved.recent[0]]);else $("intro").hidden=false;
 renderTray();renderStreak();refreshBadges();
 setMode(hashMode());
+try{const qw=new URLSearchParams(location.search).get("w");if(qw)lookup(qw)}catch(e){}
 loadWords();
 maybeInstall();
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
