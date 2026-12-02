@@ -1,5 +1,5 @@
 // Keeps Stemma working offline. When you change index.html, bump VERSION (v1 → v2) so phones get the new copy.
-const VERSION = "stemma-v17";
+const VERSION = "stemma-v18";
 const SHELL = ["./", "index.html", "config.js", "privacy.html", "manifest.webmanifest", "words.json",
   "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || url.origin !== location.origin) return;
   // Pages and config: try the network first so updates show up, fall back to the saved copy offline.
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("config.js")) {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); return r; })
+    e.respondWith(fetch(req.mode === "navigate" ? req.url : req, { cache: "no-cache" }).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); return r; })
       .catch(() => caches.match(req).then(r => r || caches.match("index.html"))));
     return;
   }
