@@ -177,6 +177,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .parse{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 0;margin:8px 0 22px}
 .pt{display:flex;flex-direction:column;padding-inline:.1em;width:min-content;animation:pull .6s cubic-bezier(.2,.7,.2,1) both;border-radius:8px}
 .pt.tap{cursor:pointer}
+.pt.gap{margin-left:.35em}
 .pt.tap:hover .w{border-bottom-width:8px;padding-bottom:3px}
 .pt .w{font:700 var(--ws,clamp(48px,7.2vw,80px))/1.05 Manrope,Inter,sans-serif;letter-spacing:-.02em;padding-bottom:6px;border-bottom:5px solid var(--c);color:var(--ink);transition:border-width .15s,padding .15s}
 .pt .lb{padding:10px 6px 0 2px;font-size:14px;line-height:1.35;overflow-wrap:normal;hyphens:manual}
@@ -581,6 +582,8 @@ function btn(cls,text,fn){const b=el("button",cls,text);b.type="button";if(fn)b.
 function keyOf(p){return (typ(p.type)+"-"+txt(p.text).toLowerCase()).replace(/[^a-z0-9-]/g,"").slice(0,60)}
 function norm(w){return String(w||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim()}
 function clean(v){return txt(v).toLowerCase().replace(/[^a-z]/g,"")}
+/* letter positions where a new word starts ("lucid dream" → 5), so pieces keep the space between words */
+function gapsOf(w){const g=new Set();let n=0,sep=false;for(const ch of txt(w).toLowerCase()){if(/[a-z]/.test(ch)){if(sep&&n)g.add(n);sep=false;n++}else if(/[\s\-–—]/.test(ch))sep=true}return g}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function status(id,m,err){const s=$(id);s.textContent=m||"";s.className="status"+(err?" err":"")}
 function persistLocal(){saved.roots=Object.fromEntries(roots);store.set(saved)}
@@ -790,7 +793,8 @@ function render(d,quiet){
   if(d._unsure)M.append(el("span","pill warn","not double-checked yet"));
   if(COMMON.has(norm(d.word)))M.append(el("span","pill","often on tests"));
   const P=$("parse");P.replaceChildren();
-  (d.parts||[]).forEach((p,i)=>{const e=partEl(p,null,x=>openRoot(x,d));if(quiet)e.style.animation="none";else e.style.animationDelay=(i*70)+"ms";P.appendChild(e)});
+  const gaps=gapsOf(d.word);let at=0;
+  (d.parts||[]).forEach((p,i)=>{const e=partEl(p,null,x=>openRoot(x,d));if(i&&gaps.has(at))e.classList.add("gap");at+=clean(p.text).length;if(quiet)e.style.animation="none";else e.style.animationDelay=(i*70)+"ms";P.appendChild(e)});
   const eq=$("eq");eq.replaceChildren(el("em",null,"Put together, literally:"),document.createTextNode("“"+txt(d.literal)+"”"));
   renderKeep();renderHanja(d);
   $("gist").textContent=txt(d.gist);$("ko").textContent=koOn&&txt(d.ko)?"한국어: "+d.ko:"";
