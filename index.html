@@ -194,7 +194,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .card{border-top:1px solid var(--line);margin-top:10px;padding-top:clamp(24px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:clamp(24px,4vw,56px)}
 .intro{border-top:1px solid var(--line);margin-top:10px;padding-top:28px;max-width:560px}
 .intro p{margin:0 0 14px;font-size:17px;color:var(--ink2)}
-.busy .pic,.busy .notes,.busy .eq,.busy .keep,.busy .hanja,.busy .now,.busy .meta{display:none}
+.busy .pic,.busy .notes,.busy .eq,.busy .keep,.busy .hanja,.busy .now,.busy .meta,.busy .ko,.busy .rlist,.busy .taphint{display:none}
 .meta{color:var(--mute);font-size:15px;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .parse{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 0;margin:8px 0 22px}
 .pt{display:flex;flex-direction:column;padding-inline:.1em;width:min-content;animation:pull .6s cubic-bezier(.2,.7,.2,1) both;border-radius:8px}
@@ -203,6 +203,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .parse .pt{width:auto;padding-inline:0}.parse .pt .lb{display:none}.parse .pt+.pt .w::after{left:3px}
 .rlist{display:grid;grid-template-columns:max-content 1fr;row-gap:2px;margin:-10px 0 0}
 .taphint{margin:6px 0 22px}
+.backw{height:auto;padding:4px 0;margin:0 0 6px;background:none;color:var(--mute);font:500 14px/1.3 Inter,sans-serif;border-radius:6px}.backw:hover{color:var(--ink)}
 .vin{animation:vin .18s ease-out both}
 @keyframes vin{from{opacity:0;transform:translateY(4px)}}
 .card.cin #rlist,.card.cin #taphint{animation:srise .28s ease-out .06s both}
@@ -228,7 +229,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .passage .done{text-decoration:none}
 .passage .done span{padding-bottom:2px;background:linear-gradient(var(--c),var(--c)) no-repeat left bottom/100% 3px}
 .passage .done span+span{background-position:2px bottom;background-size:calc(100% - 2px) 3px}
-.passage .on{background:var(--wash)}
+
 .mini .big2{font:800 40px/1.05 Manrope,Inter,sans-serif;letter-spacing:-.02em;display:flex;flex-wrap:wrap;margin:4px 0 14px}
 .mini .big2 span{padding-bottom:6px;background:linear-gradient(var(--c),var(--c)) no-repeat left bottom/100% 4px}
 .mini .big2 span+span{background-position:3px bottom;background-size:calc(100% - 3px) 4px}
@@ -238,12 +239,9 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 
 
 .lg{display:grid;grid-column:1/-1;grid-template-columns:subgrid;column-gap:16px;align-items:baseline;padding:6px 0;background:none;border:0;border-radius:6px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;height:auto}
-.lg .r{justify-self:start;font:700 18px/1.3 Manrope,Inter,sans-serif;position:relative;z-index:0}
-.lg .r::before{content:"";position:absolute;z-index:-1;left:calc(-3px - var(--l,0px));right:calc(-3px - var(--rr,0px));top:40%;bottom:5%;border-radius:1px;background:var(--hl);transform:translateY(var(--ty,0px)) skewX(var(--sk,-12deg));transform-origin:left center}
-.lg.prefix{--hl:light-dark(#ADE8CD,#3F7362)}.lg.root{--hl:light-dark(#FFD0B4,#8C5844)}.lg.suffix{--hl:light-dark(#D7D3FF,#555294)}
-.lg .r.ink::before{animation:hlstroke .32s cubic-bezier(.3,.7,.2,1) both;animation-delay:var(--d,0ms)}
-@keyframes hlstroke{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-@media(prefers-reduced-motion:reduce){.lg .r.ink::before{animation:none}}
+.lg .r{justify-self:start;font:700 18px/1.3 Manrope,Inter,sans-serif;padding-bottom:2px;border-bottom:3px solid var(--c)}
+/* the highlighter now marks only the word you just tapped in Read */
+.passage .tw.on{background:linear-gradient(var(--hlr),var(--hlr)) no-repeat 0 82%/100% 52%;--hlr:light-dark(#FFE7A8,#6B5A2A)}
 .lg .m{font-size:15px;line-height:1.4}.lg .m b{font-weight:600}.lg .m .o{color:var(--mute);margin-left:8px}.lg .m .k{display:block;font-size:14px}
 .pt.tap:hover .w{border-bottom-width:8px;padding-bottom:3px}
 .pt .w{font:700 var(--ws,clamp(48px,7.2vw,80px))/1.05 Manrope,Inter,sans-serif;letter-spacing:-.02em;padding-bottom:6px;border-bottom:5px solid var(--c);color:var(--ink);transition:border-width .15s,padding .15s}
@@ -479,6 +477,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     </div>
     <article class="card" id="card" hidden>
       <div class="head">
+        <button type="button" class="backw" id="backW" hidden></button>
         <div class="meta" id="meta"></div>
         <div class="parse" id="parse"></div>
         <div class="skel" id="skel" hidden><i></i><i></i><i></i></div>
@@ -812,7 +811,7 @@ function keepRow(d){
 }
 
 /* ---------- root sheet ---------- */
-let lastFocus=null;
+let lastFocus=null,trail=[];
 function wordsWith(p){
   const t=clean(p.text),seen=new Set(),out=[];
   for(const [w,d] of Object.entries(cache)){if(!goodCard(d))continue;const ww=norm(d.word||w);if(seen.has(ww))continue;
@@ -832,8 +831,8 @@ function openRoot(p,from){
   S.append(r);
   const mine=wordsWith(p).filter(w=>!from||w!==norm(from.word));
   const fam=from&&Array.isArray(from.family)?from.family.filter(f=>clean(f.note)&&(clean(f.note)===clean(p.text)||clean(p.text).startsWith(clean(f.note))||clean(f.note).startsWith(clean(p.text)))).map(f=>norm(f.word)).filter(w=>!mine.includes(w)):[];
-  if(mine.length){S.append(el("h2",null,"Words you've met with it"));const c=el("div","chips");mine.slice(0,12).forEach(w=>c.append(btn("chip",w,()=>{closeSheet();lookup(w)})));S.append(c)}
-  if(fam.length){S.append(el("h2",null,"More words with it"));const c=el("div","chips");fam.forEach(w=>c.append(btn("chip",w,()=>{closeSheet();lookup(w)})));S.append(c)}
+  if(mine.length){S.append(el("h2",null,"Words you've met with it"));const c=el("div","chips");mine.slice(0,12).forEach(w=>c.append(btn("chip",w,()=>{closeSheet();goWord(w)})));S.append(c)}
+  if(fam.length){S.append(el("h2",null,"More words with it"));const c=el("div","chips");fam.forEach(w=>c.append(btn("chip",w,()=>{closeSheet();goWord(w)})));S.append(c)}
   $("scrim").hidden=false;S.hidden=false;S.focus();
 }
 function dragClose(g,S){
@@ -890,7 +889,9 @@ function setKo(on,hj){
 function render(d,quiet){
   if(!quiet&&!reduce){const C=$("card");C.classList.remove("cin");void C.offsetWidth;C.classList.add("cin")}
   fixParts(d);dictAdd(d.word,d);current=d;$("rep").hidden=true;$("card").hidden=false;$("intro").hidden=true;
-  const M=$("meta");M.replaceChildren(document.createTextNode([txt(d.pos),txt(d.ipa)].filter(Boolean).join("  ·  ")));
+  const M=$("meta");M.replaceChildren();
+  {const B=$("backW"),prev=trail[trail.length-1];if(prev&&prev!==norm(d.word)){B.textContent="← "+prev;B.hidden=false}else B.hidden=true}
+  M.append(document.createTextNode([txt(d.pos),txt(d.ipa)].filter(Boolean).join("  ·  ")));
   if(d._checked)M.append(el("span","pill","✓ human-checked"));
   if(d._unsure)M.append(el("span","pill warn","not double-checked yet"));
   if(COMMON.has(norm(d.word)))M.append(el("span","pill","often on tests"));
@@ -899,7 +900,7 @@ function render(d,quiet){
   (d.parts||[]).forEach((p,i)=>{const e=partEl(p,null,x=>openRoot(x,d));if(i&&gaps.has(at))e.classList.add("gap");at+=clean(p.text).length;if(quiet)e.style.animation="none";else e.style.animationDelay=(i*70)+"ms";P.appendChild(e)});
   let L=$("rlist");if(!L){L=el("div","rlist");L.id="rlist";P.after(L)}L.replaceChildren();
   {let H=$("taphint");if(!H){H=el("p","note taphint","Tap a root to see which other words use it.");H.id="taphint";L.after(H)}}
-  (d.parts||[]).forEach(p=>{const t=typ(p.type);if(t==="link"||!txt(p.meaning))return;const r=el("button","lg "+t);r.type="button";const m=el("span","m");m.append(el("b",null,txt(p.meaning)));if(txt(p.origin))m.append(el("span","o",txt(p.origin)));if(koOn&&txt(p.ko))m.append(el("span","k",p.ko));const rs=el("span","r"+(quiet?"":" ink"),txt(p.text));{let h=0;for(const c of txt(p.text))h=(h*31+c.charCodeAt(0))>>>0;const f=n=>((h>>>n)%1000)/1000;rs.style.cssText="--sk:"+(-7-f(0)*4).toFixed(1)+"deg;--ty:"+(f(3)*2-1).toFixed(1)+"px;--l:"+(f(6)*3).toFixed(1)+"px;--rr:"+(f(9)*4).toFixed(1)+"px;--d:"+(L.children.length*110+250)+"ms"}r.append(rs,m);r.onclick=()=>openRoot(p,d);L.appendChild(r)});
+  (d.parts||[]).forEach(p=>{const t=typ(p.type);if(t==="link"||!txt(p.meaning))return;const r=el("button","lg "+t);r.type="button";const m=el("span","m");m.append(el("b",null,txt(p.meaning)));if(txt(p.origin))m.append(el("span","o",txt(p.origin)));if(koOn&&txt(p.ko))m.append(el("span","k",p.ko));const rs=el("span","r",txt(p.text));r.append(rs,m);r.onclick=()=>openRoot(p,d);L.appendChild(r)});
   const eq=$("eq");eq.replaceChildren(el("em",null,"Put together, literally:"),document.createTextNode("“"+txt(d.literal)+"”"));
   renderKeep();renderHanja(d);
   $("gist").textContent=txt(d.gist);$("ko").textContent=koOn&&txt(d.ko)?"한국어: "+d.ko:"";
@@ -908,9 +909,9 @@ function render(d,quiet){
   const F=$("fam");F.replaceChildren();
   {const ps=(d.parts||[]).filter(p=>typ(p.type)!=="link"&&txt(p.text)),used=new Set();
    ps.forEach(p=>{const ws=famFor(d,p).filter(w=>!used.has(norm(w))).slice(0,4);if(!ws.length)return;ws.forEach(w=>used.add(norm(w)));
-     const row=el("div","frow lg "+typ(p.type));row.append(el("span","r",txt(p.text)));const c=el("div","fchips");ws.forEach(w=>c.append(btn("chip",w,()=>lookup(w))));row.append(c);F.append(row)});
+     const row=el("div","frow lg "+typ(p.type));row.append(el("span","r",txt(p.text)));const c=el("div","fchips");ws.forEach(w=>c.append(btn("chip",w,()=>goWord(w))));row.append(c);F.append(row)});
    const rest=(d.family||[]).map(f=>txt(f.word)).filter(w=>w&&!used.has(norm(w))&&norm(w)!==norm(d.word)).slice(0,4);
-   if(rest.length){const row=el("div","frow");row.append(el("span"));const c=el("div","fchips");rest.forEach(w=>c.append(btn("chip",w,()=>lookup(w))));row.append(c);F.append(row)}
+   if(rest.length){const row=el("div","frow");row.append(el("span"));const c=el("div","fchips");rest.forEach(w=>c.append(btn("chip",w,()=>goWord(w))));row.append(c);F.append(row)}
    $("famSec").hidden=!F.children.length}
   fitParse(P);
   drawShapes($("draw"),d.drawing&&d.drawing.shapes);
@@ -927,7 +928,7 @@ function renderEx(d){
 }
 function renderRecent(){
   const R=$("recent");R.replaceChildren();if(!saved.recent.length)return;R.append(el("span",null,"Recent"));
-  saved.recent.slice(0,8).forEach(w=>R.appendChild(btn("chip",w,()=>lookup(w))));
+  saved.recent.slice(0,8).forEach(w=>R.appendChild(btn("chip",w,()=>{trail=[];lookup(w)})));
   const c=btn("text","Clear",()=>{saved.recent=[];persistLocal();renderRecent()});c.style.height="32px";c.style.fontSize="13px";c.style.color="var(--mute)";c.setAttribute("aria-label","Clear recent words");R.append(c);
 }
 function renderSugg(){
@@ -1238,8 +1239,9 @@ function factRotate(box,w){
 }
 
 /* each word gets its own address (?w=word), so the phone's back gesture returns to the previous word */
+function goWord(w){if(current&&norm(current.word)!==norm(w))trail.push(norm(current.word));lookup(w)}
 function pushWord(w){try{const u=new URL(location.href);if(u.searchParams.get("w")===w)return;u.searchParams.set("w",w);u.hash="search";history.pushState({w},"",u)}catch(e){}}
-window.addEventListener("popstate",()=>{const w=new URLSearchParams(location.search).get("w");if(w&&!/^#(read|roots)?$/.test(location.hash)){if(!current||norm(current.word)!==norm(w)||mode!=="S")lookup(w)}else setMode(hashMode())});
+window.addEventListener("popstate",()=>{const w=new URLSearchParams(location.search).get("w");if(w&&!/^#(read|roots)?$/.test(location.hash)){if(trail.length&&trail[trail.length-1]===norm(w))trail.pop();else trail=[];if(!current||norm(current.word)!==norm(w)||mode!=="S")lookup(w)}else setMode(hashMode())});
 async function lookup(raw){
   const w=norm(raw);
   if(!w||busy)return;
@@ -1789,7 +1791,8 @@ $("home").onclick=()=>{playing=false;setMode("T")};
 $("tabT").onclick=()=>{if(mode==="T"&&playing){playing=false}setMode("T")};$("tabS").onclick=()=>setMode("S");$("tabP").onclick=()=>setMode("P");$("tabR").onclick=()=>setMode("R");
 const hashMode=()=>location.hash==="#roots"?"R":location.hash==="#search"?"S":location.hash==="#read"?"P":"T";
 window.addEventListener("hashchange",()=>setMode(hashMode()));
-$("f").addEventListener("submit",e=>{e.preventDefault();lookup($("q").value)});
+$("f").addEventListener("submit",e=>{e.preventDefault();trail=[];lookup($("q").value)});
+$("backW").onclick=()=>history.back();
 $("q").addEventListener("input",()=>{renderSugg();$("go").disabled=busy||!$("q").value.trim()});
 $("find").onclick=find;
 document.querySelectorAll(".srow").forEach(r=>r.addEventListener("scroll",()=>fadeRow(r),{passive:true}));
