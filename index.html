@@ -14,7 +14,16 @@
 <meta name="apple-mobile-web-app-title" content="Stemma">
 <meta property="og:title" content="Stemma">
 <meta property="og:description" content="Don't memorize words. Read them.">
-<meta property="og:image" content="icons/icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stemma-wordroot.github.io/stemma/">
+<meta property="og:image" content="https://stemma-wordroot.github.io/stemma/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stemma: the word benevolent split into its roots bene, vol and ent. Don't memorize words. Read them.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stemma">
+<meta name="twitter:description" content="Don't memorize words. Read them.">
+<meta name="twitter:image" content="https://stemma-wordroot.github.io/stemma/og.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -110,14 +119,15 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .seg .ti{display:none}
 .seg .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:4px;background:var(--root)}
 /* switches */
-.sw{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-weight:500;font-size:14px;position:relative;user-select:none}
+.sw{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-weight:500;font-size:15px;position:relative;user-select:none}
+.sw.row{display:flex;width:100%;justify-content:space-between;gap:16px;font-weight:600;font-size:16px;color:var(--ink)}.sw.row .track{order:2}
 .sw input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.track{position:relative;width:40px;height:24px;border-radius:12px;background:var(--wash2);flex:none;transition:background .2s}
-.knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:var(--bg);display:grid;place-items:center;font:700 9px/1 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",Inter,sans-serif;color:var(--mute);transition:transform .32s cubic-bezier(.34,1.6,.5,1),width .15s,color .2s}
+.track{position:relative;width:36px;height:22px;border-radius:11px;background:var(--wash2);flex:none;transition:background .2s}
+.knob{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:var(--bg);display:grid;place-items:center;font:700 9px/1 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",Inter,sans-serif;color:var(--mute);transition:transform .32s cubic-bezier(.34,1.6,.5,1),width .15s,color .2s}
 .sw input:checked+.track{background:var(--acc)}
-.sw input:checked+.track .knob{transform:translateX(16px);color:var(--acc)}
-.sw:active .knob{width:22px}
-.sw:active input:checked+.track .knob{transform:translateX(12px)}
+.sw input:checked+.track .knob{transform:translateX(14px);color:var(--acc)}
+.sw:active .knob{width:20px}
+.sw:active input:checked+.track .knob{transform:translateX(10px)}
 .sw input:focus-visible+.track{outline:3px solid var(--suf);outline-offset:2px}
 .sw[aria-disabled=true]{opacity:.45;cursor:default}
 .sw[aria-disabled=true] .track{background:var(--wash2)!important}
@@ -158,7 +168,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .hero .segs i{background:color-mix(in srgb,var(--bg) 20%,transparent)}
 .segs i.ok{background:var(--acc)}.segs i.no{background:var(--err)}.segs i.now{background:var(--ink)}
 .hero .segs i.ok{background:var(--hok)}.hero .segs i.no{background:var(--hno)}.hero .segs i.now{background:var(--bg)}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.nums{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}.num{flex:1 1 140px}
 .num{border-radius:18px;padding:16px 18px;border:1px solid var(--line)}
 .num b{display:block;font:800 28px/1.1 Manrope,Inter,sans-serif}
 .num span{font-size:13px;color:var(--mute);display:block;line-height:1.3}
@@ -193,8 +203,47 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .parse .pt{width:auto;padding-inline:0}.parse .pt .lb{display:none}.parse .pt+.pt .w::after{left:3px}
 .rlist{display:grid;grid-template-columns:max-content 1fr;row-gap:2px;margin:-10px 0 0}
 .taphint{margin:6px 0 22px}
-.lg{display:grid;grid-column:1/-1;grid-template-columns:subgrid;column-gap:16px;align-items:baseline;padding:6px 0;background:none;border:0;border-radius:6px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.lg .r{justify-self:start;font:700 18px/1.3 Manrope,Inter,sans-serif;border-bottom:3px solid var(--c)}
+.vin{animation:vin .18s ease-out both}
+@keyframes vin{from{opacity:0;transform:translateY(4px)}}
+.card.cin #rlist,.card.cin #taphint{animation:srise .28s ease-out .06s both}
+.card.cin #gist,.card.cin #ko,.card.cin #eq{animation:srise .28s ease-out .14s both}
+.card.cin #hanja,.card.cin #keep,.card.cin .pic,.card.cin .notes{animation:srise .3s ease-out .2s both}
+@keyframes srise{from{opacity:0;transform:translateY(6px)}}
+.sheet.out{animation:sdown .2s ease-in forwards}
+.scrim.out{animation:sfade .2s ease-in forwards}
+@keyframes sdown{to{transform:translate(-50%,100%)}}
+@keyframes sfade{to{opacity:0}}
+@media(min-width:761px){.sheet.out{animation:spop .16s ease-in forwards}@keyframes spop{to{opacity:0;transform:translate(-50%,-46%)}}}
+.passage .tw:active{background:var(--wash)}
+.fam .frow{display:grid;grid-template-columns:minmax(3.6em,max-content) 1fr;align-items:baseline;column-gap:14px;padding:4px 0;background:none;cursor:default}.fam .frow .r{justify-self:start}.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.psub{margin:6px 0 18px;color:var(--mute);font-size:15px;max-width:56ch}
+.ptext{display:block;width:100%;min-height:200px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:16px/1.65 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);resize:vertical}
+.ptext:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.prow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.passage{font:18px/1.85 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;max-width:64ch;white-space:pre-wrap;overflow-wrap:break-word}
+.passage .tw{cursor:pointer;border-radius:4px}
+.passage .tw:hover{background:var(--wash)}
+.passage .tw:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.passage .hw{text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+.passage .done{text-decoration:none}
+.passage .done span{padding-bottom:2px;background:linear-gradient(var(--c),var(--c)) no-repeat left bottom/100% 3px}
+.passage .done span+span{background-position:2px bottom;background-size:calc(100% - 2px) 3px}
+.passage .on{background:var(--wash)}
+.mini .big2{font:800 40px/1.05 Manrope,Inter,sans-serif;letter-spacing:-.02em;display:flex;flex-wrap:wrap;margin:4px 0 14px}
+.mini .big2 span{padding-bottom:6px;background:linear-gradient(var(--c),var(--c)) no-repeat left bottom/100% 4px}
+.mini .big2 span+span{background-position:3px bottom;background-size:calc(100% - 3px) 4px}
+.mini .rlist{margin:0 0 12px}
+.mini .mg{font-size:17px;line-height:1.5;margin:0 0 6px}
+.mini .ml{color:var(--mute);margin:0 0 16px}
+
+
+.lg{display:grid;grid-column:1/-1;grid-template-columns:subgrid;column-gap:16px;align-items:baseline;padding:6px 0;background:none;border:0;border-radius:6px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;height:auto}
+.lg .r{justify-self:start;font:700 18px/1.3 Manrope,Inter,sans-serif;position:relative;z-index:0}
+.lg .r::before{content:"";position:absolute;z-index:-1;left:calc(-3px - var(--l,0px));right:calc(-3px - var(--rr,0px));top:40%;bottom:5%;border-radius:1px;background:var(--hl);transform:translateY(var(--ty,0px)) skewX(var(--sk,-12deg));transform-origin:left center}
+.lg.prefix{--hl:light-dark(#ADE8CD,#3F7362)}.lg.root{--hl:light-dark(#FFD0B4,#8C5844)}.lg.suffix{--hl:light-dark(#D7D3FF,#555294)}
+.lg .r.ink::before{animation:hlstroke .32s cubic-bezier(.3,.7,.2,1) both;animation-delay:var(--d,0ms)}
+@keyframes hlstroke{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media(prefers-reduced-motion:reduce){.lg .r.ink::before{animation:none}}
 .lg .m{font-size:15px;line-height:1.4}.lg .m b{font-weight:600}.lg .m .o{color:var(--mute);margin-left:8px}.lg .m .k{display:block;font-size:14px}
 .pt.tap:hover .w{border-bottom-width:8px;padding-bottom:3px}
 .pt .w{font:700 var(--ws,clamp(48px,7.2vw,80px))/1.05 Manrope,Inter,sans-serif;letter-spacing:-.02em;padding-bottom:6px;border-bottom:5px solid var(--c);color:var(--ink);transition:border-width .15s,padding .15s}
@@ -247,7 +296,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .hc.none{--c:var(--line)}
 .hanja p{margin:0;font-size:15px}
 .hanja .hw{font:500 20px "Noto Serif KR","Nanum Myeongjo",AppleMyungjo,Batang,serif;margin-right:8px}
-.fam{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fam{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 .pic{display:flex;flex-direction:column;gap:10px;grid-column:2;grid-row:1/3;align-self:start}
 .head,.notes{grid-column:1;align-self:start}
 .frame{aspect-ratio:5/4;border-radius:18px;background:var(--wash);display:grid;place-items:center;padding:6%}
@@ -256,7 +305,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .frame svg .f-none{fill:none}.frame svg .f-soft{fill:var(--soft)}.frame svg .f-accent{fill:var(--acc)}.frame svg .f-ink{fill:var(--ink)}
 .frame svg text{stroke:none;fill:var(--mute);font:500 11px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .cap{font-size:14px;color:var(--mute);margin:0;text-align:center}
-.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
 .report{display:grid;gap:8px}
 .report textarea{font:15px/1.4 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:80px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
 .report textarea:focus{outline:none;border-color:var(--ink)}
@@ -371,7 +420,7 @@ footer a{color:inherit}
 @media(max-width:600px){
 .wrap{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:26px}.kbd{display:none}
-.seg{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:var(--bg)}
+.seg{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:var(--bg)}
 .seg button{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font-size:11px;font-weight:600;border-radius:12px;color:var(--mute)}
 .seg button[aria-selected=true]{background:none;color:var(--ink)}
 .seg .ti{display:block;width:23px;height:23px}
@@ -379,7 +428,11 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
 .search{height:50px;border-radius:14px;padding-left:14px}.go{width:38px;height:38px;border-radius:10px}
 #recent{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;width:calc(100% + 40px)}#recent::-webkit-scrollbar{display:none}#recent>*{flex:none}.bar{display:block}.opts{margin-top:6px}
 .opts4{grid-template-columns:minmax(0,1fr)}.qw .w{font-size:38px}.card{padding-top:22px}.status{min-height:8px;margin:8px 0 2px}.pt .lb{font-size:13px}.now{font-size:18px}
-.tile2{min-height:0;padding:20px;border-radius:20px}.tile2 h3{font-size:24px}.nums{gap:8px}.num{padding:12px 14px;border-radius:16px}.num b{font-size:24px}.score{font-size:60px}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile2{min-height:0;padding:20px;border-radius:20px}.tile2 h3{font-size:24px}.nums{gap:8px}.num{padding:12px 14px;border-radius:16px}.num b{font-size:24px}.score{font-size:60px}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wrap{--px:24px;padding-left:var(--px);padding-right:var(--px)}
+#recent{margin-inline:calc(-1*var(--px));padding-inline:var(--px);width:calc(100% + 2*var(--px))}
+.hello h1{font-size:26px}.now{font-size:17px}.eq{font-size:18px;margin:20px 0 18px}.hook p,.exl{font-size:16px}}
+@media(max-width:359px){.wrap{--px:18px}}
 @media(prefers-reduced-motion:reduce){*,::view-transition-new(root){animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -395,6 +448,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <nav class="seg" role="tablist" aria-label="Sections">
       <button type="button" role="tab" id="tabT" aria-selected="true" aria-controls="vT"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Today</span><span class="dot" id="dDot" hidden></span></button>
       <button type="button" role="tab" id="tabS" aria-selected="false" aria-controls="vS"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button>
+      <button type="button" role="tab" id="tabP" aria-selected="false" aria-controls="vP"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 10h14M5 14h9M5 18h11"/><path d="M15.5 15.5h4" stroke-width="3" opacity=".45"/></svg><span>Read</span></button>
       <button type="button" role="tab" id="tabR" aria-selected="false" aria-controls="vR"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v11M12 9c0 3.5-5 3-5 7M12 9c0 3.5 5 3 5 7"/><circle cx="7" cy="19.5" r="1.5" fill="currentColor"/><circle cx="12" cy="17.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span>Library</span><span class="dot" id="rDot" hidden></span></button>
     </nav>
   </header>
@@ -420,7 +474,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     </div>
     <div class="status" id="st" role="status" aria-live="polite"></div>
     <div class="intro" id="intro" hidden>
-      <p><b>Don't memorize words. Read them.</b> Type any English word above. Stemma splits it into its roots, explains each one, and gives you a trick to remember it.</p>
+      <p><b>Don't memorize words. Read them.</b> Type any word to see the roots it's built from.</p>
       <div class="chips" id="tryChips"><span>Try</span></div>
     </div>
     <article class="card" id="card" hidden>
@@ -436,14 +490,13 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
         <div class="keep" id="keep"></div>
       </div>
       <div class="pic">
-        <div class="sec picsw"><label class="sw"><input type="checkbox" role="switch" id="picOn"><span class="track" aria-hidden="true"><span class="knob">✎</span></span><span>Sketch</span></label></div>
         <div id="picBox" hidden>
         <div class="frame"><svg id="draw" viewBox="0 0 200 160" role="img" aria-labelledby="cap"></svg></div>
         <p class="cap" id="cap"></p>
         </div>
         <div class="sec hook"><h3>Remember it</h3><p id="hook"></p></div>
         <div class="sec">
-          <label class="sw"><input type="checkbox" role="switch" id="exOn"><span class="track" aria-hidden="true"><span class="knob">“</span></span><span>Example sentences</span></label>
+          <label class="sw row"><input type="checkbox" role="switch" id="exOn"><span class="track" aria-hidden="true"><span class="knob"></span></span><span>Example sentences</span></label>
           <ol class="exl" id="exl" hidden></ol>
         </div>
         <div class="tools">
@@ -459,11 +512,24 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
       </div>
       <div class="notes">
         <div class="sec"><h3>How it got there</h3><p id="story"></p></div>
-        <div class="sec"><h3>Same roots, other words</h3><div class="fam" id="fam"></div></div>
+        <div class="sec" id="famSec"><h3>Same roots, other words</h3><div class="fam" id="fam"></div></div>
       </div>
     </article>
   </section>
 
+  <section id="vP" role="tabpanel" aria-labelledby="tabP" hidden>
+    <div class="rhead"><h1>Read a passage</h1></div>
+    <p class="psub">Paste any English text. Tap a word to see its roots, right where you're reading.</p>
+    <div id="pIn">
+      <textarea id="pText" class="ptext" maxlength="4000" spellcheck="false" placeholder="Paste a paragraph from an article, a test passage or a textbook."></textarea>
+      <div class="row prow"><button type="button" id="pGo" disabled>Read it</button><button type="button" class="ghost" id="pSample">Try a sample</button></div>
+    </div>
+    <div id="pView" hidden>
+      <div class="passage" id="pOut"></div>
+      <div class="row prow"><button type="button" class="ghost" id="pEdit">Edit text</button><button type="button" class="ghost" id="pNew">New passage</button></div>
+      <p class="note" id="pNote"></p>
+    </div>
+  </section>
   <section id="vR" role="tabpanel" aria-labelledby="tabR" hidden>
     <div class="cseg" role="group" aria-label="Your collection"><button type="button" id="cW" aria-pressed="false">Words</button><button type="button" id="cR" aria-pressed="true">Roots</button></div>
     <div id="wordsView" hidden></div>
@@ -474,7 +540,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
       <div id="rgrid" style="margin-top:18px"></div>
       <section class="builder" aria-labelledby="bTitle">
         <h2 id="bTitle" class="bt">Build a word</h2>
-        <p class="bsub">Pick a beginning, a root and an ending. Stemma tells you if it's a real word, and which real words use those pieces.</p>
+        <p class="bsub">Snap a beginning, a root and an ending together. See which real words they make.</p>
         <div class="bpreview" id="bprev" aria-live="polite"></div>
         <div class="slot"><p class="sl"><b>1</b> Beginning <span>optional</span></p><div class="srow" id="sPre"></div></div>
         <div class="slot"><p class="sl"><b>2</b> Root</p><div class="srow" id="sRoot"></div></div>
@@ -498,7 +564,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <button type="button" id="instGo" hidden>Install</button>
     <button type="button" class="xx" id="instX" aria-label="Dismiss">✕</button>
   </div>
-  <footer><span>Stemma</span><a href="privacy.html">Privacy</a><a href="mailto:hello@stemmaroots.com">hello@stemmaroots.com</a><button type="button" class="text" id="koShow" hidden style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Korean meanings (한국어 뜻)</button><button type="button" class="text" id="wipe" style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Erase my data on this device</button><span>Explanations are written by AI, then reviewed by a second AI check. “✓ human-checked” means a person verified that card. Tap “Something wrong?” if you spot a mistake.</span></footer>
+  <footer><span>Stemma</span><a href="privacy.html">Privacy</a><a href="mailto:hello@stemmaroots.com">hello@stemmaroots.com</a><button type="button" class="text" id="koShow" hidden style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Korean meanings (한국어 뜻)</button><button type="button" class="text" id="wipe" style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Erase my data on this device</button></footer>
 </div>
 <div class="dbar" id="dBar" hidden><button type="button" class="ghost" id="dBack">Back to Daily 5</button><button type="button" id="dNext">Next word</button></div>
 <div class="scrim" id="scrim" hidden></div>
@@ -781,7 +847,7 @@ function dragClose(g,S){
   g.addEventListener("pointermove",e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);S.style.transform="translate(-50%,"+dy+"px)"});
   g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
 }
-function closeSheet(){if($("sheet").hidden)return;$("scrim").hidden=true;$("sheet").hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+function closeSheet(){const S=$("sheet"),M=$("scrim");if(S.hidden)return;if(reduce){M.hidden=true;S.hidden=true}else{S.classList.add("out");M.classList.add("out");setTimeout(()=>{M.classList.remove("out");if(S.classList.contains("out")){S.classList.remove("out");S.hidden=true;M.hidden=true}},190)}if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
 $("scrim").onclick=closeSheet;
 
 /* ---------- Search (explain) ---------- */
@@ -789,8 +855,11 @@ let serifLoaded=false;
 function ensureSerif(){if(serifLoaded)return;serifLoaded=true;}
 function exs(d){return (Array.isArray(d.examples)?d.examples:[d.example]).map(txt).filter(Boolean).slice(0,5)}
 function setEx(on){$("exOn").checked=on;$("exl").hidden=!on}
-function setPic(on){$("picOn").checked=on;$("picBox").hidden=!on}
+
 function renderKeep(){const K=$("keep");K.replaceChildren();if(current)K.append(keepRow(current))}
+
+/* ---------- other words built from each piece of this word ---------- */
+function famFor(d,p){const t=clean(p.text);return (Array.isArray(d.family)?d.family:[]).filter(f=>{const n=clean(f.note);return n&&t&&(n===t||t.startsWith(n)||n.startsWith(t))}).map(f=>txt(f.word)).filter(w=>w&&norm(w)!==norm(d.word))}
 function renderHanja(d){
   const H=$("hanja");H.replaceChildren();H.classList.remove("stamp");
   const h=d&&d.hanja;
@@ -819,6 +888,7 @@ function setKo(on,hj){
   if(mode==="T")renderHome();
 }
 function render(d,quiet){
+  if(!quiet&&!reduce){const C=$("card");C.classList.remove("cin");void C.offsetWidth;C.classList.add("cin")}
   fixParts(d);dictAdd(d.word,d);current=d;$("rep").hidden=true;$("card").hidden=false;$("intro").hidden=true;
   const M=$("meta");M.replaceChildren(document.createTextNode([txt(d.pos),txt(d.ipa)].filter(Boolean).join("  ·  ")));
   if(d._checked)M.append(el("span","pill","✓ human-checked"));
@@ -829,14 +899,19 @@ function render(d,quiet){
   (d.parts||[]).forEach((p,i)=>{const e=partEl(p,null,x=>openRoot(x,d));if(i&&gaps.has(at))e.classList.add("gap");at+=clean(p.text).length;if(quiet)e.style.animation="none";else e.style.animationDelay=(i*70)+"ms";P.appendChild(e)});
   let L=$("rlist");if(!L){L=el("div","rlist");L.id="rlist";P.after(L)}L.replaceChildren();
   {let H=$("taphint");if(!H){H=el("p","note taphint","Tap a root to see which other words use it.");H.id="taphint";L.after(H)}}
-  (d.parts||[]).forEach(p=>{const t=typ(p.type);if(t==="link"||!txt(p.meaning))return;const r=el("button","lg "+t);r.type="button";const m=el("span","m");m.append(el("b",null,txt(p.meaning)));if(txt(p.origin))m.append(el("span","o",txt(p.origin)));if(koOn&&txt(p.ko))m.append(el("span","k",p.ko));r.append(el("span","r",txt(p.text)),m);r.onclick=()=>openRoot(p,d);L.appendChild(r)});
+  (d.parts||[]).forEach(p=>{const t=typ(p.type);if(t==="link"||!txt(p.meaning))return;const r=el("button","lg "+t);r.type="button";const m=el("span","m");m.append(el("b",null,txt(p.meaning)));if(txt(p.origin))m.append(el("span","o",txt(p.origin)));if(koOn&&txt(p.ko))m.append(el("span","k",p.ko));const rs=el("span","r"+(quiet?"":" ink"),txt(p.text));{let h=0;for(const c of txt(p.text))h=(h*31+c.charCodeAt(0))>>>0;const f=n=>((h>>>n)%1000)/1000;rs.style.cssText="--sk:"+(-7-f(0)*4).toFixed(1)+"deg;--ty:"+(f(3)*2-1).toFixed(1)+"px;--l:"+(f(6)*3).toFixed(1)+"px;--rr:"+(f(9)*4).toFixed(1)+"px;--d:"+(L.children.length*110+250)+"ms"}r.append(rs,m);r.onclick=()=>openRoot(p,d);L.appendChild(r)});
   const eq=$("eq");eq.replaceChildren(el("em",null,"Put together, literally:"),document.createTextNode("“"+txt(d.literal)+"”"));
   renderKeep();renderHanja(d);
   $("gist").textContent=txt(d.gist);$("ko").textContent=koOn&&txt(d.ko)?"한국어: "+d.ko:"";
   $("story").textContent=txt(d.story);$("hook").textContent=txt(d.hook);
   renderEx(d);
   const F=$("fam");F.replaceChildren();
-  (d.family||[]).slice(0,6).forEach(f=>{const c=btn("chip",txt(f.word),()=>lookup(txt(f.word)));c.appendChild(el("small",null,txt(f.note)));F.appendChild(c)});
+  {const ps=(d.parts||[]).filter(p=>typ(p.type)!=="link"&&txt(p.text)),used=new Set();
+   ps.forEach(p=>{const ws=famFor(d,p).filter(w=>!used.has(norm(w))).slice(0,4);if(!ws.length)return;ws.forEach(w=>used.add(norm(w)));
+     const row=el("div","frow lg "+typ(p.type));row.append(el("span","r",txt(p.text)));const c=el("div","fchips");ws.forEach(w=>c.append(btn("chip",w,()=>lookup(w))));row.append(c);F.append(row)});
+   const rest=(d.family||[]).map(f=>txt(f.word)).filter(w=>w&&!used.has(norm(w))&&norm(w)!==norm(d.word)).slice(0,4);
+   if(rest.length){const row=el("div","frow");row.append(el("span"));const c=el("div","fchips");rest.forEach(w=>c.append(btn("chip",w,()=>lookup(w))));row.append(c);F.append(row)}
+   $("famSec").hidden=!F.children.length}
   fitParse(P);
   drawShapes($("draw"),d.drawing&&d.drawing.shapes);
   $("cap").textContent=txt(d.drawing&&d.drawing.caption);
@@ -1162,12 +1237,16 @@ function factRotate(box,w){
   show();waitT.push(setInterval(show,9000));
 }
 
+/* each word gets its own address (?w=word), so the phone's back gesture returns to the previous word */
+function pushWord(w){try{const u=new URL(location.href);if(u.searchParams.get("w")===w)return;u.searchParams.set("w",w);u.hash="search";history.pushState({w},"",u)}catch(e){}}
+window.addEventListener("popstate",()=>{const w=new URLSearchParams(location.search).get("w");if(w&&!/^#(read|roots)?$/.test(location.hash)){if(!current||norm(current.word)!==norm(w)||mode!=="S")lookup(w)}else setMode(hashMode())});
 async function lookup(raw){
   const w=norm(raw);
   if(!w||busy)return;
+  if(mode!=="S"){try{history.pushState({w},"",location.pathname+"?w="+encodeURIComponent(w)+"#search")}catch(e){}} // keep the screen you came from in history
   setMode("S");$("q").value=w;
   if(!/^[a-z][a-z' .\/-]{0,59}$/.test(w)){status("st","Use English letters only, one word or short phrase.",true);return}
-  if(cache[w]){render(cache[w]);remember(w);status("st","");addFound([w]);markActive();window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});return}
+  if(cache[w]){render(cache[w]);pushWord(w);remember(w);status("st","");addFound([w]);markActive();window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});return}
   busy=true;$("go").disabled=true;skeleton(true);
   status("st","");waitStart(w);
   try{
@@ -1176,7 +1255,7 @@ async function lookup(raw){
     if(d.error){skeleton(false);if(current)render(current,true);else{$("card").hidden=true;$("intro").hidden=false}status("st","“"+w+"” doesn't look like an English word: "+txt(d.error),true);return}
     if(!goodCard(d))throw{};
     const key=txt(d.word).toLowerCase()||w;
-    fixParts(d);keepCard(key,d);cache[w]=d;skeleton(false);render(d);remember(key);status("st","");addFound([key]);markActive();track("word-looked-up");
+    fixParts(d);keepCard(key,d);cache[w]=d;skeleton(false);render(d);pushWord(w);remember(key);status("st","");addFound([key]);markActive();track("word-looked-up");
   }catch(e){skeleton(false);if(current)render(current,true);else{$("card").hidden=true;$("intro").hidden=false}status("st",errMsg(e,"break down “"+w+"”"),true)}
   finally{waitStop();busy=false;$("go").disabled=!$("q").value.trim();$("q").blur()}
 }
@@ -1223,13 +1302,15 @@ $("share").onclick=async()=>{
       const w=await NP.Filesystem.writeFile({path:file.name,data:b64,directory:"CACHE"});
       await NP.Share.share({title:txt(current.word)+" · Stemma",files:[w.uri]});return;
     }
-    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:txt(current.word)+" · Stemma"});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:txt(current.word)+" · Stemma",text:wordUrl(current.word)});
     else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
   }catch(e){if(!(e&&e.name==="AbortError"))status("st","Couldn't make the image here. Try on the live site.",true)}
   finally{b.disabled=false}
 };
 
 /* ---------- progress ---------- */
+function siteUrl(){return NATIVE?"https://stemma-wordroot.github.io/stemma/":location.origin+location.pathname}
+function wordUrl(w){return siteUrl()+"?w="+encodeURIComponent(norm(w))}
 function streak(){const set=new Set(saved.days),d=new Date();if(!set.has(ymd(d))){d.setDate(d.getDate()-1);if(!set.has(ymd(d)))return 0}let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
 function renderStreak(){const k=streak(),S=$("streak");S.hidden=!k;S.replaceChildren(el("i"),document.createTextNode(k+(k===1?" day":" days")));S.title=k+"-day streak: days in a row you studied";S.setAttribute("aria-label",k+"-day streak")}
 function markActive(){const t=ymd(new Date());if(!saved.days.includes(t)){saved.days.push(t);saved.days=saved.days.slice(-400)}persistLocal();renderStreak();maybeInstall()}
@@ -1288,7 +1369,7 @@ function renderRoots(){
   const G=$("rgrid");G.replaceChildren();
   if(due){const r=el("div","tile2 hero");r.style.minHeight="0";r.style.marginBottom="14px";r.append(el("p","k","Review"),el("h3",null,due+(due===1?" root is":" roots are")+" ready"),el("p",null,"A one-minute quiz. Spaced out so they stick."));const a=el("div","act");a.append(btn(null,"Start review",startReview));r.append(a);G.append(r)}
   if(list.length){const g=el("div","rgrid");list.forEach(p=>g.append(rootTile(p)));G.append(g)}
-  else G.append(el("p","empty","No roots yet. When a root is hard, tap “+” next to it on any word. It lands here, and comes back for quick reviews so it sticks."));
+  else G.append(el("p","empty","No roots yet. Tap “+” on a hard root and it comes back here for quick reviews."));
   renderBuilder();applyCView();
 }
 /* ---------- your collection: every word you've looked up (Words) and the common roots you've met (Roots) ---------- */
@@ -1385,7 +1466,7 @@ function renderBuilder(){
       R.append(b)});
   });
   const P=$("bprev");P.replaceChildren();
-  if(!build.prefix&&!build.root&&!build.suffix)P.append(el("p","bhint","Your word appears here. Start by picking a root in step 2."));
+  if(!build.prefix&&!build.root&&!build.suffix)P.append(el("p","bhint","Pick a root to start."));
   else [["prefix","beginning"],["root","root"],["suffix","ending"]].forEach(([type,label])=>{
     const p=build[type];const c=el("div","pc "+type+(p?"":" ph"));
     c.append(el("b",null,p?txt(p.text):"···"),el("span",null,p?txt(p.meaning):label));
@@ -1500,7 +1581,7 @@ function finishDaily(){
 function untilMidnight(){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const mins=Math.round((m-d)/6e4);return Math.floor(mins/60)+"h "+(mins%60)+"m"}
 function shareScore(b){
   const t=todays(),rec=dailyRec();if(!rec)return;const right=rec.marks.filter(Boolean).length;
-  const text="Stemma Daily"+(t.n?" #"+t.n:"")+"  "+right+"/"+rec.marks.length+"\n"+rec.marks.map(m=>m?"🟩":"🟥").join("")+"\n"+location.origin+location.pathname;
+  const text="Stemma Daily"+(t.n?" #"+t.n:"")+"  "+right+"/"+rec.marks.length+"\n"+rec.marks.map(m=>m?"🟩":"🟥").join("")+"\n"+siteUrl();
   (async()=>{try{if(navigator.share){await navigator.share({text});return}await navigator.clipboard.writeText(text);b.textContent="Copied"}catch(e){if(!(e&&e.name==="AbortError"))b.textContent="Couldn't share here"}setTimeout(()=>b.textContent="Share score",1800)})();
 }
 function dailyResult(fresh){
@@ -1568,7 +1649,7 @@ function renderHome(){
   // this week
   const wk=el("div","week");const set=new Set(saved.days);const start=new Date();start.setDate(start.getDate()-((start.getDay()+6)%7));
   for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const isNow=ymd(d)===ymd(now);const c=el("div",isNow?"now":"");c.append(document.createTextNode("MTWTFSS"[i]));c.append(el("i",(set.has(ymd(d))?"on":"")+(isNow?" now":"")));c.title=ymd(d);wk.append(c)}
-  T.append(el("p","note wkcap","Days you studied: looking up a word, reviewing or playing the Daily 5 all count."));T.append(wk);
+  T.append(el("p","note wkcap","Any study counts: a lookup, a review or the Daily 5."));T.append(wk);
   const g=el("div","grid2");
   // Daily card
   const t=todays(),rec=dailyRec(),inprog=dq&&dq.key===t.key&&dq.marks.length;
@@ -1598,9 +1679,10 @@ function refreshBadges(){$("dDot").hidden=dailyDone();$("rDot").hidden=!dueList(
 
 /* ---------- navigation ---------- */
 function setMode(m){
-  const map={T:["vT","tabT"],S:["vS","tabS"],R:["vR","tabR"]};if(!map[m])m="T";
+  const map={T:["vT","tabT"],S:["vS","tabS"],P:["vP","tabP"],R:["vR","tabR"]};if(!map[m])m="T";
   const changed=m!==mode;mode=m;
   for(const k in map){$(map[k][0]).hidden=k!==m;$(map[k][1]).setAttribute("aria-selected",k===m)}
+  if(changed&&!reduce){const V=$(map[m][0]);V.classList.remove("vin");void V.offsetWidth;V.classList.add("vin")}
   if(m==="T")renderHome();
   if(m==="R"){drawReview();renderRoots()}
   if(m==="S"){fitParse($("parse"));$("backD").hidden=true}
@@ -1608,7 +1690,7 @@ function setMode(m){
   const dOn=!!(m==="S"&&fromDaily&&playing&&dq);$("dBar").hidden=!dOn;document.body.classList.toggle("dnav",dOn);
   if(dOn)$("dNext").textContent=dq.i+1>=dq.cards.length?"See my score":"Next word ("+(dq.i+2)+"/"+dq.cards.length+")";
   document.querySelector("footer").hidden=m!=="S";
-  const h={T:"",S:"#search",R:"#roots"}[m];if(location.hash!==h){try{history.replaceState(null,"",h||location.pathname+location.search)}catch(e){}}
+  const h={T:"",S:"#search",P:"#read",R:"#roots"}[m];{const q=m==="S"?location.search:"";if(location.hash!==h||location.search!==q){try{history.replaceState(null,"",location.pathname+q+h)}catch(e){}}}
   if(changed)window.scrollTo({top:0});
 }
 
@@ -1672,7 +1754,7 @@ $("instX").onclick=()=>{saved.instX=true;store.set(saved);$("inst").hidden=true}
 $("wipe").onclick=()=>{
   const b=$("wipe");
   if(b.dataset.sure){try{localStorage.removeItem("stemma")}catch(e){}location.reload();return}
-  b.dataset.sure="1";b.textContent="Tap again to erase recent words, saved roots and progress";b.style.color="var(--err)";
+  b.dataset.sure="1";b.textContent="Tap again to erase recent words, saved roots, passages and progress";b.style.color="var(--err)";
   setTimeout(()=>{delete b.dataset.sure;b.textContent="Erase my data on this device";b.style.color="var(--mute)"},4000);
 };
 
@@ -1704,8 +1786,8 @@ $("cR").onclick=()=>{saved.cview="roots";store.set(saved);applyCView()};
 $("dBack").onclick=()=>{fromDaily=false;setMode("T")};
 $("dNext").onclick=()=>{fromDaily=false;setMode("T");const n=$("today").querySelector("[data-next]");if(n)n.click()};
 $("home").onclick=()=>{playing=false;setMode("T")};
-$("tabT").onclick=()=>{if(mode==="T"&&playing){playing=false}setMode("T")};$("tabS").onclick=()=>setMode("S");$("tabR").onclick=()=>setMode("R");
-const hashMode=()=>location.hash==="#roots"?"R":location.hash==="#search"?"S":"T";
+$("tabT").onclick=()=>{if(mode==="T"&&playing){playing=false}setMode("T")};$("tabS").onclick=()=>setMode("S");$("tabP").onclick=()=>setMode("P");$("tabR").onclick=()=>setMode("R");
+const hashMode=()=>location.hash==="#roots"?"R":location.hash==="#search"?"S":location.hash==="#read"?"P":"T";
 window.addEventListener("hashchange",()=>setMode(hashMode()));
 $("f").addEventListener("submit",e=>{e.preventDefault();lookup($("q").value)});
 $("q").addEventListener("input",()=>{renderSugg();$("go").disabled=busy||!$("q").value.trim()});
@@ -1726,7 +1808,7 @@ $("exOn").addEventListener("change",e=>{const on=e.target.checked;setEx(on);save
 $("copy").addEventListener("click",async()=>{
   if(!current)return;const d=current;
   const parts=(d.parts||[]).map(p=>`${txt(p.text)} = ${txt(p.meaning)} (${txt(p.origin)})`).join("\n");
-  const t=`${txt(d.word)} ${txt(d.ipa)} — ${txt(d.pos)}\n${parts}\nLiterally: ${txt(d.literal)}\nMeans: ${txt(d.gist)}${koOn&&d.ko?" / "+d.ko:""}\nRemember: ${txt(d.hook)}\n— Stemma`;
+  const t=`${txt(d.word)} ${txt(d.ipa)} — ${txt(d.pos)}\n${parts}\nLiterally: ${txt(d.literal)}\nMeans: ${txt(d.gist)}${koOn&&d.ko?" / "+d.ko:""}\nRemember: ${txt(d.hook)}\n— Stemma ${wordUrl(d.word)}`;
   const b=$("copy");
   try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Copy blocked here"}
   setTimeout(()=>b.textContent="Copy",1600);
@@ -1743,8 +1825,7 @@ async function loadWords(){
 
 applyTheme();
 setEx(saved.examples!==false);
-setPic(saved.pic===true);
-$("picOn").addEventListener("change",e=>{const on=e.target.checked;setPic(on);saved.pic=on;store.set(saved)});
+
 $("koOn").checked=koOn;$("hjOn").checked=hjOn;
 /* Korean toggles: shown to Korean-language or Korea-based users, or anyone who asks for them */
 const KO_USER=(navigator.languages||[navigator.language||""]).some(l=>/^ko\b/i.test(l))||(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone==="Asia/Seoul"}catch(e){return false}})();
@@ -1757,8 +1838,80 @@ renderRecent();
 ["benevolent","telescope","transparent"].forEach(w=>$("tryChips").append(btn("chip",w,()=>lookup(w))));
 if(saved.recent.length&&cache[saved.recent[0]])render(cache[saved.recent[0]]);else $("intro").hidden=false;
 renderTray();renderStreak();refreshBadges();
-setMode(hashMode());
-try{const qw=new URLSearchParams(location.search).get("w");if(qw)lookup(qw)}catch(e){}
+
+/* ---------- Read: paste a passage, tap any word to see its roots in place ---------- */
+const SAMPLE="The new mayor promised a transparent budget, and for a while the city believed her. She seemed benevolent, the kind of leader who remembers everyone's name. But a few circumspect reporters kept asking where the money went. Looked at through the telescope of hindsight, the story reads less like kindness and more like a careful performance, though calling her malevolent would still go too far.";
+let HARD=null,hardLoading=false;
+function loadHard(){if(HARD||hardLoading)return;hardLoading=true;fetch("hard.json").then(r=>r.ok?r.json():[]).then(j=>{HARD=new Set(Array.isArray(j)?j:[]);if(!$("pView").hidden)drawPassage()}).catch(()=>{hardLoading=false})}
+function hardWord(w){
+  if(!HARD){loadHard();return false}
+  if(w.length<4)return false;
+  const forms=[w,w.replace(/(ies)$/,"y"),w.replace(/(es|s)$/,""),w.replace(/(ied)$/,"y"),w.replace(/(ed|d)$/,""),w.replace(/(ing)$/,""),w.replace(/(ing)$/,"e"),w.replace(/(ly)$/,""),w.replace(/(ily)$/,"y")];
+  return forms.some(f=>HARD.has(f));
+}
+function drawPassage(){
+  const t=$("pText").value.slice(0,4000);const O=$("pOut");O.replaceChildren();
+  const re=/[A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z]/g;let last=0,m,n=0;
+  while((m=re.exec(t))){
+    if(m.index>last)O.append(document.createTextNode(t.slice(last,m.index)));
+    const raw=m[0],w=norm(raw.replace(/’/g,"'")).replace(/'s$/,"");
+    if(w.length>=3&&/^[a-z][a-z'-]*$/.test(w)){
+      const hard=hardWord(w);const s=el("span","tw"+(hard?" hw":""),raw);s.tabIndex=hard?0:-1;s.setAttribute("role","button");s.dataset.w=w;if(hard)n++;
+      const known=cache[w]||(saved.cards&&saved.cards[w]);if(known&&goodCard(known))markRead(s,known);
+      s.onclick=()=>readWord(s);s.onkeydown=k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();readWord(s)}};
+      O.append(s);
+    }else O.append(document.createTextNode(raw));
+    last=m.index+raw.length;
+  }
+  if(last<t.length)O.append(document.createTextNode(t.slice(last)));
+  $("pNote").textContent=n?n+(n===1?" harder word marked.":" harder words marked.")+" Tap any word.":"No harder words here. Tap any word.";
+}
+function markRead(s,d){
+  const raw=s.textContent,ps=(d.parts||[]).filter(p=>txt(p.text));
+  const joined=ps.map(p=>clean(p.text)).join("");
+  if(!ps.length||joined!==clean(raw))return; // only colour it when the pieces spell this exact form
+  s.replaceChildren();let i=0;
+  ps.forEach(p=>{const L=clean(p.text).length;let take="",k=0;while(i<raw.length&&k<L){const ch=raw[i];take+=ch;if(/[A-Za-z]/.test(ch))k++;i++}s.append(el("span",typ(p.type),take))});
+  if(i<raw.length)s.append(document.createTextNode(raw.slice(i)));
+  s.classList.add("done");
+}
+function readWord(s){
+  const w=s.dataset.w;lastFocus=s;
+  document.querySelectorAll("#pOut .on").forEach(x=>x.classList.remove("on"));s.classList.add("on");
+  const S=$("sheet");S.replaceChildren();S.className="sheet mini";
+  const g=el("div","grab");g.setAttribute("aria-hidden","true");S.append(g);dragClose(g,S);
+  const x=btn("x",null,closeSheet);x.setAttribute("aria-label","Close");x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';S.append(x);
+  const body=el("div");body.append(el("p","note","Finding the roots of “"+w+"”…"));S.append(body);
+  $("scrim").hidden=false;S.hidden=false;S.focus();
+  getCard(w).then(d=>{
+    if(S.hidden||!s.classList.contains("on"))return;
+    markRead(s,d);addFound([w]);markActive();
+    body.replaceChildren();
+    const big=el("div","big2");(d.parts||[]).forEach(p=>big.append(el("span",typ(p.type),txt(p.text))));body.append(big);
+    const L=el("div","rlist");
+    (d.parts||[]).forEach(p=>{const t=typ(p.type);if(t==="link"||!txt(p.meaning))return;const r=el("div","lg "+t);const m=el("span","m");m.append(el("b",null,txt(p.meaning)));if(txt(p.origin))m.append(el("span","o",txt(p.origin)));if(koOn&&txt(p.ko))m.append(el("span","k",p.ko));r.append(el("span","r",txt(p.text)),m);L.append(r)});
+    body.append(L);
+    if(txt(d.gist))body.append(el("p","mg",txt(d.gist)));
+    if(koOn&&txt(d.ko))body.append(el("p","mg","한국어: "+d.ko));
+    if(txt(d.literal))body.append(el("p","ml","Literally: “"+txt(d.literal)+"”"));
+    const r=el("div","row");r.append(btn(null,"Open full card",()=>{closeSheet();lookup(w)}));body.append(r);
+  }).catch(e=>{if(S.hidden)return;body.replaceChildren(el("p","note err",errMsg(e,"break down “"+w+"”")))});
+}
+function showRead(view){
+  $("pIn").hidden=view;$("pView").hidden=!view;
+  if(view)drawPassage();
+}
+$("pText").addEventListener("input",()=>{$("pGo").disabled=!$("pText").value.trim();clearTimeout(window._pd);window._pd=setTimeout(()=>{saved.pdraft=$("pText").value.slice(0,4000);store.set(saved)},400)});
+$("pGo").onclick=()=>{const t=$("pText").value.trim();if(!t)return;saved.passage=t.slice(0,4000);store.set(saved);showRead(true);track("passage-read")};
+$("pSample").onclick=()=>{$("pText").value=SAMPLE;$("pGo").disabled=false;$("pGo").click()};
+$("pEdit").onclick=()=>{showRead(false);$("pText").focus()};
+$("pNew").onclick=()=>{$("pText").value="";$("pGo").disabled=true;saved.passage="";saved.pdraft="";store.set(saved);showRead(false);$("pText").focus()};
+if(typeof saved.passage==="string"&&saved.passage){$("pText").value=saved.passage;$("pGo").disabled=false;showRead(true)}
+else if(typeof saved.pdraft==="string"&&saved.pdraft.trim()){$("pText").value=saved.pdraft;$("pGo").disabled=false}
+
+{let qw=null;try{qw=new URLSearchParams(location.search).get("w")}catch(e){}
+setMode(qw?"S":hashMode());
+if(qw)lookup(qw)}
 loadWords();
 maybeInstall();
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
