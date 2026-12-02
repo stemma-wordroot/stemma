@@ -143,6 +143,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .hello{margin:0 0 16px}
 .hello p{margin:0;color:var(--mute);font-size:14px}
 .hello .sub{margin:8px 0 0;font-size:16px;color:var(--ink2);max-width:46ch}
+.sent{display:inline-block}
 .hello h1{font:800 clamp(28px,4.5vw,38px)/1.1 Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:4px 0 0;text-wrap:balance}
 .wkcap{margin:0 0 8px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:0 0 22px}
@@ -1629,6 +1630,8 @@ const HELLO={
   afternoon:["How's your afternoon going?","Got a minute for a word or two?","Afternoon break? Let's find some roots."],
   evening:["How was your day?","Winding down with a word or two?","Evening. Anything you've been meaning to look up?"]};
 function pick(list){const d=new Date();return list[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%list.length]}
+/* keep each sentence on its own line when the line has to break (never "Fresh start. What / shall we…") */
+function sentences(tag,t){const e=el(tag);String(t).split(/(?<=[.?!])\s+/).forEach((x,i)=>{if(i)e.append(" ");e.append(el("span","sent",x))});return e}
 function greeting(h){
   if(dailyDone())return doneLine();
   if(!saved.found.length)return "Don't memorize words. Read them.";
@@ -1647,7 +1650,7 @@ function renderHome(){
   const T=$("today");T.replaceChildren();
   const now=new Date(),h=now.getHours();
   const hello=el("div","hello");
-  hello.append(el("p",null,now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})),el("h1",null,greeting(h)));{const sl=subLine();if(sl)hello.append(el("p","sub",sl))}
+  hello.append(el("p",null,now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})),sentences("h1",greeting(h)));{const sl=subLine();if(sl)hello.append(el("p","sub",sl))}
   T.append(hello);
   // search right on Today
   const f=el("form","search");f.setAttribute("role","search");f.autocomplete="off";f.style.marginBottom="20px";
