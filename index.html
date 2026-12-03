@@ -332,6 +332,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .rhint i{font-style:normal;color:var(--mute)}
 .eq em{color:var(--mute);font:500 13px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-style:normal;display:block;margin-bottom:2px}
 .keep{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.keep>span:first-child{flex-basis:100%;margin-bottom:2px}
 .keep .chip{background:none;border-color:var(--c);color:var(--c)}
 .keep .chip[aria-pressed=true]{background:var(--c);color:var(--bg)}
 .sec{border-top:1px solid var(--line);padding:20px 0}
@@ -570,7 +571,6 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
   <section id="vT" role="tabpanel" aria-labelledby="tabT"><div id="today"></div></section>
 
   <section id="vS" role="tabpanel" aria-labelledby="tabS" hidden>
-    <button type="button" class="backd" id="backD" hidden></button>
     <form id="f" class="search" autocomplete="off" role="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <label for="q" style="position:absolute;left:-9999px">Word</label>
@@ -2066,7 +2066,7 @@ function setMode(m){
   if(m==="T")renderHome();
   if(m==="R"){drawReview();renderRoots()}
   rBadge();
-  if(m==="S"){fitParse($("parse"));$("backD").hidden=true}
+  if(m==="S")fitParse($("parse"))
   if(m!=="S"){fromDaily=false;if(!playing)fromRes=false}
   if(m!=="R")wFilt=null;
   const dOn=!!(m==="S"&&fromDaily&&playing&&dq);$("dBar").hidden=!dOn;document.body.classList.toggle("dnav",dOn);
@@ -2162,7 +2162,6 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ---------- wiring ---------- */
-$("backD").onclick=()=>{fromDaily=false;setMode("T")};
 function thumb(b){const g=b&&b.parentNode;if(!g||!b.offsetWidth)return;g.style.setProperty("--tx",b.offsetLeft+"px");g.style.setProperty("--tw",b.offsetWidth+"px");if(!g.classList.contains("ready"))requestAnimationFrame(()=>g.classList.add("ready"))}
 function cThumb(){thumb($(saved.cview==="words"?"cW":"cR"))}
 function tThumb(){thumb(document.querySelector('.seg [aria-selected="true"]'))}
