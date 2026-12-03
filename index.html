@@ -323,6 +323,12 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .now{font-size:19px;line-height:1.5;font-weight:500;margin:0;max-width:44ch;text-wrap:pretty}
 .ko{color:var(--mute);margin:2px 0 0}.ko:empty{display:none}
 .eq{font:600 20px/1.35 Manrope,Inter,sans-serif;margin:22px 0 20px;text-wrap:balance}
+/* Daily 5 hint: each root with its meaning, left for you to combine */
+.rhint{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:18px 0 18px;font-size:16px;color:var(--ink2)}
+.rhint span{padding:5px 11px;border-radius:10px;background:var(--wash)}
+.rhint b{color:var(--c);font:700 16px Manrope,Inter,sans-serif;margin-right:2px}
+.rhint span.prefix{--c:var(--pre)}.rhint span.root{--c:var(--root)}.rhint span.suffix{--c:var(--suf)}
+.rhint i{font-style:normal;color:var(--mute)}
 .eq em{color:var(--mute);font:500 13px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-style:normal;display:block;margin-bottom:2px}
 .keep{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
 .keep .chip{background:none;border-color:var(--c);color:var(--c)}
@@ -386,15 +392,17 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .x svg{width:16px;height:16px}
 .ask{font-weight:600;margin:4px 0 12px;font-size:17px}
 .opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.opts4 button{height:auto;min-height:0;padding:15px 16px 15px 44px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500;font-size:15px;line-height:1.4;position:relative}
+.opts4 button{display:flex;align-items:flex-start;justify-content:flex-start;height:auto;min-height:0;padding:15px 16px 15px 44px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500;font-size:15px;line-height:1.4;position:relative}
 .opts4 button::before{content:attr(data-n);position:absolute;left:14px;top:16px;width:20px;height:20px;border-radius:6px;background:var(--wash);color:var(--mute);font-size:12px;display:grid;place-items:center}
 .opts4 button{transition:background .15s}
 .opts4 button:hover:not(:disabled),.opts4 button:active:not(:disabled){background:var(--wash)}
 .opts4 button:hover:not(:disabled)::before,.opts4 button:active:not(:disabled)::before{background:var(--bg)}
 .opts4 button.ok{border-width:1.5px;border-color:var(--acc);background:var(--soft);color:var(--acc);opacity:1}
 .opts4 button.no{border-width:1.5px;border-color:var(--err);color:var(--err);opacity:1}
-.opts4 button.ok::before{content:"✓";background:var(--acc);color:var(--bg)}
-.opts4 button.no::before{content:"✕";background:var(--err);color:var(--bg)}
+.opts4 button.ok::before{content:"";background:var(--acc)}
+.opts4 button.no::before{content:"";background:var(--err)}
+.opts4 button.ok::after,.opts4 button.no::after{content:"";position:absolute;left:14px;top:16px;width:20px;height:20px;background:var(--bg);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.4l3 3 6-6.6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px 20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.4l3 3 6-6.6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px 20px no-repeat}
+.opts4 button.no::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6.5 6.5l7 7M13.5 6.5l-7 7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6.5 6.5l7 7M13.5 6.5l-7 7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .opts4 button.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 .opts4 button.shake{animation:shake .3s ease}
 @keyframes pop{50%{transform:scale(1.03)}}
@@ -1861,8 +1869,9 @@ function drawDaily(){
   box.append(el("p","note","Guess the meaning from its roots"));
   const P=el("div","parse");(c.parts||[]).forEach((p,i)=>{const e=partEl(p);e.style.animationDelay=(i*70)+"ms";P.append(e)});box.append(P);
   if(dq.picked==null){
-    if(dq.hint)box.append(el("p","eq","Literally: “"+txt(c.literal)+"”"));
-    else box.append(btn("text","Need a hint? Show the literal meaning",()=>{dq.hint=true;drawDaily()}));
+    const hp=meaningful(c);
+    if(dq.hint){const h=el("p","rhint");hp.forEach((p,i)=>{if(i)h.append(el("i",null,"+"));const sp=el("span",typ(p.type));sp.append(el("b",null,txt(p.text)),document.createTextNode(" "+txt(p.meaning)));h.append(sp)});box.append(h)}
+    else if(hp.length)box.append(btn("text","Need a hint? Show what each root means",()=>{dq.hint=true;drawDaily()}));
   }
   box.append(el("p","ask","What does “"+txt(c.word||w)+"” mean?"));
   if(!dq.opts){if(!dq.used)dq.used=new Set();const others=decoysFor(c,dq.used);others.forEach(o=>dq.used.add(o));dq.opts=shuffle([txt(c.gist),...others])}
