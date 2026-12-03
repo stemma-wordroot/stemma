@@ -56,14 +56,18 @@ LAYOUT: Today, Search, Roots. Bottom bar on phones, top tabs on computers. A she
 /* highlight: sage; brand, counts and navigation can't be selected */
 ::selection{background:var(--sel);color:inherit}
 /* your collection: words and root map */
-.cseg{display:inline-flex;gap:2px;padding:3px;border-radius:22px;background:var(--wash);margin:0 0 22px}
-.cseg button{height:38px;padding:0 18px;border-radius:19px;background:none;color:var(--mute);font-size:15px}
-.cseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cseg{display:inline-flex;gap:2px;padding:3px;border-radius:22px;background:var(--wash);margin:0 0 22px;position:relative;isolation:isolate}
+.cseg::before{content:"";position:absolute;z-index:-1;top:3px;left:0;height:38px;width:var(--tw,0);transform:translateX(var(--tx,0));border-radius:19px;background:var(--ink)}
+.cseg.ready::before{transition:transform .28s cubic-bezier(.3,.7,.2,1),width .28s cubic-bezier(.3,.7,.2,1)}
+.cseg button{height:38px;padding:0 18px;border-radius:19px;background:none;color:var(--mute);font-size:15px;transition:color .2s}
+.cseg button:active:not(:disabled){transform:none}
+.cseg button[aria-pressed=true]{color:var(--bg)}
+.cswap{animation:vin .22s ease-out both}
 .wtools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 4px}
 .wfind{flex:1 1 200px;height:44px;padding:0 14px;border-radius:12px;border:2.5px solid transparent;background:var(--wash);color:var(--ink);font:16px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .wfind:focus{outline:none;background:var(--bg);border-color:var(--acc)}
-.wsort{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--wash)}
-.wsort button{height:36px;padding:0 12px;border-radius:9px;background:none;color:var(--mute);font-size:14px}
+.wsort{display:inline-flex;gap:2px;padding:3px;border-radius:21px;background:var(--wash)}
+.wsort button{height:36px;padding:0 14px;border-radius:18px;background:none;color:var(--mute);font-size:14px}
 .wsort button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 .wlist{list-style:none;margin:8px 0 0;padding:0}
 .wlist li+li{border-top:1px solid var(--line)}
@@ -87,7 +91,7 @@ LAYOUT: Today, Search, Roots. Bottom bar on phones, top tabs on computers. A she
 header,nav,.brand,.streak,.week,.nums,.segs,.ptop,.k,button,.chips,.sw,footer>span:first-child{-webkit-user-select:none;user-select:none}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:1040px;margin:0 auto;padding:max(clamp(20px,3.5vw,44px),env(safe-area-inset-top)) max(5vw,20px) 72px}
 [hidden]{display:none!important}
@@ -112,9 +116,12 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .icon svg{width:19px;height:19px}
 .icon.spin svg{animation:spin .5s ease}
 @keyframes spin{from{transform:rotate(-180deg) scale(.4)}to{transform:none}}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:22px;padding:3px;gap:2px}
-.seg button{height:36px;padding:0 15px;border-radius:18px;background:none;color:var(--mute);font-size:14px;position:relative}
-.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:22px;padding:3px;gap:2px;position:relative;isolation:isolate}
+.seg::before{content:"";position:absolute;z-index:-1;top:3px;left:0;height:36px;width:var(--tw,0);transform:translateX(var(--tx,0));border-radius:18px;background:var(--ink)}
+.seg.ready::before{transition:transform .28s cubic-bezier(.3,.7,.2,1),width .28s cubic-bezier(.3,.7,.2,1)}
+.seg button{height:36px;padding:0 15px;border-radius:18px;background:none;color:var(--mute);font-size:14px;position:relative;transition:color .2s}
+.seg button:active:not(:disabled){transform:none}
+.seg button[aria-selected=true]{color:var(--bg)}
 .seg .ti{display:none}
 .seg .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:4px;background:var(--acc)}
 /* switches */
@@ -136,6 +143,13 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .chip{font:500 14px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;height:32px;padding:0 12px;border-radius:16px;border:1px solid transparent;background:var(--wash);color:var(--ink);flex:none}
 .chip small{color:var(--mute);font-size:12px;margin-left:6px}
 .chip.miss{background:none;border-color:var(--line);color:var(--ink)}
+/* Daily 5 result: same pills as the Today card; a dot ties each word to its bar */
+.dact button{height:40px;padding:0 18px;border-radius:999px;font-size:14px;background:light-dark(#2F6B51,#7FC4A0);color:light-dark(#fff,#12231B);transition:transform .15s,filter .15s}
+.dact .ghost{background:var(--wash);color:var(--ink)}
+.dact button:hover:not(:disabled){filter:brightness(.94)}
+.dres .chip{display:inline-flex;align-items:center;gap:8px}
+.dres .chip::before{content:"";width:7px;height:7px;border-radius:50%;background:light-dark(#23A15F,#4CC98A);flex:none}
+.dres .chip.miss::before{background:light-dark(#DC3B32,#FF6B5F)}
 .pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;background:var(--soft);color:var(--acc)}
 .pill.warn{background:none;border:1px solid var(--line);color:var(--mute)}
 /* TODAY */
@@ -481,7 +495,7 @@ header{margin-bottom:20px}
 header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:26px}.kbd{display:none}
 .seg{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:var(--bg)}
 .seg button{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font-size:11px;font-weight:600;border-radius:12px;color:var(--mute)}
-.seg button[aria-selected=true]{background:none;color:var(--ink)}
+.seg button[aria-selected=true]{background:none;color:var(--ink)}.seg::before{display:none}
 .seg .ti{display:block;width:23px;height:23px}
 .seg .dot{top:8px;right:calc(50% - 17px)}
 .search{height:46px;border-radius:14px;padding-left:14px}.go{width:36px;height:36px;border-radius:10px}
@@ -1620,7 +1634,7 @@ function renderWords(){
 }
 function applyCView(){
   const w=saved.cview==="words";$("wordsView").hidden=!w;$("rootsView").hidden=w;
-  $("cW").setAttribute("aria-pressed",w);$("cR").setAttribute("aria-pressed",!w);
+  $("cW").setAttribute("aria-pressed",w);$("cR").setAttribute("aria-pressed",!w);cThumb();
   if(w)renderWords();
 }
 /* ---------- word builder: beginning + root + ending ---------- */
@@ -1775,9 +1789,9 @@ function dailyResult(fresh){
   if(fresh&&!reduce)s.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1.06)",opacity:1},{transform:"none"}],{duration:520,easing:"cubic-bezier(.2,1.4,.4,1)"});
   const ds=dailyStreak();
   box.append(el("p",null,(right===rec.marks.length?"Perfect. You read every word from its roots.":right>=3?"Nice. The roots carried you most of the way.":"Each one you missed comes back easier next time.")+(ds>1?" "+ds+" days in a row.":"")));
-  const row=el("div","row");const sh=btn(null,"Share score");sh.onclick=()=>shareScore(sh);row.append(sh,btn("ghost","Done",()=>{playing=false;renderHome()}));box.append(row);
+  const row=el("div","row dact");const sh=btn(null,"Share score");sh.onclick=()=>shareScore(sh);row.append(sh,btn("ghost","Done",()=>{playing=false;renderHome()}));box.append(row);
   box.append(el("h2",null,"Today's words"));
-  const ch=el("div","chips");rec.words.forEach((w,i)=>{const c=btn("chip"+(rec.marks[i]?"":" miss"),w,()=>lookup(w));c.title=rec.marks[i]?"Got it":"Tap to look at it again";ch.append(c)});box.append(ch);
+  const ch=el("div","chips dres");rec.words.forEach((w,i)=>{const c=btn("chip"+(rec.marks[i]?"":" miss"),w,()=>lookup(w));c.title=rec.marks[i]?"Got it":"Tap to look at it again";ch.append(c)});box.append(ch);
   box.append(el("p","note",t.n?"New words in "+untilMidnight()+".":"This is a sample. The live site has five new words every day."));
   return box;
 }
@@ -1867,7 +1881,7 @@ function refreshBadges(){rBadge()}
 function setMode(m){
   const map={T:["vT","tabT"],S:["vS","tabS"],P:["vP","tabP"],R:["vR","tabR"]};if(!map[m])m="T";
   const changed=m!==mode;mode=m;
-  for(const k in map){$(map[k][0]).hidden=k!==m;$(map[k][1]).setAttribute("aria-selected",k===m)}
+  for(const k in map){$(map[k][0]).hidden=k!==m;$(map[k][1]).setAttribute("aria-selected",k===m)}tThumb();
   if(changed&&!reduce){const V=$(map[m][0]);V.classList.remove("vin");void V.offsetWidth;V.classList.add("vin")}
   if(m==="T")renderHome();
   if(m==="R"){drawReview();renderRoots()}
@@ -1969,8 +1983,13 @@ document.addEventListener("keydown",e=>{
 
 /* ---------- wiring ---------- */
 $("backD").onclick=()=>{fromDaily=false;setMode("T")};
-$("cW").onclick=()=>{saved.cview="words";store.set(saved);applyCView()};
-$("cR").onclick=()=>{saved.cview="roots";store.set(saved);renderRoots()};
+function thumb(b){const g=b&&b.parentNode;if(!g||!b.offsetWidth)return;g.style.setProperty("--tx",b.offsetLeft+"px");g.style.setProperty("--tw",b.offsetWidth+"px");if(!g.classList.contains("ready"))requestAnimationFrame(()=>g.classList.add("ready"))}
+function cThumb(){thumb($(saved.cview==="words"?"cW":"cR"))}
+function tThumb(){thumb(document.querySelector('.seg [aria-selected="true"]'))}
+if(window.ResizeObserver){new ResizeObserver(cThumb).observe($("cW").parentNode);new ResizeObserver(tThumb).observe(document.querySelector("nav.seg"))}
+function cSwap(v){if(saved.cview===v)return;saved.cview=v;store.set(saved);if(v==="words")applyCView();else renderRoots();const V=$(v==="words"?"wordsView":"rootsView");V.classList.remove("cswap");void V.offsetWidth;V.classList.add("cswap")}
+$("cW").onclick=()=>cSwap("words");
+$("cR").onclick=()=>cSwap("roots");
 $("dBack").onclick=()=>{fromDaily=false;setMode("T")};
 $("dNext").onclick=()=>{fromDaily=false;setMode("T");const n=$("today").querySelector("[data-next]");if(n)n.click()};
 $("home").onclick=()=>{playing=false;setMode("T")};
