@@ -448,8 +448,8 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .sl{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--ink)}
 .sl b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:11px;margin-right:6px}
 .sl span{color:var(--mute);font-weight:500;margin-left:4px}
-.srow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.srow.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+.srow{display:flex;flex-wrap:wrap;gap:6px}
+.pick.morep{justify-content:center;align-items:center;color:var(--mute);font-weight:500;font-size:14px;border-style:dashed}
 .bhint{margin:0;align-self:center;color:var(--mute);font-size:15px}
 .srow::-webkit-scrollbar{display:none}
 .pick{flex:none;height:auto;min-height:44px;padding:6px 12px;border-radius:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;font-weight:600;font-size:16px;line-height:1.2}
@@ -466,6 +466,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .tile b{font:700 19px/1.1 Manrope,Inter,sans-serif}
 .tile span{font:500 12px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--mute)}
 .res{list-style:none;padding:0;margin:0}
+.verdict .lookx{height:38px;padding:0 16px;border-radius:999px;font-size:14px;margin-top:10px;background:var(--bg)}
 .res li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
 .res .w{font:700 24px/1.2 Manrope,Inter,sans-serif}
 .res .w span{border-bottom:3px solid var(--c);margin-right:1px}
@@ -1660,7 +1661,7 @@ const B_PRE=[["un","not"],["re","again, back"],["pre","before"],["in","not; into
 const B_ROOT=[["spect","look"],["port","carry"],["dict","say"],["ject","throw"],["vert","turn"],["rupt","break"],["struct","build"],["vis","see"],["duct","lead"],["tract","pull"],["press","press"],["form","shape"],["cred","believe"],["scrib","write"],["mit","send"],["voc","call"]];
 const B_SUF=[["ion","act of"],["ive","tending to"],["able","can be"],["ible","can be"],["er","one who"],["ment","result of"],["ous","full of"],["ist","person who"]];
 const COMBOS=[["in","spect","ion"],["trans","port",""],["pre","dict","ion"],["re","ject",""],["con","struct","ion"],["inter","rupt",""],["pro","ject","ion"],["in","vis","ible"],["re","port","er"],["ex","press","ive"],["con","tract",""],["in","cred","ible"],["de","form",""],["sub","vert",""],["dis","rupt","ive"],["ex","tract",""],["con","vert","ible"]];
-let build={prefix:null,root:null,suffix:null};
+let build={prefix:null,root:null,suffix:null};const bOpen=new Set();const B_SHOW=8;
 const piece=(text,type,meaning)=>({text,type,meaning});
 function slotItems(type){
   const mine=[...roots.values()].filter(r=>typ(r.type)===type).map(r=>({...r,mine:true}));
@@ -1672,12 +1673,15 @@ function slotItems(type){
 function renderBuilder(){
   [["prefix","sPre"],["root","sRoot"],["suffix","sSuf"]].forEach(([type,id])=>{
     const R=$(id);R.replaceChildren();
-    slotItems(type).forEach(p=>{
+    const all=slotItems(type),sel=build[type]?clean(build[type].text):null,open=bOpen.has(type)||all.length<=B_SHOW+1;
+    const shown=open?all:all.filter((p,i)=>i<B_SHOW||clean(p.text)===sel);
+    shown.forEach(p=>{
       const on=!!build[type]&&clean(build[type].text)===clean(p.text);
       const b=btn("pick "+type+(p.mine?" mine":""));b.setAttribute("aria-pressed",on);
       b.append(document.createTextNode(txt(p.text)),el("small",null,koOn&&txt(p.ko)?txt(p.meaning)+" · "+p.ko:txt(p.meaning)));
       b.onclick=()=>{build[type]=on?null:p;lastR=null;$("out").replaceChildren();status("st2","");renderBuilder()};
       R.append(b)});
+    if(all.length>B_SHOW+1){const m=btn("pick morep",open?"Show less":"+ "+(all.length-shown.length)+" more",()=>{open?bOpen.delete(type):bOpen.add(type);renderBuilder()});m.setAttribute("aria-expanded",open);R.append(m)}
   });
   const P=$("bprev");P.replaceChildren();
   if(!build.prefix&&!build.root&&!build.suffix)P.append(el("p","bhint","Pick a root to start."));
@@ -1686,9 +1690,7 @@ function renderBuilder(){
     c.append(el("b",null,p?txt(p.text):"···"),el("span",null,p?txt(p.meaning):label));
     if(p||type==="root")P.append(c)});
   $("find").disabled=!build.root||busy;$("find").textContent=build.root?"Is it a word?":"Pick a root first";
-  document.querySelectorAll(".srow").forEach(fadeRow);
 }
-function fadeRow(r){r.classList.toggle("more",r.scrollWidth-r.scrollLeft-r.clientWidth>4)}
 function buildPieces(){return ["prefix","root","suffix"].map(t=>build[t]).filter(Boolean)}
 function putInBuilder(p){const t=typ(p.type)==="link"?"root":typ(p.type);build={prefix:null,root:null,suffix:null};build[t]=p;if(t!=="root")build.root=null;lastR=null;renderBuilder()}
 function renderTray(){renderBuilder()}
@@ -1703,7 +1705,7 @@ function renderResult(){
   const O=$("out");O.replaceChildren();const r=lastR;if(!r)return;
   const x=r.exact||{};
   const v=el("p","verdict");
-  if(x.real&&txt(x.word)){v.append(el("b",null,"✓ “"+txt(x.word)+"” is a real word."),document.createTextNode(" "+txt(x.gist)+(txt(x.literal)?" Literally: "+x.literal+".":"")));if(koOn&&txt(x.ko))v.append(el("span","exk",x.ko))}
+  if(x.real&&txt(x.word)){v.append(el("b",null,"✓ “"+txt(x.word)+"” is a real word."),document.createTextNode(" "+txt(x.gist)+(txt(x.literal)?" Literally: "+x.literal+".":"")));if(koOn&&txt(x.ko))v.append(el("span","exk",x.ko));const w=txt(x.word);v.append(el("br"),btn("ghost lookx","Look it up →",()=>lookup(w)))}
   else v.append(el("b",null,"Not a real word, but here's what it would mean: "),document.createTextNode(txt(r.guess)));
   O.appendChild(v);
   const ws=(Array.isArray(r.words)?r.words:[]).slice(0,6);
@@ -2018,8 +2020,6 @@ $("f").addEventListener("submit",e=>{e.preventDefault();trail=[];fromRes=false;l
 $("backW").onclick=()=>{if(fromRes&&!trail.length){fromRes=false;setMode("T")}else history.back()};
 $("q").addEventListener("input",()=>{renderSugg();$("go").disabled=busy||!$("q").value.trim()});
 $("find").onclick=find;
-document.querySelectorAll(".srow").forEach(r=>r.addEventListener("scroll",()=>fadeRow(r),{passive:true}));
-addEventListener("resize",()=>document.querySelectorAll(".srow").forEach(fadeRow));
 $("clear").onclick=()=>{build={prefix:null,root:null,suffix:null};lastR=null;status("st2","");$("out").replaceChildren();renderBuilder()};
 $("shuffle").onclick=()=>{
   const [a,b,c]=COMBOS[Math.floor(Math.random()*COMBOS.length)];
@@ -2027,6 +2027,7 @@ $("shuffle").onclick=()=>{
   build={prefix:f(B_PRE,a,"prefix"),root:f(B_ROOT,b,"root"),suffix:f(B_SUF,c,"suffix")};
   lastR=null;$("out").replaceChildren();status("st2","");renderBuilder();
   if(!reduce&&$("bprev").animate)$("bprev").animate([{transform:"scale(.98)"},{transform:"none"}],{duration:250});
+  if(apiOn())find();
 };
 $("koOn").addEventListener("change",e=>setKo(e.target.checked,hjOn));
 $("hjOn").addEventListener("change",e=>setKo(koOn,e.target.checked));
