@@ -1730,7 +1730,7 @@ function wordRows(){
 function renderWords(){
   const V=$("wordsView");V.replaceChildren();const n=Object.keys(dictAll()).length;
   const hd=el("div","rhead");hd.append(el("h1",null,"Your words"),el("p","note",n?n+(n===1?" word":" words")+" in your dictionary":""));hd.lastChild.style.margin="0";V.append(hd);
-  if(!n){const e=el("div","empty");e.style.marginTop="18px";e.append(el("p",null,"Every word you look up lands here, so your own dictionary grows as you go."));e.firstChild.style.margin="0 0 14px";
+  if(!n){const e=el("div","empty");e.style.marginTop="18px";e.append(el("p",null,"Words you look up, tap while reading, or meet in the Daily 5 land here, so your own dictionary grows as you go."));e.firstChild.style.margin="0 0 14px";
     e.append(btn("ghost","Look up a word",()=>{setMode("S");$("q").focus()}));V.append(e);return}
   if(wFilt){const f=el("div","wfilt"),c=btn("chip",(wFilt==="week"?"This week":"Built from your roots")+"  ✕",()=>{wFilt=null;renderWords()});c.setAttribute("aria-label","Show all words");f.append(el("span",null,"Showing:"),c);V.append(f)}
   const tools=el("div","wtools");
@@ -1811,7 +1811,7 @@ async function find(){
     const r=await api({type:"build",pieces:tray.map(p=>({text:txt(p.text),type:typ(p.type),meaning:txt(p.meaning)}))});
     if(!r||typeof r!=="object")throw{};
     lastR=r;renderResult();
-    const x=r.exact||{};addFound([...(x.real&&txt(x.word)?[x.word]:[]),...(Array.isArray(r.words)?r.words.map(w=>txt(w.word)):[])]);markActive();
+    markActive(); // builder suggestions join Your words only when you open one
     status("st2","");
   }catch(e){status("st2",errMsg(e,"check these pieces"),true)}
   finally{busy=false;renderBuilder();$("out").classList.remove("busy")}
@@ -2297,10 +2297,11 @@ function showRead(view){
   if(view)drawPassage();
 }
 $("pText").addEventListener("input",()=>{$("pGo").disabled=!$("pText").value.trim();clearTimeout(window._pd);window._pd=setTimeout(()=>{saved.pdraft=$("pText").value.slice(0,4000);store.set(saved)},400)});
-$("pGo").onclick=()=>{const t=$("pText").value.trim();if(!t)return;saved.passage=t.slice(0,4000);store.set(saved);showRead(true);track("passage-read")};
+$("pGo").onclick=()=>{const t=$("pText").value.trim();if(!t)return;saved.passage=t===SAMPLE.trim()?"":t.slice(0,4000);store.set(saved);showRead(true);track("passage-read")};
 $("pSample").onclick=()=>{$("pText").value=SAMPLE;$("pGo").disabled=false;$("pGo").click()};
 $("pEdit").onclick=()=>{showRead(false);$("pText").focus()};
 $("pNew").onclick=()=>{$("pText").value="";$("pGo").disabled=true;saved.passage="";saved.pdraft="";store.set(saved);showRead(false);$("pText").focus()};
+if(typeof saved.passage==="string"&&saved.passage.trim()===SAMPLE.trim()){saved.passage="";store.set(saved)} // a sample saved by an older version
 if(typeof saved.passage==="string"&&saved.passage){$("pText").value=saved.passage;$("pGo").disabled=false;showRead(true)}
 else if(typeof saved.pdraft==="string"&&saved.pdraft.trim()){$("pText").value=saved.pdraft;$("pGo").disabled=false}
 
