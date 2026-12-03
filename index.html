@@ -186,7 +186,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .segs.fill i:nth-child(2){animation-delay:.12s}.segs.fill i:nth-child(3){animation-delay:.24s}.segs.fill i:nth-child(4){animation-delay:.36s}.segs.fill i:nth-child(5){animation-delay:.48s}
 @keyframes segin{from{transform:scaleX(0)}}
 /* button grows into the next screen */
-.grow{position:fixed;z-index:80;pointer-events:none}
+.grow{position:fixed;inset:0;z-index:80;pointer-events:none;will-change:clip-path}
 .hero .segs{margin-bottom:12px}
 .hero .segs i{background:color-mix(in srgb,var(--hink) 12%,transparent)}
 .segs i.ok,.hero .segs i.ok{background:light-dark(#23A15F,#4CC98A)}.segs i.no,.hero .segs i.no{background:light-dark(#DC3B32,#FF6B5F)}.segs i.now{background:var(--ink)}.hero .segs i.now{background:var(--hink)}
@@ -758,13 +758,25 @@ const NP=NATIVE?(window.Capacitor.Plugins||{}):{};
 function txt(v){return typeof v==="string"?v:""}
 function typ(t){return TYPES.includes(t)?t:"root"}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-function grow(b,fn){ // the pressed pill widens into the screen it opens
-  if(reduce||!b||!b.animate){fn();return}
-  const r=b.getBoundingClientRect(),o=el("div","grow"),bg=getComputedStyle(document.body).backgroundColor;
-  Object.assign(o.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",borderRadius:r.height/2+"px",background:getComputedStyle(b).backgroundColor});
-  document.body.append(o);
-  o.animate([{},{left:"0px",top:"0px",width:innerWidth+"px",height:innerHeight+"px",borderRadius:"0px",background:bg}],{duration:260,easing:"cubic-bezier(.3,.7,.2,1)",fill:"forwards"}).onfinish=()=>{
-    try{fn();scrollTo(0,0)}finally{o.animate([{opacity:1},{opacity:0}],{duration:160,easing:"ease-out",fill:"forwards"}).onfinish=()=>o.remove()}}
+function grow(b,fn){ // the pressed pill opens up into the screen it leads to
+  if(reduce||!b||!b.animate||!CSS.supports("clip-path","inset(0 round 1px)")){fn();return}
+  const r=b.getBoundingClientRect(),W=innerWidth,H=innerHeight,o=el("div","grow");
+  const rgb=c=>(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number),mix=(a,b,t)=>"rgb("+a.map((x,k)=>Math.round(x+(b[k]-x)*t)).join(",")+")";
+  const col=getComputedStyle(b).backgroundColor,bgB=getComputedStyle(document.body).backgroundColor;
+  const bg=/rgba\(0, 0, 0, 0\)|transparent/.test(bgB)?getComputedStyle(document.documentElement).backgroundColor:bgB;
+  const soft=mix(rgb(col),rgb(bg),.8);
+  const from=`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round ${r.height/2}px)`,to="inset(0px 0px 0px 0px round 0px)";
+  o.style.background=col;o.style.clipPath=from;document.body.append(o);
+  // 1) the pill sweeps open and softens toward the page colour  2) the next screen, already drawn underneath, shows through
+  const D=640;let done=false;
+  const go=()=>{if(done)return;done=true;try{fn();scrollTo(0,0)}catch(e){console.error(e)}
+    const V=["vT","vS","vP","vR"].map(id=>document.getElementById(id)).find(v=>v&&!v.hidden);
+    if(V)V.animate([{transform:"translateY(12px)"},{transform:"none"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"})};
+  setTimeout(go,D*.5);
+  // shape, colour and fade run as separate tracks so the green stays rich while it opens
+  o.animate([{clipPath:from},{clipPath:to}],{duration:D*.55,easing:"cubic-bezier(.3,.8,.2,1)",fill:"forwards"});
+  o.animate([{backgroundColor:col,offset:0},{backgroundColor:col,offset:.32},{backgroundColor:soft,offset:.6},{backgroundColor:bg,offset:1}],{duration:D,easing:"linear",fill:"forwards"});
+  o.animate([{opacity:1,offset:0},{opacity:1,offset:.6,easing:"cubic-bezier(.4,0,.2,1)"},{opacity:0,offset:1}],{duration:D,easing:"linear",fill:"forwards"}).onfinish=()=>{go();o.remove()};
 }
 function btn(cls,text,fn){const b=el("button",cls,text);b.type="button";if(fn)b.onclick=fn;return b}
 function keyOf(p){return (typ(p.type)+"-"+txt(p.text).toLowerCase()).replace(/[^a-z0-9-]/g,"").slice(0,60)}
