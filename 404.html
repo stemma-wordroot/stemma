@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stemma</title>
+<script>
+// stemmaroots.com/w/<word>/ for a word that has no page yet: open that word in the app instead
+(function(){
+  var m=location.pathname.match(/^\/w\/([^\/]+)\/?$/);
+  if(m){var w="";try{w=decodeURIComponent(m[1])}catch(e){}
+    w=w.toLowerCase().replace(/[^a-z' .\/-]/g,"").slice(0,60);
+    if(w){location.replace("/?w="+encodeURIComponent(w)+"#search");return}}
+})();
+</script>
+<style>body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:#141414;background:#fff;display:grid;place-items:center;min-height:100vh;text-align:center}
+@media (prefers-color-scheme:dark){body{background:#111315;color:#eceef2}a{color:#5FC39A}}a{color:#1E6B52}</style>
+</head>
+<body><main><p>This page doesn't exist.</p><p><a href="/">Open Stemma</a></p></main></body>
+</html>
