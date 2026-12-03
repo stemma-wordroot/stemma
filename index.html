@@ -324,6 +324,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .ko{color:var(--mute);margin:2px 0 0}.ko:empty{display:none}
 .eq{font:600 20px/1.35 Manrope,Inter,sans-serif;margin:22px 0 20px;text-wrap:balance}
 /* Daily 5 hint: each root with its meaning, left for you to combine */
+.hintb{font-weight:500}
 .rhint{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:18px 0 18px;font-size:16px;color:var(--ink2)}
 .rhint span{padding:5px 11px;border-radius:10px;background:var(--wash)}
 .rhint b{color:var(--c);font:700 16px Manrope,Inter,sans-serif;margin-right:2px}
@@ -1871,7 +1872,7 @@ function drawDaily(){
   if(dq.picked==null){
     const hp=meaningful(c);
     if(dq.hint){const h=el("p","rhint");hp.forEach((p,i)=>{if(i)h.append(el("i",null,"+"));const sp=el("span",typ(p.type));sp.append(el("b",null,txt(p.text)),document.createTextNode(" "+txt(p.meaning)));h.append(sp)});box.append(h)}
-    else if(hp.length)box.append(btn("text","Need a hint? Show what each root means",()=>{dq.hint=true;drawDaily()}));
+    else if(hp.length)box.append(btn("text hintb","Need a hint? Show what each root means",()=>{dq.hint=true;drawDaily()}));
   }
   box.append(el("p","ask","What does “"+txt(c.word||w)+"” mean?"));
   if(!dq.opts){if(!dq.used)dq.used=new Set();const others=decoysFor(c,dq.used);others.forEach(o=>dq.used.add(o));dq.opts=shuffle([txt(c.gist),...others])}
