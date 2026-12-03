@@ -369,8 +369,10 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .busy #knew,.busy #honest{display:none}
 .mini .knewm{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--acc)}
 /* Today numbers open what they count */
-.num.nbtn{cursor:pointer;text-align:left;height:auto;background:none;color:var(--ink);font-weight:400;display:block}
-.num.nbtn:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+/* filled like the other Today tiles, no outline; pressing darkens the fill instead of shrinking */
+.num.nbtn{cursor:pointer;text-align:left;height:auto;border:0;background:var(--wash);color:var(--ink);font-weight:400;display:block;transition:background .15s}
+.num.nbtn:hover{background:var(--wash2)}
+.num.nbtn:active:not(:disabled){transform:none;background:var(--wash2)}
 .num.nbtn span::after{content:" →";color:var(--mute)}
 .wfilt{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:14px;color:var(--ink2)}
 .wfilt .chip{display:inline-flex;align-items:center;gap:6px}
