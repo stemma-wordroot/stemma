@@ -1772,9 +1772,11 @@ function decoysFor(c,used){
   const pos=(txt(c.pos).toLowerCase().match(/adjective|noun|verb|adverb/)||["adjective"])[0];
   const own=new Set((txt(c.gist).toLowerCase().match(/[a-z]{5,}/g)||[]));
   const fresh=g=>!used.has(g)&&g!==txt(c.gist)&&!(g.toLowerCase().match(/[a-z]{5,}/g)||[]).some(x=>own.has(x));
-  const fromCard=(Array.isArray(c.quiz_wrong)?c.quiz_wrong:[]).map(txt).filter(fresh);
-  const fromBank=shuffle([...(DECOYS[pos]||DECOYS.adjective)]).filter(fresh);
-  return [...fromCard,...fromBank].slice(0,3);
+  const fromCard=(Array.isArray(c.quiz_wrong)?c.quiz_wrong:[]).map(txt).filter(g=>g&&!used.has(g)&&g!==txt(c.gist));
+  // pick from the bank options closest in length to the real answer, so length doesn't give it away
+  const n=txt(c.gist).length,near=(DECOYS[pos]||DECOYS.adjective).filter(fresh).sort((a,b)=>Math.abs(a.length-n)-Math.abs(b.length-n)).slice(0,8);
+  const out=[...new Set(fromCard)].slice(0,3);shuffle(near).forEach(g=>{if(out.length<3&&!out.includes(g))out.push(g)});
+  return out;
 }
 // a word earns a Daily 5 slot only if its roots really decode it
 function dailyOk(c){return !!c&&!rootless(c)&&!uncertain(c)&&meaningful(c).length>=2&&!!txt(c.gist)}
@@ -1782,7 +1784,7 @@ async function pickDaily(t){
   if(!t.n)return (await Promise.allSettled(t.words.map(getCard))).map((g,i)=>g.status==="fulfilled"?[t.words[i],g.value]:null).filter(Boolean);
   // backups come from far away in the list, so they never collide with the next days' words; the same for everyone
   const L=POOL.length,s=((t.n-1)*5)%(L-4),back=[];for(let k=0;k<12;k++)back.push(POOL[(s+Math.floor(L/2)+k)%L]);
-  const out=[];let fail=null;const cand=[...t.words,...back];let i=0;
+  const out=[];let fail=null;const cand=[...new Set([...t.words,...back])];let i=0;
   while(out.length<5&&i<cand.length){
     const batch=cand.slice(i,i+Math.max(2,5-out.length));i+=batch.length;
     const got=await Promise.allSettled(batch.map(getCard));
@@ -2089,7 +2091,9 @@ $("copy").addEventListener("click",async()=>{
 async function loadWords(){
   try{const r=await fetch("words.json");if(!r.ok)return;const j=await r.json();
     WORDS_C=Array.isArray(j.common)?j.common:[];WORDS_M=Array.isArray(j.more)?j.more:[];COMMON=new Set(WORDS_C);
-    POOL=[...seeded(WORDS_C,20261202),...seeded(WORDS_M,20261203)];
+    // Daily 5 draws from the hand-picked "daily" list (words whose roots really decode them); older files fall back to the full lists
+    const DL=Array.isArray(j.daily)?j.daily.filter(w=>/^[a-z]{5,}$/.test(w)):[];
+    POOL=DL.length>=50?(()=>{const p=[...new Set(DL)],r=rng(20261204);for(let i=p.length-1;i>0;i--){const k=Math.floor(r()*(i+1));[p[i],p[k]]=[p[k],p[i]]}return p})():[...seeded(WORDS_C,20261202),...seeded(WORDS_M,20261203)];
     if(NATIVE)scheduleReminders();
     if(current)render(current,true);refreshBadges();if(mode==="T"&&!playing)renderHome();prefetchDaily();
   }catch(e){}
