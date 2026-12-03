@@ -83,7 +83,7 @@ LAYOUT: Today, Search, Roots. Bottom bar on phones, top tabs on computers. A she
 /* root underlines are drawn on a layer above the highlight, so selecting text never hides them */
 .pt .w,.qw .w,.rt b,.bpreview .pc b,.sheet .big,.hc b,.res .w span{position:relative;border-bottom-color:transparent!important}
 .pt .w::after,.qw .w::after,.rt b::after,.bpreview .pc b::after,.sheet .big::after,.hc b::after,.res .w span::after{content:"";position:absolute;left:0;right:0;top:100%;z-index:1;border-bottom-width:inherit;border-bottom-style:inherit;border-bottom-color:var(--c);pointer-events:none}
-.hero ::selection{background:light-dark(#2E5443,#CFE5D8)}
+.hero ::selection{background:var(--sel)}
 header,nav,.brand,.streak,.week,.nums,.segs,.ptop,.k,button,.chips,.sw,footer>span:first-child{-webkit-user-select:none;user-select:none}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -158,16 +158,27 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .tile2 h3{font:800 26px/1.12 Manrope,Inter,sans-serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
 .tile2 p{margin:0;font-size:15px;color:var(--ink2)}
 .tile2 .act{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.hero{background:var(--ink);color:var(--bg)}
-.hero .k,.hero p{color:color-mix(in srgb,var(--bg) 70%,transparent)}
-.hero button{background:var(--bg);color:var(--ink)}
+/* the one card to act on today: soft sage */
+.hero{--hbg:light-dark(#DCE8DA,#1C2B24);--hink:light-dark(#1D3A2D,#E3ECE5);--hmute:light-dark(#516B5D,#A3B8AB);--hbtn:light-dark(#2F6B51,#7FC4A0);--hbtx:light-dark(#fff,#12231B);background:var(--hbg);color:var(--hink)}
+.hero h3{color:var(--hink)}
+.hero .k,.hero p{color:var(--hmute)}
 .tile2:not(.hero) .ghost{background:var(--bg)}
-.hero .ghost{background:color-mix(in srgb,var(--bg) 14%,transparent);color:var(--bg)}
+.hero button{background:var(--hbtn);color:var(--hbtx)}
+.hero .ghost{background:color-mix(in srgb,var(--hbtn) 13%,transparent);color:light-dark(#10251B,#F2F7F3)}
 .segs{display:flex;gap:5px}
-.segs i{flex:1;height:6px;border-radius:3px;background:var(--line)}
-.hero .segs i{background:color-mix(in srgb,var(--bg) 20%,transparent)}
-.segs i.ok{background:var(--acc)}.segs i.no{background:var(--err)}.segs i.now{background:var(--ink)}
-.hero .segs i.ok{background:var(--hok)}.hero .segs i.no{background:var(--hno)}.hero .segs i.now{background:var(--bg)}
+.segs i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.segs.fill i{transform-origin:left;animation:segin .4s cubic-bezier(.2,.7,.2,1) both}
+.segs.fill i:nth-child(2){animation-delay:.12s}.segs.fill i:nth-child(3){animation-delay:.24s}.segs.fill i:nth-child(4){animation-delay:.36s}.segs.fill i:nth-child(5){animation-delay:.48s}
+@keyframes segin{from{transform:scaleX(0)}}
+/* button grows into the next screen */
+.grow{position:fixed;z-index:80;pointer-events:none}
+.hero .segs{margin-bottom:12px}
+.hero .segs i{background:color-mix(in srgb,var(--hink) 12%,transparent)}
+.segs i.ok,.hero .segs i.ok{background:light-dark(#23A15F,#4CC98A)}.segs i.no,.hero .segs i.no{background:light-dark(#DC3B32,#FF6B5F)}.segs i.now{background:var(--ink)}.hero .segs i.now{background:var(--hink)}
+/* card buttons: soft pills, not boxes */
+.tile2 .act button{height:40px;padding:0 18px;border-radius:999px;font-size:14px;transition:transform .15s,filter .15s,background .15s}
+.tile2 .act button:hover:not(:disabled){filter:brightness(.94)}
+.tile2:not(.hero) .ghost:hover:not(:disabled){filter:none;background:var(--wash2)}
 .nums{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}.num{flex:1 1 140px;max-width:240px}
 .num{border-radius:18px;padding:16px 18px;border:1px solid var(--line)}
 .num b{display:block;font:800 28px/1.1 Manrope,Inter,sans-serif}
@@ -199,6 +210,12 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .parse{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 0;margin:8px 0 22px}
 .pt{display:flex;flex-direction:column;padding-inline:.1em;width:min-content;animation:pull .6s cubic-bezier(.2,.7,.2,1) both;border-radius:8px}
 .pt.tap{cursor:pointer}
+/* the decode moment: the word opens into its pieces, then each piece's colour draws in */
+.parse .pt:not(.loading){animation:split .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--n,0)*70ms)}
+.parse .pt:not(.loading) .w::after{transform-origin:left;animation:ink .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--n,0)*70ms + .15s)}
+.parse .pt:nth-child(2){--n:1}.parse .pt:nth-child(3){--n:2}.parse .pt:nth-child(4){--n:3}.parse .pt:nth-child(5){--n:4}.parse .pt:nth-child(n+6){--n:5}
+@keyframes split{0%{margin-inline:-.02em;opacity:.35}45%{margin-inline:.08em;opacity:1}100%{margin-inline:0;opacity:1}}
+@keyframes ink{from{transform:scaleX(0)}}
 .pt.gap{margin-left:calc(var(--ws,clamp(48px,7.2vw,80px))*.3)}
 .parse .pt{width:auto;padding-inline:0}.parse .pt .lb{display:none}.parse .pt+.pt .w::after{left:3px}
 .rlist{display:grid;grid-template-columns:max-content 1fr;row-gap:2px;margin:-10px 0 0}
@@ -338,7 +355,9 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .opts4 button{height:auto;min-height:56px;padding:12px 16px 12px 44px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500;font-size:15px;line-height:1.4;position:relative}
 .opts4 button::before{content:attr(data-n);position:absolute;left:14px;top:13px;width:20px;height:20px;border-radius:6px;background:var(--wash);color:var(--mute);font-size:12px;display:grid;place-items:center}
-.opts4 button:hover:not(:disabled){border-color:var(--ink)}
+.opts4 button{transition:background .15s}
+.opts4 button:hover:not(:disabled),.opts4 button:active:not(:disabled){background:var(--wash)}
+.opts4 button:hover:not(:disabled)::before,.opts4 button:active:not(:disabled)::before{background:var(--bg)}
 .opts4 button.ok{border-color:var(--acc);background:var(--soft);color:var(--acc);opacity:1}
 .opts4 button.no{border-color:var(--err);color:var(--err);opacity:1}
 .opts4 button.ok::before{content:"✓";background:var(--acc);color:var(--bg)}
@@ -710,6 +729,14 @@ const NP=NATIVE?(window.Capacitor.Plugins||{}):{};
 function txt(v){return typeof v==="string"?v:""}
 function typ(t){return TYPES.includes(t)?t:"root"}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function grow(b,fn){ // the pressed pill widens into the screen it opens
+  if(reduce||!b||!b.animate){fn();return}
+  const r=b.getBoundingClientRect(),o=el("div","grow"),bg=getComputedStyle(document.body).backgroundColor;
+  Object.assign(o.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",borderRadius:r.height/2+"px",background:getComputedStyle(b).backgroundColor});
+  document.body.append(o);
+  o.animate([{},{left:"0px",top:"0px",width:innerWidth+"px",height:innerHeight+"px",borderRadius:"0px",background:bg}],{duration:260,easing:"cubic-bezier(.3,.7,.2,1)",fill:"forwards"}).onfinish=()=>{
+    try{fn();scrollTo(0,0)}finally{o.animate([{opacity:1},{opacity:0}],{duration:160,easing:"ease-out",fill:"forwards"}).onfinish=()=>o.remove()}}
+}
 function btn(cls,text,fn){const b=el("button",cls,text);b.type="button";if(fn)b.onclick=fn;return b}
 function keyOf(p){return (typ(p.type)+"-"+txt(p.text).toLowerCase()).replace(/[^a-z0-9-]/g,"").slice(0,60)}
 function norm(w){return String(w||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim()}
@@ -1508,7 +1535,7 @@ function renderRoots(){
   const list=[...roots.values()].sort((a,b)=>(b.at||0)-(a.at||0)),due=dueList().length,m=mastered();
   $("rsum").textContent=list.length?list.length+" saved"+(m?" · "+m+" mastered":""):""; // the review card already shows what's due
   const G=$("rgrid");G.replaceChildren();
-  if(due){const r=el("div","tile2 hero");r.style.minHeight="0";r.style.marginBottom="14px";r.append(el("p","k","Review"),el("h3",null,due+(due===1?" root is":" roots are")+" ready"),el("p",null,"A one-minute quiz. Spaced out so they stick."));const a=el("div","act");a.append(btn(null,"Start review",startReview));r.append(a);G.append(r)}
+  if(due){const r=el("div","tile2 hero");r.style.minHeight="0";r.style.marginBottom="14px";r.append(el("p","k","Review"),el("h3",null,due+(due===1?" root is":" roots are")+" ready"),el("p",null,"A one-minute quiz. Spaced out so they stick."));const a=el("div","act");a.append(btn(null,"Start review",e=>grow(e.currentTarget,startReview)));r.append(a);G.append(r)}
   if(list.length){const g=el("div","rgrid");list.forEach(p=>g.append(rootTile(p)));G.append(g)}
   else{const e=el("div","empty rempty");e.append(el("p","t","Nothing saved yet"),el("p",null,"When a root is hard, tap “+” next to it on a word card. It comes back here for a quick review, spaced out so it sticks."));
     e.append(btn("ghost","Look up a word",()=>{setMode("S");$("q").focus()}));G.append(e)}
@@ -1742,7 +1769,7 @@ function shareScore(b){
 function dailyResult(fresh){
   const t=todays(),rec=dailyRec(),right=rec.marks.filter(Boolean).length,box=el("div","play");
   const top=el("div","ptop");const x=btn("x",null,()=>{playing=false;renderHome()});x.setAttribute("aria-label","Close");x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  const sg=el("div","segs");rec.marks.forEach(m=>sg.append(el("i",m?"ok":"no")));top.append(x,sg);box.append(top);
+  const sg=el("div",fresh?"segs fill":"segs");rec.marks.forEach(m=>sg.append(el("i",m?"ok":"no")));top.append(x,sg);box.append(top);
   box.append(el("p","note",t.n?"Daily 5 · #"+t.n:"Daily 5 · sample"));
   const s=el("p","score",right+"/"+rec.marks.length);box.append(s);
   if(fresh&&!reduce)s.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1.06)",opacity:1},{transform:"none"}],{duration:520,easing:"cubic-bezier(.2,1.4,.4,1)"});
@@ -1814,15 +1841,15 @@ function renderHome(){
   hero.append(el("p","k","Daily 5"+(t.n?" · #"+t.n:"")));
   const sg=el("div","segs");
   if(rec&&rec.done){const right=rec.marks.filter(Boolean).length;hero.append(el("h3",null,right+"/"+rec.marks.length+" today"),el("p",null,"New words in "+untilMidnight()+"."));rec.marks.forEach(m=>sg.append(el("i",m?"ok":"no")));hero.append(sg);
-    const a=el("div","act");const sh=btn(null,"Share score");sh.onclick=()=>shareScore(sh);a.append(sh,btn("ghost","See words",()=>{playing=true;const T2=$("today");T2.replaceChildren(dailyResult(false))}));hero.append(a)}
+    const a=el("div","act");const sh=btn("ghost","Share score");sh.onclick=()=>shareScore(sh);a.append(btn(null,"See words",e=>grow(e.currentTarget,()=>{playing=true;const T2=$("today");T2.replaceChildren(dailyResult(false))})),sh);hero.append(a)}
   else{hero.append(el("h3",null,inprog?"Keep going":"Five new words"),el("p",null,"Guess each meaning from its roots. About two minutes."));
     for(let i=0;i<5;i++)sg.append(el("i",inprog&&i<dq.marks.length?(dq.marks[i]?"ok":"no"):""));hero.append(sg);
-    const a=el("div","act");a.append(btn(null,inprog?"Continue":"Start",startDaily));hero.append(a)}
+    const a=el("div","act");a.append(btn(null,inprog?"Continue":"Start",e=>grow(e.currentTarget,startDaily)));hero.append(a)}
   g.append(hero);
   // Review card
   const due=dueList().length,rc=el("div","tile2");
   rc.append(el("p","k","Your roots"));
-  if(due){rc.append(el("h3",null,due+(due===1?" root to review":" roots to review")),el("p",null,"Quick quiz, spaced out so they stick."));const a=el("div","act");a.append(btn(null,"Review",startReview));rc.append(a)}
+  if(due){rc.append(el("h3",null,due+(due===1?" root to review":" roots to review")),el("p",null,"Quick quiz, spaced out so they stick."));const a=el("div","act");a.append(btn("ghost","Review",e=>grow(e.currentTarget,startReview)));rc.append(a)}
   else if(roots.size){rc.append(el("h3",null,"All caught up"),el("p",null,"Next review "+whenNext()+"."));const a=el("div","act");a.append(btn("ghost","See your roots",()=>setMode("R")));rc.append(a)}
   else{rc.append(el("h3",null,"Start a collection"),el("p",null,"Save a hard root with “+”. It comes back here for quick reviews."));const a=el("div","act");a.append(btn("ghost","Look up a word",()=>{setMode("S");$("q").focus()}));rc.append(a)}
   g.append(rc);T.append(g);
