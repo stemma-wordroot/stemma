@@ -831,8 +831,9 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)
 /* ---------- little motions ---------- */
 function typeIn(nodes){
   if(reduce)return;
-  nodes.forEach((n,i)=>{const full=n.textContent;if(!full)return;n.textContent="";let k=0;
-    setTimeout(()=>{const t=setInterval(()=>{n.textContent=full.slice(0,++k);if(k>=full.length)clearInterval(t)},40)},i*110)});
+  nodes.forEach((n,i)=>{const full=n.textContent;if(!full)return;const kids=[...n.childNodes].map(c=>c.cloneNode(true));n.textContent="";let k=0;
+    // type the plain text, then put back any marked words (the green Korean in examples)
+    setTimeout(()=>{const t=setInterval(()=>{n.textContent=full.slice(0,++k);if(k>=full.length){clearInterval(t);n.replaceChildren(...kids)}},40)},i*110)});
 }
 function pulse(e){if(!reduce&&e&&e.animate)e.animate([{transform:"scale(1)"},{transform:"scale(1.14)"},{transform:"scale(1)"}],{duration:320})}
 function fly(from,to,text,type){
@@ -1117,7 +1118,8 @@ function koMark(t,d){
   const S=el("span","exk");let r=[];
   if(/⟦[^⟧]+⟧/.test(t)){let plain="";t.split(/(⟦[^⟧]*⟧)/).forEach(x=>{if(x.startsWith("⟦")){const y=x.slice(1,-1);r.push([plain.length,plain.length+y.length]);plain+=y}else plain+=x});t=plain}
   else{
-    const cores=txt(d.ko).split(/[\s,·/;()]+/).map(x=>x.replace(/(적으로|적인|스러운|스럽다|로운|롭다|하다|하는|하게|되다|되는|한|된|의|을|를|이다)$/,"")).filter(x=>x.length>=2);
+    const cores=txt(d.ko).split(/[\s,·/;()]+/).map(x=>x.replace(/(적으로|적인|스러운|스럽다|로운|롭다|시키다|하다|하는|하게|되다|되는|이다|한|된|의|을|를|다)$/,"")).filter(x=>x.length>=2)
+      .map(c=>{for(let n=c.length;n>=2;n--)if(t.includes(c.slice(0,n)))return c.slice(0,n);return ""}).filter(Boolean);
     cores.forEach(c=>{let i=t.indexOf(c);while(i>=0){let a=i,b=i+c.length;while(a>0&&!/\s/.test(t[a-1]))a--;while(b<t.length&&!/[\s.,!?]/.test(t[b]))b++;r.push([a,b]);i=t.indexOf(c,b)}});
   }
   r.sort((x,y)=>x[0]-y[0]);const m=[];r.forEach(x=>{const l=m[m.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else m.push([...x])});
@@ -1758,18 +1760,47 @@ function dailyDone(){const r=dailyRec();return !!(r&&r.done)}
 function dailyStreak(){if(!apiOn())return 0;let n=dayNum();if(!(saved.daily[n]&&saved.daily[n].done))n--;let k=0;while(n>0&&saved.daily[n]&&saved.daily[n].done){k++;n--}return k}
 function prefetchDaily(){if(dailyDone())return;idle(()=>todays().words.forEach(w=>getCard(w).catch(()=>{})))}
 let dq=null,playing=false,fromDaily=false;
+/* wrong answers for Daily 5: real definitions of other words, grouped by part of speech,
+   so the right answer can't be spotted by grammar alone and no option repeats within a day */
+const DECOYS={
+adjective:["Very careful about small details.","Easy to see through or understand.","Ready to fight or argue.","Lasting for only a short time.","Showing too much pride in yourself.","Willing to change your mind easily.","Hard to believe; probably not true.","Calm and not easily upset.","Full of energy and excitement.","Not interested or not caring.","Wanting to know more about things.","Shy and quiet around other people.","Clear and easy to understand.","Strong enough not to break or wear out.","Done secretly so others won't notice.","Too sure of yourself in a rude way.","Talking a lot, often more than needed.","Making a lot of loud noise.","Happening every year.","Able to be seen.","Easy to break or damage.","Showing respect and good manners.","Not willing to share or spend money.","Very old and no longer in use.","Full of hope that things will go well.","Tired and lacking energy.","Able to do many different things well.","Harmful to your health.","Very large in size or amount.","Feeling or showing sorrow for something you did."],
+noun:["A person who travels to a holy place.","A strong feeling of dislike.","A short period of rest.","A plan made to trick someone.","A person who studies the stars.","A shortage of something needed.","A sudden feeling of fear.","An agreement between two groups.","A small amount of something.","A person who is new to an activity.","The ability to wait without getting upset.","A large crowd of people.","A sign of something to come.","A person who opposes a plan or idea.","A strong desire to do well.","A formal speech praising someone.","A place where things are made.","A state of confusion or disorder.","A written record of past events.","A gift of money to help others.","A belief that is not based on facts.","A person who leads a group.","A feeling of being lonely.","The act of moving to another country.","A difference that shows things are not equal."],
+verb:["To make something weaker over time.","To speak in a way that is hard to hear.","To ask for something politely and seriously.","To move back from a place.","To make someone feel less worried.","To refuse to accept something.","To find fault with someone or something.","To make something bigger or longer.","To keep something from happening.","To give up a position or job.","To make a situation worse.","To bring people back together.","To move from place to place without a plan.","To copy someone's way of acting.","To praise someone in public.","To mix things so they become one.","To put off doing something until later.","To leave something out on purpose.","To get something back that was lost.","To show something is false.","To guess based on what you know now.","To make a promise.","To pay back money that was spent.","To cut something into small pieces.","To get used to a new place."],
+adverb:["In a careless way.","Very quickly and suddenly.","In a way that is hard to notice.","Without any doubt.","In a friendly and warm way.","Only from time to time.","With a lot of effort.","In a way that shows anger.","At the same time.","In a calm and patient way."]
+};
+function decoysFor(c,used){
+  const pos=(txt(c.pos).toLowerCase().match(/adjective|noun|verb|adverb/)||["adjective"])[0];
+  const own=new Set((txt(c.gist).toLowerCase().match(/[a-z]{5,}/g)||[]));
+  const fresh=g=>!used.has(g)&&g!==txt(c.gist)&&!(g.toLowerCase().match(/[a-z]{5,}/g)||[]).some(x=>own.has(x));
+  const fromCard=(Array.isArray(c.quiz_wrong)?c.quiz_wrong:[]).map(txt).filter(fresh);
+  const fromBank=shuffle([...(DECOYS[pos]||DECOYS.adjective)]).filter(fresh);
+  return [...fromCard,...fromBank].slice(0,3);
+}
+// a word earns a Daily 5 slot only if its roots really decode it
+function dailyOk(c){return !!c&&!rootless(c)&&!uncertain(c)&&meaningful(c).length>=2&&!!txt(c.gist)}
+async function pickDaily(t){
+  if(!t.n)return (await Promise.allSettled(t.words.map(getCard))).map((g,i)=>g.status==="fulfilled"?[t.words[i],g.value]:null).filter(Boolean);
+  // backups come from far away in the list, so they never collide with the next days' words; the same for everyone
+  const L=POOL.length,s=((t.n-1)*5)%(L-4),back=[];for(let k=0;k<12;k++)back.push(POOL[(s+Math.floor(L/2)+k)%L]);
+  const out=[];let fail=null;const cand=[...t.words,...back];let i=0;
+  while(out.length<5&&i<cand.length){
+    const batch=cand.slice(i,i+Math.max(2,5-out.length));i+=batch.length;
+    const got=await Promise.allSettled(batch.map(getCard));
+    got.forEach((g,j)=>{if(g.status==="fulfilled"){if(dailyOk(g.value)&&out.length<5)out.push([batch[j],g.value])}else fail=fail||g.reason});
+  }
+  out.fail=fail;return out;
+}
 async function startDaily(){
   const t=todays();playing=true;setMode("T");
   if(dq&&dq.key===t.key){drawDaily();return}
   const T=$("today");T.replaceChildren();const box=el("div","play");box.append(el("div","skel"),el("p","note","Getting today's words…"));box.firstChild.append(el("i"),el("i"),el("i"));T.append(box);
-  const got=await Promise.allSettled(t.words.map(getCard));
-  const cards=got.map((g,i)=>g.status==="fulfilled"?[t.words[i],g.value]:null).filter(Boolean);
+  const cards=await pickDaily(t);
   if(!playing)return;
   if(cards.length<3){
-    T.replaceChildren();const b=el("div","play");b.append(el("p","status err",errMsg((got.find(g=>g.status==="rejected")||{}).reason,"load today's words")));
+    T.replaceChildren();const b=el("div","play");b.append(el("p","status err",errMsg(cards.fail,"load today's words")));
     const r=el("div","row");r.append(btn(null,"Try again",startDaily),btn("ghost","Back",()=>{playing=false;renderHome()}));b.append(r);T.append(b);return;
   }
-  dq={key:t.key,n:t.n,cards,i:0,marks:[],picked:null,hint:false,opts:null};drawDaily();
+  dq={key:t.key,n:t.n,cards,i:0,marks:[],picked:null,hint:false,opts:null,used:new Set()};drawDaily();
 }
 function drawDaily(){
   const T=$("today");T.replaceChildren();
@@ -1785,7 +1816,7 @@ function drawDaily(){
     else box.append(btn("text","Need a hint? Show the literal meaning",()=>{dq.hint=true;drawDaily()}));
   }
   box.append(el("p","ask","What does “"+txt(c.word||w)+"” mean?"));
-  if(!dq.opts){const others=shuffle(dq.cards.filter(x=>x[0]!==w).map(x=>txt(x[1].gist)).filter(g=>g&&g!==txt(c.gist))).slice(0,3);dq.opts=shuffle([txt(c.gist),...others])}
+  if(!dq.opts){if(!dq.used)dq.used=new Set();const others=decoysFor(c,dq.used);others.forEach(o=>dq.used.add(o));dq.opts=shuffle([txt(c.gist),...others])}
   const g=optionGrid(dq.opts,txt(c.gist),dq.picked,o=>{dq.picked=o;const ok=o===txt(c.gist);dq.marks.push(ok);fixParts(c);if(plant(c))persistLocal();drawDaily();animatePick($("today").querySelector(".opts4"),ok)});
   box.append(g);
   if(dq.picked!=null){
