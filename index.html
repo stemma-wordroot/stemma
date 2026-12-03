@@ -97,7 +97,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto S
 [hidden]{display:none!important}
 button{font:600 16px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;transition:transform .12s ease}
 button:active:not(:disabled){transform:scale(.97)}
-button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--suf);outline-offset:2px}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 55%,transparent);outline-offset:2px}
+[tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
 button:disabled{opacity:.45;cursor:default}
 .ghost{background:var(--wash);color:var(--ink);height:42px;font-size:14px;padding:0 14px}
 .text{background:none;color:var(--acc);height:36px;padding:0;font-size:15px}
@@ -224,6 +225,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .parse{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 0;margin:8px 0 22px}
 .pt{display:flex;flex-direction:column;padding-inline:.1em;width:min-content;animation:pull .6s cubic-bezier(.2,.7,.2,1) both;border-radius:8px}
 .pt.tap{cursor:pointer}
+.pt .w::selection,.qw .w::selection,.mini .big2 ::selection{background:transparent;color:var(--acc)}
 /* the decode moment: the word opens into its pieces, then each piece's colour draws in */
 .parse .pt:not(.loading){animation:split .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--n,0)*70ms)}
 .parse .pt:not(.loading) .w::after{transform-origin:left;animation:ink .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--n,0)*70ms + .15s)}
@@ -372,8 +374,8 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .opts4 button{transition:background .15s}
 .opts4 button:hover:not(:disabled),.opts4 button:active:not(:disabled){background:var(--wash)}
 .opts4 button:hover:not(:disabled)::before,.opts4 button:active:not(:disabled)::before{background:var(--bg)}
-.opts4 button.ok{border-color:var(--acc);background:var(--soft);color:var(--acc);opacity:1}
-.opts4 button.no{border-color:var(--err);color:var(--err);opacity:1}
+.opts4 button.ok{border-width:1.5px;border-color:var(--acc);background:var(--soft);color:var(--acc);opacity:1}
+.opts4 button.no{border-width:1.5px;border-color:var(--err);color:var(--err);opacity:1}
 .opts4 button.ok::before{content:"✓";background:var(--acc);color:var(--bg)}
 .opts4 button.no::before{content:"✕";background:var(--err);color:var(--bg)}
 .opts4 button.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
@@ -384,13 +386,17 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .fb{margin:0;font-size:15px}
 .score{font:800 72px/1 Manrope,Inter,sans-serif;letter-spacing:-.03em;margin:6px 0 8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.row>button:not(.chip),.install button:not(.xx),.empty>button,.dbar button{height:42px;padding:0 20px;border-radius:999px;font-size:15px}
+.row>button:not(.chip):not(.ghost),.install button:not(.xx):not(.ghost),.dbar button:not(.ghost){background:light-dark(#2F6B51,#7FC4A0);color:light-dark(#fff,#12231B)}
+.row>button:not(.chip):hover:not(:disabled),.install button:hover:not(:disabled),.dbar button:hover:not(:disabled){filter:brightness(.94)}
+.dbar button{height:46px}
 .qw{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
 .qw .w{font:700 46px/1.1 Manrope,Inter,sans-serif;border-bottom:5px solid var(--c);padding-bottom:4px}
 .qw small{color:var(--mute);font-size:14px}
 /* "built from roots you know" + honest states */
 .knew{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:14px 16px;border-radius:16px;background:var(--soft);animation:rise .42s ease both}
-.knew>i{flex:none;width:22px;height:22px;border-radius:11px;background:var(--acc);display:grid;place-items:center;margin-top:1px}
-.knew>i::after{content:"";width:9px;height:5px;border:solid var(--bg);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.knew>i{flex:none;width:22px;height:22px;display:grid;place-items:center;margin-top:1px}
+.knew>i::after{content:"";width:15px;height:7px;border:solid var(--acc);border-width:0 0 3px 3px;border-radius:1px;transform:translateY(-2px) rotate(-45deg)}
 .knew b{display:block;font:700 17px/1.35 Manrope,Inter,sans-serif;color:var(--acc)}
 .knew p{margin:2px 0 0;font-size:15px;color:var(--ink2)}
 .knew .r{font-weight:600;color:var(--c)}
@@ -400,6 +406,13 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .honest b{color:var(--ink);font-weight:600}
 .pt.plain{--c:var(--line)}
 .busy #knew,.busy #honest{display:none}
+.big2.wait2 span{color:var(--ink);background:none;position:relative}
+.big2.wait2 span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 16%,transparent);animation:shimmer .8s ease-in-out infinite alternate}
+.steps.st2{gap:6px;margin:0 0 4px}.steps.st2 li{font-size:14px}.steps.st2 li::before{width:8px;height:8px}
+.big2.split2 span{animation:split .6s cubic-bezier(.2,.7,.2,1) both,inkb .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--n,0)*70ms),calc(var(--n,0)*70ms + .15s)}
+@keyframes inkb{from{background-size:0 4px}}
+.mini .from{color:var(--ink2);margin:0 0 10px}
+.keep.kmini{margin:4px 0 0;font-size:13px}
 .mini .knewm{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--acc)}
 /* Today numbers open what they count */
 /* filled like the other Today tiles, no outline; pressing darkens the fill instead of shrinking */
@@ -474,7 +487,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .install{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:22px;padding:10px 12px 10px 16px;background:var(--wash);border-radius:16px;font-size:14px}
 .install p{margin:0;flex:1 1 220px}
 .install button{height:38px;font-size:14px;padding:0 14px}
-.install .xx{background:none;color:var(--mute);width:38px;padding:0}
+.install .xx{background:none;color:var(--mute);width:38px;padding:0;border-radius:19px}
 .remind{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;padding:14px 0;border-top:1px solid var(--line)}
 .remind select{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 footer{margin-top:56px;font-size:13px;color:var(--mute);display:flex;gap:8px 16px;flex-wrap:wrap}
@@ -954,7 +967,7 @@ function keepRow(d){
 }
 
 /* ---------- root sheet ---------- */
-let lastFocus=null,trail=[];
+let lastFocus=null,trail=[],fromRes=false;
 function wordsWith(p){
   const t=clean(p.text),seen=new Set(),out=[];
   for(const [w,d] of Object.entries(cache)){if(!goodCard(d))continue;const ww=norm(d.word||w);if(seen.has(ww))continue;
@@ -1034,7 +1047,7 @@ function render(d,quiet){
   if(!quiet&&!reduce){const C=$("card");C.classList.remove("cin");void C.offsetWidth;C.classList.add("cin")}
   fixParts(d);dictAdd(d.word,d);current=d;$("rep").hidden=true;$("card").hidden=false;$("intro").hidden=true;
   const M=$("meta");M.replaceChildren();
-  {const B=$("backW"),prev=trail[trail.length-1];if(prev&&prev!==norm(d.word)){B.textContent="← "+prev;B.hidden=false}else B.hidden=true}
+  {const B=$("backW"),prev=trail[trail.length-1];if(fromRes&&!trail.length){B.textContent="← Today's words";B.hidden=false}else if(prev&&prev!==norm(d.word)){B.textContent="← "+prev;B.hidden=false}else B.hidden=true}
   M.append(document.createTextNode([txt(d.pos),txt(d.ipa)].filter(Boolean).join("  ·  ")));
   if(d._checked)M.append(el("span","pill","✓ human-checked"));
   if(d._unsure)M.append(el("span","pill warn","not reviewed yet"));
@@ -1083,11 +1096,16 @@ function renderKnew(d,quiet){
   }
   K.append(t);
 }
+function oneLine(d){
+  const p=meaningful(d)[0]||(d.parts||[])[0]||{},org=txt(p.origin),m=txt(p.meaning);if(!org&&!m)return "";
+  const rel=(Array.isArray(d.family)?d.family:[]).map(f=>txt(f.word)).filter(x=>x&&norm(x)!==norm(d.word)).slice(0,2);
+  return (org?"From "+org:"Originally")+(m?": “"+m+"”":"")+"."+(rel.length?" Same root as "+rel.join(" and ")+".":"");
+}
 function renderHonest(d,bare,unsure){
   const H=$("honest");H.replaceChildren();
   const w=txt(d.word),org=(d.parts||[]).map(p=>txt(p.origin)).filter(Boolean)[0]||"";
   if(bare&&d._nofit)H.append(el("b",null,"No breakdown for this one yet. "),document.createTextNode("The roots we found didn't match the spelling of “"+w+"”, so we left them out instead of guessing. If you know it, tap “Something wrong?”."));
-  else if(bare)H.append(el("b",null,"No roots to decode here. "),document.createTextNode("“"+w+"” is a single piece: it isn't built from smaller meaningful parts."+(unsure?" No one is sure where it comes from.":org?" It comes from "+org+".":"")));
+  else if(bare)H.append(el("b",null,"No roots to decode here. "),document.createTextNode("“"+w+"” is a single piece: it isn't built from smaller meaningful parts."+(unsure?" No one is sure where it comes from.":oneLine(d)?" "+oneLine(d):"")));
   else if(unsure)H.append(el("b",null,"Origin uncertain. "),document.createTextNode("Experts aren't sure where this word comes from. The split above is the most likely one."));
   H.hidden=!H.childNodes.length;
 }
@@ -1791,7 +1809,7 @@ function dailyResult(fresh){
   box.append(el("p",null,(right===rec.marks.length?"Perfect. You read every word from its roots.":right>=3?"Nice. The roots carried you most of the way.":"Each one you missed comes back easier next time.")+(ds>1?" "+ds+" days in a row.":"")));
   const row=el("div","row dact");const sh=btn(null,"Share score");sh.onclick=()=>shareScore(sh);row.append(sh,btn("ghost","Done",()=>{playing=false;renderHome()}));box.append(row);
   box.append(el("h2",null,"Today's words"));
-  const ch=el("div","chips dres");rec.words.forEach((w,i)=>{const c=btn("chip"+(rec.marks[i]?"":" miss"),w,()=>lookup(w));c.title=rec.marks[i]?"Got it":"Tap to look at it again";ch.append(c)});box.append(ch);
+  const ch=el("div","chips dres");rec.words.forEach((w,i)=>{const c=btn("chip"+(rec.marks[i]?"":" miss"),w,()=>{fromRes=true;trail=[];lookup(w)});c.title=rec.marks[i]?"Got it":"Tap to look at it again";ch.append(c)});box.append(ch);
   box.append(el("p","note",t.n?"New words in "+untilMidnight()+".":"This is a sample. The live site has five new words every day."));
   return box;
 }
@@ -1887,7 +1905,7 @@ function setMode(m){
   if(m==="R"){drawReview();renderRoots()}
   rBadge();
   if(m==="S"){fitParse($("parse"));$("backD").hidden=true}
-  if(m!=="S")fromDaily=false;
+  if(m!=="S"){fromDaily=false;if(!playing)fromRes=false}
   if(m!=="R")wFilt=null;
   const dOn=!!(m==="S"&&fromDaily&&playing&&dq);$("dBar").hidden=!dOn;document.body.classList.toggle("dnav",dOn);
   if(dOn)$("dNext").textContent=dq.i+1>=dq.cards.length?"See my score":"Next word ("+(dq.i+2)+"/"+dq.cards.length+")";
@@ -1996,8 +2014,8 @@ $("home").onclick=()=>{playing=false;setMode("T")};
 $("tabT").onclick=()=>{if(mode==="T"&&playing){playing=false}setMode("T")};$("tabS").onclick=()=>setMode("S");$("tabP").onclick=()=>setMode("P");$("tabR").onclick=()=>setMode("R");
 const hashMode=()=>location.hash==="#roots"?"R":location.hash==="#search"?"S":location.hash==="#read"?"P":"T";
 window.addEventListener("hashchange",()=>setMode(hashMode()));
-$("f").addEventListener("submit",e=>{e.preventDefault();trail=[];lookup($("q").value)});
-$("backW").onclick=()=>history.back();
+$("f").addEventListener("submit",e=>{e.preventDefault();trail=[];fromRes=false;lookup($("q").value)});
+$("backW").onclick=()=>{if(fromRes&&!trail.length){fromRes=false;setMode("T")}else history.back()};
 $("q").addEventListener("input",()=>{renderSugg();$("go").disabled=busy||!$("q").value.trim()});
 $("find").onclick=find;
 document.querySelectorAll(".srow").forEach(r=>r.addEventListener("scroll",()=>fadeRow(r),{passive:true}));
@@ -2090,22 +2108,27 @@ function readWord(s){
   const S=$("sheet");S.replaceChildren();S.className="sheet mini";
   const g=el("div","grab");g.setAttribute("aria-hidden","true");S.append(g);dragClose(g,S);
   const x=btn("x",null,closeSheet);x.setAttribute("aria-label","Close");x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';S.append(x);
-  const body=el("div");body.append(el("p","note","Finding the roots of “"+w+"”…"));S.append(body);
+  const body=el("div");S.append(body);
+  {const big=el("div","big2 wait2");big.append(el("span",null,w));const st=el("ol","steps st2");["Splitting it into roots","Writing a memory trick","Double-checking every fact"].forEach((t,i)=>st.append(el("li",i?"":"on",t)));body.append(big,st);
+   const mark=i=>[...st.children].forEach((li,j)=>{li.className=j<i?"done":j===i?"on":""});const T=[setTimeout(()=>mark(1),7000),setTimeout(()=>mark(2),15000)];S._wt=T}
   $("scrim").hidden=false;S.hidden=false;S.focus();
   getCard(w).then(d=>{
+    (S._wt||[]).forEach(clearTimeout);
     if(S.hidden||!s.classList.contains("on"))return;
     const info=noteLookup(d);markRead(s,d);addFound([w]);markActive();
     body.replaceChildren();
-    const big=el("div","big2");(d.parts||[]).forEach(p=>big.append(el("span",typ(p.type),txt(p.text))));body.append(big);
-    const L=el("div","rlist");
-    (d.parts||[]).forEach(p=>{const t=typ(p.type);if(t==="link"||!txt(p.meaning))return;const r=el("div","lg "+t);const m=el("span","m");m.append(el("b",null,txt(p.meaning)));if(txt(p.origin))m.append(el("span","o",txt(p.origin)));if(koOn&&txt(p.ko))m.append(el("span","k",p.ko));r.append(el("span","r",txt(p.text)),m);L.append(r)});
+    const big=el("div","big2 split2");(d.parts||[]).forEach((p,i)=>{const e=el("span",typ(p.type),txt(p.text));e.style.setProperty("--n",i);big.append(e)});body.append(big);
+    const one=rootless(d),L=el("div","rlist");
+    if(one){const t=oneLine(d);if(t)body.append(el("p","mg from",t))}
+    else (d.parts||[]).forEach(p=>{const t=typ(p.type);if(t==="link"||!txt(p.meaning))return;const r=el("div","lg "+t);const m=el("span","m");m.append(el("b",null,txt(p.meaning)));if(txt(p.origin))m.append(el("span","o",txt(p.origin)));if(koOn&&txt(p.ko))m.append(el("span","k",p.ko));r.append(el("span","r",txt(p.text)),m);L.append(r)});
     body.append(L);
     if(info&&info.all)body.append(el("p","knewm","Built from roots you know."));
     if(txt(d.gist))body.append(el("p","mg",txt(d.gist)));
     if(koOn&&txt(d.ko))body.append(el("p","mg","한국어: "+d.ko));
     if(txt(d.literal))body.append(el("p","ml","Literally: “"+txt(d.literal)+"”"));
+    {const K=keepRow(d);if(K.childNodes.length){const k=el("div","keep kmini");k.append(K);body.append(k)}}
     const r=el("div","row");r.append(btn(null,"Open full card",()=>{closeSheet();lookup(w)}));body.append(r);
-  }).catch(e=>{if(S.hidden)return;body.replaceChildren(el("p","note err",errMsg(e,"break down “"+w+"”")))});
+  }).catch(e=>{(S._wt||[]).forEach(clearTimeout);if(S.hidden)return;body.replaceChildren(el("p","note err",errMsg(e,"break down “"+w+"”")))});
 }
 function showRead(view){
   $("pIn").hidden=view;$("pView").hidden=!view;
