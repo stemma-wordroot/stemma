@@ -108,7 +108,6 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .brand svg{width:28px;height:28px;flex:none}
 .brand b{font:800 25px/1 Manrope,Inter,sans-serif;letter-spacing:-.02em}
 .streak{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:16px;background:var(--wash);font:600 13px Inter,sans-serif;white-space:nowrap}
-.streak i{width:7px;height:7px;border-radius:4px;background:var(--root)}
 .icon{width:40px;height:40px;padding:0;border-radius:20px;background:none;color:var(--ink);border:1px solid var(--line);display:grid;place-items:center;flex:none}
 .icon svg{width:19px;height:19px}
 .icon.spin svg{animation:spin .5s ease}
@@ -117,7 +116,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .seg button{height:36px;padding:0 15px;border-radius:18px;background:none;color:var(--mute);font-size:14px;position:relative}
 .seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .seg .ti{display:none}
-.seg .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:4px;background:var(--root)}
+.seg .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:4px;background:var(--acc)}
 /* switches */
 .sw{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-weight:500;font-size:15px;position:relative;user-select:none}
 .sw.row{display:flex;width:100%;justify-content:space-between;gap:16px;font-weight:600;font-size:16px;color:var(--ink)}.sw.row .track{order:2}
@@ -136,7 +135,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
 .chip{font:500 14px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;height:32px;padding:0 12px;border-radius:16px;border:1px solid transparent;background:var(--wash);color:var(--ink);flex:none}
 .chip small{color:var(--mute);font-size:12px;margin-left:6px}
-.chip.miss{background:none;border-color:var(--err);color:var(--err)}
+.chip.miss{background:none;border-color:var(--line);color:var(--ink)}
 .pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;background:var(--soft);color:var(--acc)}
 .pill.warn{background:none;border:1px solid var(--line);color:var(--mute)}
 /* TODAY */
@@ -304,7 +303,11 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .frame svg .f-none{fill:none}.frame svg .f-soft{fill:var(--soft)}.frame svg .f-accent{fill:var(--acc)}.frame svg .f-ink{fill:var(--ink)}
 .frame svg text{stroke:none;fill:var(--mute);font:500 11px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .cap{font-size:14px;color:var(--mute);margin:0;text-align:center}
-.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;align-items:center}
+.tools .ghost{height:36px;padding:0 14px;border-radius:10px;background:none;border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:14px}
+.tools .ghost:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.flag{height:36px;padding:0 4px;margin-left:4px;background:none;color:var(--mute);font:400 14px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--mute) 50%,transparent)}
+.flag:hover{color:var(--ink)}
 .report{display:grid;gap:8px}
 .report textarea{font:15px/1.4 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:80px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
 .report textarea:focus{outline:none;border-color:var(--ink)}
@@ -347,6 +350,35 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .qw{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
 .qw .w{font:700 46px/1.1 Manrope,Inter,sans-serif;border-bottom:5px solid var(--c);padding-bottom:4px}
 .qw small{color:var(--mute);font-size:14px}
+/* "built from roots you know" + honest states */
+.knew{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:14px 16px;border-radius:16px;background:var(--soft);animation:rise .42s ease both}
+.knew>i{flex:none;width:22px;height:22px;border-radius:11px;background:var(--acc);display:grid;place-items:center;margin-top:1px}
+.knew>i::after{content:"";width:9px;height:5px;border:solid var(--bg);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.knew b{display:block;font:700 17px/1.35 Manrope,Inter,sans-serif;color:var(--acc)}
+.knew p{margin:2px 0 0;font-size:15px;color:var(--ink2)}
+.knew .r{font-weight:600;color:var(--c)}
+.knew.met{background:none;border:1px solid var(--line);padding:10px 14px}
+.knew.met p{margin:0}
+.honest{margin:0 0 18px;padding:12px 14px;border-left:3px solid var(--line);font-size:15px;color:var(--ink2);max-width:52ch}
+.honest b{color:var(--ink);font-weight:600}
+.pt.plain{--c:var(--line)}
+.busy #knew,.busy #honest{display:none}
+.mini .knewm{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--acc)}
+/* your tree: every root you've met, with the words hanging from it */
+.tree{margin:6px 0 4px}
+.tree h3{font:600 13px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--mute);margin:20px 0 2px}
+.tree h3 span{font-weight:500;margin-left:6px}
+.br{list-style:none;padding:0;margin:0}
+.br li{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:2px 16px;padding:14px 0;border-top:1px solid var(--line)}
+.br li:first-child{border-top:0}
+.br .rb{grid-row:1/3;align-self:start;height:auto;padding:0 0 3px;background:none;color:var(--ink);font:700 26px/1.1 Manrope,Inter,sans-serif;border-bottom:4px solid var(--c);border-radius:0;text-align:left}
+.br .mn{font-size:15px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.br .mn b{color:var(--c);font-weight:600}
+.br .mn small{color:var(--mute);font-size:12px}
+.lvs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.lvs .chip{height:30px;font-size:13px;padding:0 11px}
+.lvs .more{background:none;color:var(--mute);border-color:var(--line)}
+@media(max-width:600px){.br .rb{font-size:22px}.br li{gap:2px 12px}}
 /* ROOTS */
 .rhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 20px}
 .rhead h1{font:800 clamp(28px,4.5vw,38px)/1.1 Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:0}
@@ -455,7 +487,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <span class="streak" id="streak" hidden></span>
     <button type="button" class="icon" id="themeBtn"></button>
     <nav class="seg" role="tablist" aria-label="Sections">
-      <button type="button" role="tab" id="tabT" aria-selected="true" aria-controls="vT"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Today</span><span class="dot" id="dDot" hidden></span></button>
+      <button type="button" role="tab" id="tabT" aria-selected="true" aria-controls="vT"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Today</span></button>
       <button type="button" role="tab" id="tabS" aria-selected="false" aria-controls="vS"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button>
       <button type="button" role="tab" id="tabP" aria-selected="false" aria-controls="vP"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 10h14M5 14h9M5 18h11"/><path d="M15.5 15.5h4" stroke-width="3" opacity=".45"/></svg><span>Read</span></button>
       <button type="button" role="tab" id="tabR" aria-selected="false" aria-controls="vR"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v11M12 9c0 3.5-5 3-5 7M12 9c0 3.5 5 3 5 7"/><circle cx="7" cy="19.5" r="1.5" fill="currentColor"/><circle cx="12" cy="17.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span>Library</span><span class="dot" id="rDot" hidden></span></button>
@@ -493,6 +525,8 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
         <div class="parse" id="parse"></div>
         <div class="skel" id="skel" hidden><i></i><i></i><i></i></div>
         <div class="wait" id="wait" hidden aria-live="polite"></div>
+        <div id="knew" hidden></div>
+        <p class="honest" id="honest" hidden></p>
         <p class="now" id="gist"></p>
         <p class="ko" id="ko"></p>
         <p class="eq" id="eq"></p>
@@ -512,7 +546,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
         <div class="tools">
           <button type="button" class="ghost" id="share">Share</button>
           <button type="button" class="ghost" id="copy">Copy</button>
-          <button type="button" class="ghost" id="repBtn">Something wrong?</button>
+          <button type="button" class="flag" id="repBtn">Something wrong?</button>
         </div>
         <form class="report" id="rep" hidden>
           <label for="repTxt" class="note" style="margin:0">What's wrong with this card? (the root split, a meaning, the Korean…)</label>
@@ -548,6 +582,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <div id="rootsHome">
       <div class="rhead"><h1>Your roots</h1><p class="note" id="rsum" style="margin:0"></p></div>
       <div id="rgrid" style="margin-top:18px"></div>
+      <div id="treeBox"></div>
       <section class="builder" aria-labelledby="bTitle">
         <h2 id="bTitle" class="bt">Build a word</h2>
         <p class="bsub">Snap a beginning, a root and an ending together. See which real words they make.</p>
@@ -563,7 +598,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
         <div class="status" id="st2" role="status" aria-live="polite"></div>
         <div id="out"></div>
       </section>
-      <p class="note">Saved roots and progress stay on this device.</p>
+      <p class="note">Your tree, saved roots and progress stay on this device.</p>
     </div>
     </div>
   </section>
@@ -665,10 +700,12 @@ const store={get(){try{return JSON.parse(localStorage.getItem("stemma")||"{}")}c
 let saved=store.get();
 saved.cards=saved.cards||{};saved.recent=saved.recent||[];if(!saved.clean1){saved.recent=saved.recent.filter(w=>!["telescope","benevolent","transparent"].includes(w));saved.clean1=true}saved.roots=saved.roots||{};
 saved.days=saved.days||[];saved.found=saved.found||[];saved.daily=saved.daily||{};saved.hist=saved.hist||{};
+saved.tree=saved.tree&&typeof saved.tree==="object"?saved.tree:{};saved.knew=Array.isArray(saved.knew)?saved.knew:[];
 const cache=Object.assign({},PRESETS,saved.cards);
 const DAY=864e5,GAPS=[1,2,4,7,15,30];
 let koOn=!!saved.ko,hjOn=saved.hanja===true||(saved.hanja===undefined&&(!!saved.ko||(navigator.languages||[navigator.language||""]).some(l=>/^ko\b/i.test(l))||(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone==="Asia/Seoul"}catch(e){return false}})())),current=null,busy=false,tray=[],roots=new Map(Object.entries(saved.roots)),mode="T";
 let COMMON=new Set(),WORDS_C=[],WORDS_M=[],POOL=[];
+let tree=saved.tree,lastPlant=null,treeAll=false;
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const NP=NATIVE?(window.Capacitor.Plugins||{}):{};
 
@@ -683,7 +720,7 @@ function clean(v){return txt(v).toLowerCase().replace(/[^a-z]/g,"")}
 function gapsOf(w){const g=new Set();let n=0,sep=false;for(const ch of txt(w).toLowerCase()){if(/[a-z]/.test(ch)){if(sep&&n)g.add(n);sep=false;n++}else if(/[\s\-–—]/.test(ch))sep=true}return g}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function status(id,m,err){const s=$(id);s.textContent=m||"";s.className="status"+(err?" err":"")}
-function persistLocal(){saved.roots=Object.fromEntries(roots);store.set(saved)}
+function persistLocal(){saved.roots=Object.fromEntries(roots);saved.tree=tree;store.set(saved)}
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function sod(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
 function buzz(ok){try{if(navigator.vibrate)navigator.vibrate(ok?12:[14,50,14])}catch(e){}}
@@ -792,7 +829,8 @@ function fixParts(d){
     else if(typ(p.type)==="link")continue;
     else if(t.length>1&&w.startsWith(t.slice(1),pos)){out.push(Object.assign({},p,{text:txt(p.text).slice(1)}));pos+=t.length-1}
     else{out=null;break}}
-  d.parts=out&&pos===w.length?out:[{text:txt(d.word),type:"root",meaning:"",origin:""}];
+  if(out&&pos===w.length){d.parts=out;return}
+  d.parts=[{text:txt(d.word),type:"root",meaning:"",origin:""}];d._nofit=true;
 }
 function fitParse(P){
   if(!P||!P.children.length||!P.clientWidth)return;
@@ -805,6 +843,60 @@ function fitParse(P){
     if(f>=cur)break;P.style.setProperty("--ws",f+"px");
   }
 }
+/* ---------- the tree: every root you meet, with the words you met it in ---------- */
+const STOP=new Set(["a","an","the","to","of","be","or","and","in","on","as","is","it","one","that","which","with"]);
+function senseWords(m){return txt(m).toLowerCase().split(/[^a-z]+/).filter(w=>w.length>1&&!STOP.has(w))}
+// "wish, want" and "wish" are the same sense; in = "not" and in = "into" are not
+function sameSense(a,b){const A=senseWords(a),B=senseWords(b);if(!A.length||!B.length)return clean(a)===clean(b)&&!!clean(a);
+  return A.some(x=>B.some(y=>x===y||(x.length>3&&y.length>3&&(x.startsWith(y)||y.startsWith(x)))))}
+function meaningful(d){return (d&&Array.isArray(d.parts)?d.parts:[]).filter(p=>typ(p.type)!=="link"&&txt(p.meaning)&&clean(p.text))}
+function rootless(d){const m=meaningful(d);return !!(d&&(d._nofit||!m.length||(m.length===1&&clean(m[0].text)===clean(d.word))))}
+const UNSURE=/\b(uncertain|unknown|obscure|disputed|unclear|debated)\b/i;
+function uncertain(d){
+  if(!d)return false;if(d.origin_uncertain===true||d.uncertain===true)return true;
+  if((d.parts||[]).some(p=>UNSURE.test(txt(p.origin))))return true;
+  return /(origin|etymology|source)[^.]{0,60}\b(uncertain|unknown|obscure|disputed|unclear|debated)/i.test(txt(d.story));
+}
+function slots(p){const b=keyOf(p);return [b,b+"~2",b+"~3"]}
+function findEntry(p){for(const k of slots(p)){const e=tree[k];if(e&&sameSense(e.meaning,p.meaning))return k}return null}
+function plant(d){
+  if(!d||rootless(d)||uncertain(d))return 0;
+  const w=norm(d.word);if(!w)return 0;let fresh=0;
+  for(const p of meaningful(d)){
+    let k=findEntry(p);
+    if(!k){k=slots(p).find(x=>!tree[x]);if(!k)continue;
+      tree[k]={text:txt(p.text),type:typ(p.type),meaning:txt(p.meaning),ko:txt(p.ko),origin:txt(p.origin),words:[],at:Date.now()};fresh++}
+    const e=tree[k];if(!e.ko&&txt(p.ko))e.ko=p.ko;
+    if(!e.words.includes(w)){e.words.push(w);if(e.words.length>80)e.words.shift()}
+  }
+  return fresh;
+}
+function treeList(){return Object.entries(tree).map(([k,e])=>Object.assign({key:k},e))}
+// what was already in the tree for this word, before this lookup
+function knowledge(d){
+  const w=norm(d.word),ps=meaningful(d);
+  if(rootless(d)||uncertain(d)||!ps.length)return null;
+  const hits=ps.map(p=>{const k=findEntry(p);const e=k&&tree[k];const other=e?e.words.filter(x=>x!==w):[];return {p,from:other[other.length-1]||null}});
+  const core=hits.filter(h=>["prefix","root"].includes(typ(h.p.type)));
+  if(ps.length>=2&&core.length&&hits.every(h=>h.from))return {all:true,hits};
+  const met=core.filter(h=>h.from);
+  return met.length?{all:false,hits:met}:null;
+}
+function noteLookup(d){
+  fixParts(d);
+  const w=norm(d.word),fresh=!saved.found.includes(w);
+  const info=fresh?knowledge(d):null,planted=fresh?plant(d):0;
+  if(info&&info.all&&!saved.knew.includes(w)){saved.knew.push(w);saved.knew=saved.knew.slice(-1000)}
+  lastPlant={word:w,info,planted};
+  if(fresh)persistLocal();
+  return info;
+}
+function backfillTree(){
+  if(saved.treeV===1)return;
+  saved.found.forEach(w=>{const d=cache[w];if(goodCard(d)){fixParts(d);plant(d)}});
+  roots.forEach(r=>{const d=cache[norm(r.from)];if(goodCard(d)){fixParts(d);plant(d)}});
+  saved.treeV=1;persistLocal();
+}
 function rootData(p,d){return{text:txt(p.text),type:typ(p.type),meaning:txt(p.meaning),ko:txt(p.ko),origin:txt(p.origin),from:txt(d&&d.word)}}
 function saveChip(p,d,cls){
   const k=keyOf(p),c=btn("chip "+typ(p.type)+(cls?" "+cls:""));
@@ -815,8 +907,10 @@ function saveChip(p,d,cls){
 }
 function keepRow(d){
   const K=document.createDocumentFragment();
+  if(rootless(d)||uncertain(d))return K;
   const ps=(d.parts||[]).filter(p=>typ(p.type)!=="link"&&txt(p.meaning));if(!ps.length)return K;
-  K.append(el("span",null,"Save a hard root:"));
+  const n=lastPlant&&lastPlant.word===norm(d.word)?lastPlant.planted:0;
+  K.append(el("span",null,n?"+"+n+" new "+(n===1?"root":"roots")+" in your tree. Save a hard one for review:":"Save a hard root for review:"));
   ps.forEach(p=>K.append(saveChip(p,d)));
   return K;
 }
@@ -840,7 +934,8 @@ function openRoot(p,from){
   if(koOn&&txt(p.ko))S.append(el("p","ko",p.ko));
   const r=el("div","row");r.append(saveChip(p,from));
   S.append(r);
-  const mine=wordsWith(p).filter(w=>!from||w!==norm(from.word));
+  const tk=findEntry(p),tw=tk?tree[tk].words.slice().reverse():[];
+  const mine=[...new Set([...tw,...wordsWith(p)])].filter(w=>!from||w!==norm(from.word));
   const fam=from&&Array.isArray(from.family)?from.family.filter(f=>clean(f.note)&&(clean(f.note)===clean(p.text)||clean(p.text).startsWith(clean(f.note))||clean(f.note).startsWith(clean(p.text)))).map(f=>norm(f.word)).filter(w=>!mine.includes(w)):[];
   if(mine.length){S.append(el("h2",null,"Words you've met with it"));const c=el("div","chips");mine.slice(0,12).forEach(w=>c.append(btn("chip",w,()=>{closeSheet();goWord(w)})));S.append(c)}
   if(fam.length){S.append(el("h2",null,"More words with it"));const c=el("div","chips");fam.forEach(w=>c.append(btn("chip",w,()=>{closeSheet();goWord(w)})));S.append(c)}
@@ -904,15 +999,20 @@ function render(d,quiet){
   {const B=$("backW"),prev=trail[trail.length-1];if(prev&&prev!==norm(d.word)){B.textContent="← "+prev;B.hidden=false}else B.hidden=true}
   M.append(document.createTextNode([txt(d.pos),txt(d.ipa)].filter(Boolean).join("  ·  ")));
   if(d._checked)M.append(el("span","pill","✓ human-checked"));
-  if(d._unsure)M.append(el("span","pill warn","not double-checked yet"));
+  if(d._unsure)M.append(el("span","pill warn","not reviewed yet"));
+  const bare=rootless(d),unsure=uncertain(d);
+  if(unsure)M.append(el("span","pill warn","origin uncertain"));
   if(COMMON.has(norm(d.word)))M.append(el("span","pill","often on tests"));
   const P=$("parse");P.replaceChildren();
   const gaps=gapsOf(d.word);let at=0;
-  (d.parts||[]).forEach((p,i)=>{const e=partEl(p,null,x=>openRoot(x,d));if(i&&gaps.has(at))e.classList.add("gap");at+=clean(p.text).length;if(quiet)e.style.animation="none";else e.style.animationDelay=(i*70)+"ms";P.appendChild(e)});
+  if(bare){const e=partEl({text:txt(d.word),type:"root",meaning:""});e.classList.add("plain");if(quiet)e.style.animation="none";P.appendChild(e)}
+  else (d.parts||[]).forEach((p,i)=>{const e=partEl(p,null,x=>openRoot(x,d));if(i&&gaps.has(at))e.classList.add("gap");at+=clean(p.text).length;if(quiet)e.style.animation="none";else e.style.animationDelay=(i*70)+"ms";P.appendChild(e)});
   let L=$("rlist");if(!L){L=el("div","rlist");L.id="rlist";P.after(L)}L.replaceChildren();
-  {let H=$("taphint");if(!H){H=el("p","note taphint","Tap a root to see which other words use it.");H.id="taphint";L.after(H)}}
-  (d.parts||[]).forEach(p=>{const t=typ(p.type);if(t==="link"||!txt(p.meaning))return;const r=el("button","lg "+t);r.type="button";const m=el("span","m");m.append(el("b",null,txt(p.meaning)));if(txt(p.origin))m.append(el("span","o",txt(p.origin)));if(koOn&&txt(p.ko))m.append(el("span","k",p.ko));const rs=el("span","r",txt(p.text));r.append(rs,m);r.onclick=()=>openRoot(p,d);L.appendChild(r)});
-  const eq=$("eq");eq.replaceChildren(el("em",null,"Put together, literally:"),document.createTextNode("“"+txt(d.literal)+"”"));
+  {let H=$("taphint");if(!H){H=el("p","note taphint","Tap a root to see which other words use it.");H.id="taphint";L.after(H)}H.hidden=bare}
+  if(!bare)(d.parts||[]).forEach(p=>{const t=typ(p.type);if(t==="link"||!txt(p.meaning))return;const r=el("button","lg "+t);r.type="button";const m=el("span","m");m.append(el("b",null,txt(p.meaning)));if(txt(p.origin))m.append(el("span","o",txt(p.origin)));if(koOn&&txt(p.ko))m.append(el("span","k",p.ko));const rs=el("span","r",txt(p.text));r.append(rs,m);r.onclick=()=>openRoot(p,d);L.appendChild(r)});
+  renderKnew(d,quiet);renderHonest(d,bare,unsure);
+  const eq=$("eq");eq.replaceChildren();eq.hidden=bare||!txt(d.literal);
+  if(!eq.hidden)eq.append(el("em",null,"Put together, literally:"),document.createTextNode("“"+txt(d.literal)+"”"));
   renderKeep();renderHanja(d);
   $("gist").textContent=txt(d.gist);$("ko").textContent=koOn&&txt(d.ko)?"한국어: "+d.ko:"";
   $("story").textContent=txt(d.story);$("hook").textContent=txt(d.hook);
@@ -927,6 +1027,31 @@ function render(d,quiet){
   fitParse(P);
   drawShapes($("draw"),d.drawing&&d.drawing.shapes);
   $("cap").textContent=txt(d.drawing&&d.drawing.caption);
+}
+function rootSpan(p){return el("span","r "+typ(p.type),txt(p.text))}
+function andList(nodes){const f=document.createDocumentFragment();nodes.forEach((n,i)=>{if(i)f.append(i===nodes.length-1?(nodes.length>2?", and ":" and "):", ");f.append(n)});return f}
+function renderKnew(d,quiet){
+  const K=$("knew");K.replaceChildren();K.className="";
+  const lp=lastPlant&&lastPlant.word===norm(d.word)?lastPlant.info:null;
+  if(!lp){K.hidden=true;return}
+  K.hidden=false;K.className="knew"+(lp.all?"":" met");if(quiet)K.style.animation="none";else K.style.removeProperty("animation");
+  const t=el("div");
+  if(lp.all){
+    K.append(el("i"));const n=lp.hits.length;
+    t.append(el("b",null,"Built from roots you know."));
+    const p=el("p");p.append(andList(lp.hits.map(h=>rootSpan(h.p))),document.createTextNode(n===2?": both are in your tree.":": all "+n+" are in your tree."));t.append(p);
+  }else{
+    const p=el("p");p.append(andList(lp.hits.map(h=>{const f=document.createDocumentFragment();f.append(rootSpan(h.p));if(h.from)f.append(" (from “"+h.from+"”)");return f})),document.createTextNode(lp.hits.length===1?" is already in your tree.":" are already in your tree."));t.append(p);
+  }
+  K.append(t);
+}
+function renderHonest(d,bare,unsure){
+  const H=$("honest");H.replaceChildren();
+  const w=txt(d.word),org=(d.parts||[]).map(p=>txt(p.origin)).filter(Boolean)[0]||"";
+  if(bare&&d._nofit)H.append(el("b",null,"No breakdown for this one yet. "),document.createTextNode("The roots we found didn't match the spelling of “"+w+"”, so we left them out instead of guessing. If you know it, tap “Something wrong?”."));
+  else if(bare)H.append(el("b",null,"No roots to decode here. "),document.createTextNode("“"+w+"” is a single piece: it isn't built from smaller meaningful parts."+(unsure?" No one is sure where it comes from.":org?" It comes from "+org+".":"")));
+  else if(unsure)H.append(el("b",null,"Origin uncertain. "),document.createTextNode("Experts aren't sure where this word comes from. The split above is the most likely one, so we've kept it out of your tree for now."));
+  H.hidden=!H.childNodes.length;
 }
 function renderEx(d){
   const L=$("exl");L.replaceChildren();L.classList.remove("drop");
@@ -1258,17 +1383,17 @@ async function lookup(raw){
   if(!w||busy)return;
   if(mode!=="S"){try{history.pushState({w},"",location.pathname+"?w="+encodeURIComponent(w)+"#search")}catch(e){}} // keep the screen you came from in history
   setMode("S");$("q").value=w;
-  if(!/^[a-z][a-z' .\/-]{0,59}$/.test(w)){status("st","Use English letters only, one word or short phrase.",true);return}
-  if(cache[w]){render(cache[w]);pushWord(w);remember(w);status("st","");addFound([w]);markActive();window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});return}
+  if(!/^[a-z][a-z' .\/-]{0,59}$/.test(w)){status("st","Stemma works with English words. Try letters only, one word or a short phrase.",true);return}
+  if(cache[w]){const d=cache[w];noteLookup(d);render(d);pushWord(w);remember(w);status("st","");addFound([norm(d.word)||w]);markActive();refreshRoots();window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});return}
   busy=true;$("go").disabled=true;skeleton(true);
   status("st","");waitStart(w);
   try{
     const d=await api({type:"explain",word:w});
     if(!d||typeof d!=="object")throw{};
-    if(d.error){skeleton(false);if(current)render(current,true);else{$("card").hidden=true;$("intro").hidden=false}status("st","“"+w+"” doesn't look like an English word: "+txt(d.error),true);return}
+    if(d.error){skeleton(false);if(current)render(current,true);else{$("card").hidden=true;$("intro").hidden=false}status("st","We couldn't find “"+w+"” in English. Check the spelling, or try another form of the word.",true);return}
     if(!goodCard(d))throw{};
     const key=txt(d.word).toLowerCase()||w;
-    fixParts(d);keepCard(key,d);cache[w]=d;skeleton(false);render(d);pushWord(w);remember(key);status("st","");addFound([key]);markActive();track("word-looked-up");
+    fixParts(d);keepCard(key,d);cache[w]=d;noteLookup(d);skeleton(false);render(d);pushWord(w);remember(key);status("st","");addFound([key]);markActive();refreshRoots();track("word-looked-up");
   }catch(e){skeleton(false);if(current)render(current,true);else{$("card").hidden=true;$("intro").hidden=false}status("st",errMsg(e,"break down “"+w+"”"),true)}
   finally{waitStop();busy=false;$("go").disabled=!$("q").value.trim();$("q").blur()}
 }
@@ -1325,7 +1450,8 @@ $("share").onclick=async()=>{
 function siteUrl(){return NATIVE?"https://stemma-wordroot.github.io/stemma/":location.origin+location.pathname}
 function wordUrl(w){return siteUrl()+"?w="+encodeURIComponent(norm(w))}
 function streak(){const set=new Set(saved.days),d=new Date();if(!set.has(ymd(d))){d.setDate(d.getDate()-1);if(!set.has(ymd(d)))return 0}let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
-function renderStreak(){const k=streak(),S=$("streak");S.hidden=!k;S.replaceChildren(el("i"),document.createTextNode(k+(k===1?" day":" days")));S.title=k+"-day streak: days in a row you studied";S.setAttribute("aria-label",k+"-day streak")}
+// shown from 2 days on: a 1-day "streak" isn't a streak yet, and a bare "1 day" didn't say what it counted
+function renderStreak(){const k=streak(),S=$("streak");S.hidden=k<2;S.textContent=k+"-day streak";S.title="You've studied "+k+" days in a row";S.setAttribute("aria-label",S.title)}
 function markActive(){const t=ymd(new Date());if(!saved.days.includes(t)){saved.days.push(t);saved.days=saved.days.slice(-400)}persistLocal();renderStreak();maybeInstall()}
 function addFound(ws){let n=0;ws.forEach(w=>{w=txt(w).toLowerCase().trim();if(w&&!saved.found.includes(w)){saved.found.push(w);n++}});if(n){const t=ymd(new Date());saved.hist[t]=(saved.hist[t]||0)+n;const ks=Object.keys(saved.hist).sort();while(ks.length>60)delete saved.hist[ks.shift()];saved.found=saved.found.slice(-3000);persistLocal()}}
 function weekWords(){let n=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);n+=saved.hist[ymd(d)]||0}return n}
@@ -1335,7 +1461,10 @@ function grade(r,ok){r.lvl=ok?Math.min((r.lvl||0)+1,GAPS.length-1):0;r.due=sod()
 function whenNext(){const ds=[...roots.values()].map(r=>r.due||0).filter(t=>t>Date.now());if(!ds.length)return "";const n=Math.round((Math.min(...ds)-sod())/DAY);return n<=1?"tomorrow":"in "+n+" days"}
 function save(r){const k=keyOf(r);r.at=Date.now();r.lvl=0;r.due=sod()+DAY;roots.set(k,r);persistLocal();refreshRoots();markActive()}
 function unsave(k){roots.delete(k);persistLocal();refreshRoots()}
-function refreshRoots(){renderRoots();renderKeep();$("rDot").hidden=!dueList().length;if(mode==="T")renderHome()}
+function refreshRoots(){renderRoots();renderKeep();rBadge();if(mode==="T")renderHome()}
+// Library dot: reviews are waiting AND you haven't opened Library since they came due. Opening Library clears it for the day.
+function rBadge(){const n=dueList().length,t=ymd(new Date());if(mode==="R"&&n){saved.rSeen=t;saved.rSeenN=n;store.set(saved)}
+  const seen=saved.rSeen===t&&n<=(saved.rSeenN||0);$("rDot").hidden=!n||seen;$("tabR").setAttribute("aria-label","Library"+(n&&!seen?", "+n+(n===1?" root":" roots")+" to review":""))}
 
 /* ---------- options grid used by Daily and review ---------- */
 function optionGrid(opts,right,picked,onPick){
@@ -1364,12 +1493,41 @@ function drawReview(){
   if(rv.picked!=null){
     const ok=rv.picked===txt(r.meaning);
     const rev=el("div","reveal");
-    rev.append(el("p","fb",ok?"Right. See you again "+(GAPS[r.lvl]===1?"tomorrow":"in "+GAPS[r.lvl]+" days")+".":"It means “"+txt(r.meaning)+"”"+(koOn&&txt(r.ko)?" ("+r.ko+")":"")+". See you again tomorrow."));
+    rev.append(el("p","fb",ok?"Right. See you again "+(GAPS[r.lvl]===1?"tomorrow":"in "+GAPS[r.lvl]+" days")+".":"It means “"+txt(r.meaning)+"”"+(koOn&&txt(r.ko)?" ("+r.ko+")":"")+". It'll come back tomorrow."));
     const last=rv.i+1>=rv.list.length;
-    const nx=btn(null,last?"Finish":"Next root",()=>{if(last){const s=rv.right+" of "+rv.list.length+" right";rv=null;markActive();drawReview();renderRoots();status("st2","Review done: "+s+".")}else{rv.i++;rv.picked=null;rv.opts=null;drawReview()}});nx.dataset.next="1";
+    const nx=btn(null,last?"Finish":"Next root",()=>{if(last){const k=rv.right,n=rv.list.length;rv=null;markActive();drawReview();renderRoots();status("st2",k===n?"Review done. All "+n+" stuck.":"Review done. "+k+" of "+n+" stuck; the others come back tomorrow.")}else{rv.i++;rv.picked=null;rv.opts=null;drawReview()}});nx.dataset.next="1";
     rev.append(nx);box.append(rev);setTimeout(()=>nx.focus({preventScroll:true}),0);
   }
   B.append(box);
+}
+const GROUPS=[["prefix","Prefixes","come first"],["root","Roots","carry the core meaning"],["suffix","Suffixes","come last"]];
+function treeWords(){const s=new Set();Object.values(tree).forEach(e=>e.words.forEach(w=>s.add(w)));return s.size}
+function renderTree(){
+  const T=$("treeBox");if(!T)return;T.replaceChildren();
+  const all=treeList().filter(e=>typ(e.type)!=="link");
+  const h=el("h2",null,"Your tree");T.append(h);
+  if(!all.length){const e=el("p","empty","Look up any word and its roots are planted here on their own, with the word hanging from each one. The more you look up, the more new words you can read. When a root is hard, tap “+” on the word card to save it for quick reviews.");T.append(e);return}
+  T.append(el("p","bsub",all.length+(all.length===1?" root":" roots")+" from "+treeWords()+(treeWords()===1?" word":" words")+". Tap a root to see its whole family."));
+  const box=el("div","tree"),CAP=12;let shown=0;
+  for(const [t,label,hint] of GROUPS){
+    const list=all.filter(e=>typ(e.type)===t).sort((a,b)=>b.words.length-a.words.length||(b.at||0)-(a.at||0));
+    if(!list.length)continue;
+    const take=treeAll?list:list.slice(0,Math.max(0,CAP-shown));if(!take.length)continue;shown+=take.length;
+    const g=el("h3",null,label);g.append(el("span",null,list.length+" · "+hint));box.append(g);
+    const ul=el("ul","br");
+    take.forEach(e=>{
+      const li=el("li",typ(e.type));
+      const rb=btn("rb",txt(e.text),()=>openRoot(e,cache[e.words[e.words.length-1]]||null));rb.setAttribute("aria-label",txt(e.text)+": "+txt(e.meaning)+". Open root");
+      const mn=el("div","mn");mn.append(el("b",null,txt(e.meaning)));if(koOn&&txt(e.ko))mn.append(el("span",null,e.ko));
+      mn.append(el("small",null,e.words.length+(e.words.length===1?" word":" words")+(roots.has(keyOf(e))?" · saved":"")));
+      const lv=el("div","lvs"),ws=e.words.slice().reverse(),cap=8;
+      ws.slice(0,cap).forEach(w=>lv.append(btn("chip",w,()=>goWord(w))));
+      if(ws.length>cap)lv.append(btn("chip more","+"+(ws.length-cap)+" more",()=>openRoot(e,null)));
+      li.append(rb,mn,lv);ul.append(li)});
+    box.append(ul);
+  }
+  T.append(box);
+  if(all.length>CAP)T.append(btn("text",treeAll?"Show fewer":"Show all "+all.length+" roots",()=>{treeAll=!treeAll;renderTree()}));
 }
 function rootTile(p){
   const b=btn("rt "+typ(p.type));b.append(el("b",null,txt(p.text)),el("span",null,koOn&&txt(p.ko)?txt(p.meaning)+" · "+p.ko:txt(p.meaning)));
@@ -1381,9 +1539,8 @@ function renderRoots(){
   $("rsum").textContent=list.length?list.length+" saved · "+m+" mastered"+(due?" · "+due+" to review":""):"";
   const G=$("rgrid");G.replaceChildren();
   if(due){const r=el("div","tile2 hero");r.style.minHeight="0";r.style.marginBottom="14px";r.append(el("p","k","Review"),el("h3",null,due+(due===1?" root is":" roots are")+" ready"),el("p",null,"A one-minute quiz. Spaced out so they stick."));const a=el("div","act");a.append(btn(null,"Start review",startReview));r.append(a);G.append(r)}
-  if(list.length){const g=el("div","rgrid");list.forEach(p=>g.append(rootTile(p)));G.append(g)}
-  else G.append(el("p","empty","No roots yet. Tap “+” on a hard root and it comes back here for quick reviews."));
-  renderBuilder();applyCView();
+  if(list.length){G.append(el("h2",null,"Saved for review"));const g=el("div","rgrid");list.forEach(p=>g.append(rootTile(p)));G.append(g)}
+  renderTree();renderBuilder();applyCView();
 }
 /* ---------- your collection: every word you've looked up (Words) and the common roots you've met (Roots) ---------- */
 const ROOT_MAP=[["spect","look",["spect","spec","spic"]],["port","carry",["port"]],["dict","say",["dict","dic"]],["ject","throw",["ject"]],["vert","turn",["vert","vers"]],["rupt","break",["rupt"]],["struct","build",["struct","stru"]],["vis","see",["vis","vid","vise"]],["duct","lead",["duct","duc","duce"]],["tract","pull, draw",["tract","trac"]],["press","press",["press"]],["form","shape",["form"]],["cred","believe",["cred"]],["scrib","write",["scrib","script","scribe"]],["mit","send",["mit","miss","mis"]],["voc","call, voice",["voc","vok","voke"]],["aud","hear",["aud","audi"]],["cept","take",["cept","cap","capt","ceiv","ceive","cip"]],["ced","go, yield",["ced","cede","ceed","cess"]],["fer","carry, bear",["fer"]],["graph","write, draw",["graph","gram"]],["log","word, study",["log","logy","logue","logos","logia"]],["phon","sound",["phon","phone","phono"]],["phot","light",["phot","photo","phos"]],["scope","look at",["scope","skop","scop"]],["chron","time",["chron","chrono"]],["bio","life",["bio","bios"]],["geo","earth",["geo"]],["therm","heat",["therm","thermo"]],["metr","measure",["metr","meter","metre","metron"]],["path","feeling, suffering",["path","pathy","pathos"]],["phil","love",["phil","philo"]],["soph","wise",["soph","sophy"]],["psych","mind",["psych","psycho"]],["morph","shape",["morph"]],["anthrop","human",["anthrop","anthropo"]],["dem","people",["dem","demo","demos"]],["crat","rule, power",["crat","cracy","krat"]],["onym","name",["onym","nym"]],["hydr","water",["hydr","hydro"]],["aqu","water",["aqu","aqua"]],["terr","earth, land",["terr","terra"]],["mar","sea",["mar","mari"]],["ped","foot",["ped","pod","pede","pus"]],["manu","hand",["manu","mani"]],["corp","body",["corp","corpor"]],["cord","heart",["cord","card","cardi"]],["viv","live",["viv","vit","vita"]],["mort","death",["mort"]],["nat","born",["nat","nasc"]],["gen","birth, kind",["gen","gener","genit"]],["fact","make, do",["fact","fac","fect","fic"]],["pon","put, place",["pon","pos","pose","posit"]],["sta","stand",["sta","stat","stit","sist","stan"]],["ten","hold",["ten","tain","tin"]],["fid","trust",["fid","fide"]],["jud","judge",["jud","judic"]],["jur","law, swear",["jur","jus"]],["lect","choose, read",["lect","leg","lig"]],["loqu","speak",["loqu","locu"]],["mand","order",["mand","mend"]],["mov","move",["mov","mot","mob"]],["nov","new",["nov"]],["pend","hang, weigh",["pend","pens"]],["pel","drive, push",["pel","puls"]],["plic","fold",["plic","plex","ply"]],["rog","ask",["rog"]],["sect","cut",["sect","sec"]],["sent","feel",["sent","sens"]],["sequ","follow",["sequ","secu"]],["solv","loosen",["solv","solu"]],["son","sound",["son"]],["spir","breathe",["spir","spire"]],["tact","touch",["tact","tang","tig"]],["temp","time",["temp","tempor"]],["tend","stretch",["tend","tens","tent"]],["tort","twist",["tort","tors"]],["ven","come",["ven","vent","vene"]],["volv","roll",["volv","volu","volut"]],["vol","wish",["vol","volunt"]],["flect","bend",["flect","flex"]],["flu","flow",["flu","flux","fluc"]],["fract","break",["fract","frag"]],["grad","step",["grad","gress","gred"]],["junct","join",["junct","join"]],["luc","light",["luc","lum","lux"]],["magn","great",["magn","magni"]],["mon","warn",["mon","monit"]],["mut","change",["mut"]],["nomin","name",["nomin"]],["pac","peace",["pac","pax"]],["par","appear",["par","pear"]],["quir","seek, ask",["quir","quis","quest","quer"]],["rect","straight, right",["rect","reg"]],["sci","know",["sci","scien"]],["sign","mark",["sign"]],["simil","like",["simil","simul","sembl"]],["vac","empty",["vac","void"]],["ver","true",["ver","veri"]],["vinc","conquer",["vinc","vict"]]];
@@ -1465,6 +1622,8 @@ let build={prefix:null,root:null,suffix:null};
 const piece=(text,type,meaning)=>({text,type,meaning});
 function slotItems(type){
   const mine=[...roots.values()].filter(r=>typ(r.type)===type).map(r=>({...r,mine:true}));
+  treeList().filter(e=>typ(e.type)===type&&!mine.some(m=>clean(m.text)===clean(e.text))).sort((a,b)=>b.words.length-a.words.length).slice(0,12)
+    .forEach(e=>mine.push({text:e.text,type:e.type,meaning:e.meaning,ko:e.ko,origin:e.origin}));
   const base=(type==="prefix"?B_PRE:type==="suffix"?B_SUF:B_ROOT).map(([t,m])=>piece(t,type,m));
   return [...mine,...base.filter(b=>!mine.some(m=>clean(m.text)===b.text))];
 }
@@ -1503,14 +1662,14 @@ function renderResult(){
   const x=r.exact||{};
   const v=el("p","verdict");
   if(x.real&&txt(x.word)){v.append(el("b",null,"✓ “"+txt(x.word)+"” is a real word."),document.createTextNode(" "+txt(x.gist)+(txt(x.literal)?" Literally: "+x.literal+".":"")));if(koOn&&txt(x.ko))v.append(el("span","exk",x.ko))}
-  else v.append(el("b",null,"Not a word (yet). "),document.createTextNode(txt(r.guess)));
+  else v.append(el("b",null,"Not a real word, but here's what it would mean: "),document.createTextNode(txt(r.guess)));
   O.appendChild(v);
   const ws=(Array.isArray(r.words)?r.words:[]).slice(0,6);
   if(ws.length){O.append(el("h2",null,"Real words that use these pieces"));const ul=el("ul","res");
     ws.forEach(w=>{const li=el("li");const b=btn("ghost","Explain",()=>lookup(txt(w.word)));
       const g=el("p",null,txt(w.gist));if(koOn&&txt(w.ko))g.append(el("span","exk",w.ko));
       li.append(wordEl(txt(w.word),w.parts),b,g);ul.appendChild(li)});O.appendChild(ul)}
-  else O.append(el("p","note","No common words use all of these pieces. Try removing one."));
+  else O.append(el("p","note","No common word uses all of these pieces together. Removing one usually opens up more."));
 }
 async function find(){
   const tray=buildPieces();if(!build.root||busy)return;
@@ -1569,11 +1728,11 @@ function drawDaily(){
   }
   box.append(el("p","ask","What does “"+txt(c.word||w)+"” mean?"));
   if(!dq.opts){const others=shuffle(dq.cards.filter(x=>x[0]!==w).map(x=>txt(x[1].gist)).filter(g=>g&&g!==txt(c.gist))).slice(0,3);dq.opts=shuffle([txt(c.gist),...others])}
-  const g=optionGrid(dq.opts,txt(c.gist),dq.picked,o=>{dq.picked=o;const ok=o===txt(c.gist);dq.marks.push(ok);drawDaily();animatePick($("today").querySelector(".opts4"),ok)});
+  const g=optionGrid(dq.opts,txt(c.gist),dq.picked,o=>{dq.picked=o;const ok=o===txt(c.gist);dq.marks.push(ok);fixParts(c);if(plant(c))persistLocal();drawDaily();animatePick($("today").querySelector(".opts4"),ok)});
   box.append(g);
   if(dq.picked!=null){
     const ok=dq.marks[dq.marks.length-1],r=el("div","reveal");
-    r.append(el("p","fb",ok?"Right — the roots gave it away.":"Not this time. See how the roots build it:"));
+    r.append(el("p","fb",ok?"Right — the roots gave it away.":"Close. Here's how the roots build it:"));
     if(koOn&&txt(c.ko))r.append(el("p","ko","한국어: "+c.ko));
     const hk=el("div","sec hook");hk.append(el("h3",null,"Remember it"),el("p",null,txt(c.hook)));r.append(hk);
     const k=el("div","keep");k.append(keepRow(c));r.append(k);
@@ -1605,10 +1764,10 @@ function dailyResult(fresh){
   const s=el("p","score",right+"/"+rec.marks.length);box.append(s);
   if(fresh&&!reduce)s.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1.06)",opacity:1},{transform:"none"}],{duration:520,easing:"cubic-bezier(.2,1.4,.4,1)"});
   const ds=dailyStreak();
-  box.append(el("p",null,(right===rec.marks.length?"Perfect. You read every word from its roots.":right>=3?"Nice. The roots carried you most of the way.":"Every miss is a root you'll know next time.")+(ds>1?" "+ds+" days in a row.":"")));
+  box.append(el("p",null,(right===rec.marks.length?"Perfect. You read every word from its roots.":right>=3?"Nice. The roots carried you most of the way.":"Each one you missed comes back easier next time.")+(ds>1?" "+ds+" days in a row.":"")));
   const row=el("div","row");const sh=btn(null,"Share score");sh.onclick=()=>shareScore(sh);row.append(sh,btn("ghost","Done",()=>{playing=false;renderHome()}));box.append(row);
   box.append(el("h2",null,"Today's words"));
-  const ch=el("div","chips");rec.words.forEach((w,i)=>{const c=btn("chip"+(rec.marks[i]?"":" miss"),w,()=>lookup(w));c.title=rec.marks[i]?"Got it":"Missed: tap to study";ch.append(c)});box.append(ch);
+  const ch=el("div","chips");rec.words.forEach((w,i)=>{const c=btn("chip"+(rec.marks[i]?"":" miss"),w,()=>lookup(w));c.title=rec.marks[i]?"Got it":"Tap to look at it again";ch.append(c)});box.append(ch);
   box.append(el("p","note",t.n?"New words in "+untilMidnight()+".":"This is a sample. The live site has five new words every day."));
   return box;
 }
@@ -1682,15 +1841,16 @@ function renderHome(){
   rc.append(el("p","k","Your roots"));
   if(due){rc.append(el("h3",null,due+(due===1?" root to review":" roots to review")),el("p",null,"Quick quiz, spaced out so they stick."));const a=el("div","act");a.append(btn(null,"Review",startReview));rc.append(a)}
   else if(roots.size){rc.append(el("h3",null,"All caught up"),el("p",null,"Next review "+whenNext()+"."));const a=el("div","act");a.append(btn("ghost","See your roots",()=>setMode("R")));rc.append(a)}
+  else if(Object.keys(tree).length){const n=Object.keys(tree).length;rc.append(el("h3",null,n+(n===1?" root":" roots")+" in your tree"),el("p",null,"It grows with every word you look up. Save a hard root with “+” to review it here."));const a=el("div","act");a.append(btn("ghost","See your tree",()=>{saved.cview="roots";setMode("R");const b=$("treeBox");if(b)b.scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"})}));rc.append(a)}
   else{rc.append(el("h3",null,"Start a collection"),el("p",null,"Save a hard root with “+”. It comes back here for quick reviews."));const a=el("div","act");a.append(btn("ghost","Look up a word",()=>{setMode("S");$("q").focus()}));rc.append(a)}
   g.append(rc);T.append(g);
   // numbers
   const nums=el("div","nums");
   const n=(v,l)=>{const d=el("div","num");d.append(el("b",null,String(v)),el("span",null,l));return d};
-  {const ww=weekWords(),rs=roots.size;[[ww,ww===1?"word this week":"words this week"],[rs,rs===1?"root saved":"roots saved"],[mastered(),"mastered"]].forEach(([v,l])=>{if(v>0)nums.append(n(v,l))})}
+  {const ww=weekWords(),tn=Object.keys(tree).length,kn=saved.knew.length;[[ww,ww===1?"word this week":"words this week"],[tn,tn===1?"root in your tree":"roots in your tree"],[kn,kn===1?"word built from your roots":"words built from your roots"]].forEach(([v,l])=>{if(v>0)nums.append(n(v,l))})}
   if(nums.children.length)T.append(nums);
 }
-function refreshBadges(){$("dDot").hidden=dailyDone();$("rDot").hidden=!dueList().length}
+function refreshBadges(){rBadge()}
 
 /* ---------- navigation ---------- */
 function setMode(m){
@@ -1700,6 +1860,7 @@ function setMode(m){
   if(changed&&!reduce){const V=$(map[m][0]);V.classList.remove("vin");void V.offsetWidth;V.classList.add("vin")}
   if(m==="T")renderHome();
   if(m==="R"){drawReview();renderRoots()}
+  rBadge();
   if(m==="S"){fitParse($("parse"));$("backD").hidden=true}
   if(m!=="S")fromDaily=false;
   const dOn=!!(m==="S"&&fromDaily&&playing&&dq);$("dBar").hidden=!dOn;document.body.classList.toggle("dnav",dOn);
@@ -1850,6 +2011,7 @@ koVisibility();
 $("koShow").onclick=()=>{saved.showKo=true;store.set(saved);koVisibility()};
 new ResizeObserver(()=>fitParse($("parse"))).observe($("parse"));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitParse($("parse")));
+backfillTree();
 renderRecent();
 ["benevolent","telescope","transparent"].forEach(w=>$("tryChips").append(btn("chip",w,()=>lookup(w))));
 if(saved.recent.length&&cache[saved.recent[0]])render(cache[saved.recent[0]]);else $("intro").hidden=false;
@@ -1901,12 +2063,13 @@ function readWord(s){
   $("scrim").hidden=false;S.hidden=false;S.focus();
   getCard(w).then(d=>{
     if(S.hidden||!s.classList.contains("on"))return;
-    markRead(s,d);addFound([w]);markActive();
+    const info=noteLookup(d);markRead(s,d);addFound([w]);markActive();
     body.replaceChildren();
     const big=el("div","big2");(d.parts||[]).forEach(p=>big.append(el("span",typ(p.type),txt(p.text))));body.append(big);
     const L=el("div","rlist");
     (d.parts||[]).forEach(p=>{const t=typ(p.type);if(t==="link"||!txt(p.meaning))return;const r=el("div","lg "+t);const m=el("span","m");m.append(el("b",null,txt(p.meaning)));if(txt(p.origin))m.append(el("span","o",txt(p.origin)));if(koOn&&txt(p.ko))m.append(el("span","k",p.ko));r.append(el("span","r",txt(p.text)),m);L.append(r)});
     body.append(L);
+    if(info&&info.all)body.append(el("p","knewm","Built from roots you know."));
     if(txt(d.gist))body.append(el("p","mg",txt(d.gist)));
     if(koOn&&txt(d.ko))body.append(el("p","mg","한국어: "+d.ko));
     if(txt(d.literal))body.append(el("p","ml","Literally: “"+txt(d.literal)+"”"));
