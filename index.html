@@ -1533,9 +1533,10 @@ async function cardBlob(d){
   const rows=parts.filter(p=>typ(p.p.type)!=="link"&&txt(p.p.meaning));
   x.font="400 40px Inter, 'Noto Sans KR', sans-serif";
   const gist=wrapText(x,txt(d.gist)+(koOn&&txt(d.ko)?"  ("+d.ko+")":""),900).slice(0,3);
-  const lit=txt(d.literal);
+  const lit=txt(d.literal);x.font="700 54px Manrope, Inter, sans-serif";
+  const litL=lit?wrapText(x,"“"+lit+"”",900).slice(0,2):[]; // long literal meanings wrap instead of running off the card
   // measure the whole block first, then centre it between the top edge and the footer
-  const capH=fs*.74,blockH=capH+40+100+rows.length*70+(lit?40+56+70:0)+30+gist.length*58;
+  const capH=fs*.74,blockH=capH+40+100+rows.length*70+(lit?40+60+litL.length*66:0)+30+gist.length*58;
   const top=Math.max(110,110+((H-260-110)-blockH)/2);
   let base=top+capH,px=(W-wordW())/2;
   x.textBaseline="alphabetic";
@@ -1549,7 +1550,7 @@ async function cardBlob(d){
     do{x.font=`400 ${ms}px Inter, 'Noto Sans KR', sans-serif`}while(x.measureText(m).width>900-tw&&(ms-=2)>26);
     x.fillStyle=BRAND.mute;x.fillText(m,90+tw,y);y+=70});
   if(lit){y+=40;x.fillStyle=BRAND.mute;x.font="500 32px Inter, sans-serif";x.fillText("Literally",90,y);y+=60;
-    x.fillStyle=BRAND.ink;x.font="700 54px Manrope, Inter, sans-serif";x.fillText("“"+lit+"”",90,y);y+=70}
+    x.fillStyle=BRAND.ink;x.font="700 54px Manrope, Inter, sans-serif";litL.forEach(l=>{x.fillText(l,90,y);y+=66});y+=4}
   y+=30;x.fillStyle=BRAND.ink;x.font="400 40px Inter, 'Noto Sans KR', sans-serif";
   gist.forEach(l=>{x.fillText(l,90,y);y+=58});
   x.fillStyle="#e9ebef";x.fillRect(90,H-250,W-180,2); // hairline above the footer
@@ -1558,9 +1559,13 @@ async function cardBlob(d){
   ["M50 10V72","M50 46C50 60 28 56 28 74","M50 46C50 60 72 56 72 74"].forEach(s=>x.stroke(new Path2D(s)));
   [[28,BRAND.prefix],[50,BRAND.root],[72,BRAND.suffix]].forEach(([cx,c])=>{x.fillStyle=c;x.beginPath();x.arc(cx,82,9,0,7);x.fill()});x.restore();
   x.fillStyle=BRAND.ink;x.font="800 56px Manrope, Inter, sans-serif";x.fillText("stemma",190,H-92);
-  x.fillStyle=BRAND.mute;x.font="500 30px Inter, sans-serif";x.textAlign="right";x.fillText("stemmaroots.com",W-90,H-96);x.textAlign="left";
+  {const u="stemmaroots.com/w/"+decodeURIComponent(wordSlug(d.word));let fs=30;x.fillStyle=BRAND.mute;
+   do{x.font=`500 ${fs}px Inter, sans-serif`}while(x.measureText(u).width>W-90-430&&(fs-=1)>18); // stays clear of the logo and name
+   x.textAlign="right";x.fillText(u,W-90,H-96);x.textAlign="left"}
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
+const TOUCH=matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(!NATIVE&&!TOUCH)$("share").textContent="Save card"; // on a computer the button downloads the image
 let shareFor=null,shareBlob=null;
 function prepShare(){const d=current;if(!d)return;const key=d.word+"|"+koOn;if(shareFor===key&&shareBlob)return;shareFor=key;shareBlob=null;
   idle(()=>{if(shareFor!==key)return;cardBlob(d).then(bl=>{if(shareFor===key)shareBlob=bl}).catch(()=>{})})}
@@ -1578,18 +1583,19 @@ $("share").onclick=async()=>{
       const w=await NP.Filesystem.writeFile({path:file.name,data:b64,directory:"CACHE"});
       await NP.Share.share({title:txt(current.word)+" · Stemma",files:[w.uri]});return;
     }
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
+    if(TOUCH&&navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:txt(current.word)+" · Stemma"});return}
       catch(e){if(e&&e.name==="AbortError")return} // closed the share sheet: nothing to do. Any other refusal: save the image instead
     }
-    saveImage(blob,file.name);status("st","Saved the card image.");setTimeout(()=>status("st",""),2500);
+    saveImage(blob,file.name);status("st",TOUCH?"Saved the card image.":"Card image saved to your Downloads folder.");setTimeout(()=>status("st",""),2500);
   }catch(e){if(!(e&&e.name==="AbortError"))status("st","Couldn't make the card image. Please try again.",true)}
   finally{b.disabled=false}
 };
 
 /* ---------- progress ---------- */
 function siteUrl(){return NATIVE?"https://stemmaroots.com/":location.origin+location.pathname}
-function wordUrl(w){return siteUrl()+"?w="+encodeURIComponent(norm(w))}
+function wordSlug(w){return encodeURIComponent(norm(w).replace(/\s+/g,"-"))}
+function wordUrl(w){return "https://stemmaroots.com/w/"+wordSlug(w)+"/"}
 function streak(){const set=new Set(saved.days),d=new Date();if(!set.has(ymd(d))){d.setDate(d.getDate()-1);if(!set.has(ymd(d)))return 0}let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
 // shown from 2 days on: a 1-day "streak" isn't a streak yet, and a bare "1 day" didn't say what it counted
 function renderStreak(){const k=streak(),S=$("streak");S.hidden=k<2;S.textContent=k+"-day streak";S.title="You've studied "+k+" days in a row";S.setAttribute("aria-label",S.title)}
