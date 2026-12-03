@@ -15,15 +15,16 @@
 <meta property="og:title" content="Stemma">
 <meta property="og:description" content="Don't memorize words. Read them.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://stemma-wordroot.github.io/stemma/">
-<meta property="og:image" content="https://stemma-wordroot.github.io/stemma/og.png">
+<meta property="og:url" content="https://stemmaroots.com/">
+<meta property="og:image" content="https://stemmaroots.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Stemma: the word benevolent split into its roots bene, vol and ent. Don't memorize words. Read them.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Stemma">
 <meta name="twitter:description" content="Don't memorize words. Read them.">
-<meta name="twitter:image" content="https://stemma-wordroot.github.io/stemma/og.png">
+<meta name="twitter:image" content="https://stemmaroots.com/og.png">
+<link rel="canonical" href="https://stemmaroots.com/">
 <link rel="preload" href="inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -189,6 +190,21 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .grow{position:fixed;inset:0;z-index:80;pointer-events:none;will-change:clip-path}
 .hero .segs{margin-bottom:12px}
 .hero .segs i{background:color-mix(in srgb,var(--hink) 12%,transparent)}
+/* Daily 5 card: one green family only. Right = the card's deep green, missed = a quiet neutral (no traffic-light red);
+   the secondary button is an outline so it doesn't add a third green */
+.hero .hk{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.hero .hk .left{font-weight:500;font-variant-numeric:tabular-nums}
+.hero h3.sc{display:flex;align-items:baseline;gap:10px;font-size:34px}
+.hero h3.sc span{font:500 15px Inter,sans-serif;color:var(--hmute);letter-spacing:0}
+.tile2.hero .segs i.ok{background:var(--hbtn)}
+/* a small sprout grows out of each line you got right, drawn in the same green as the line */
+.tile2.hero .segs{margin-top:28px}
+.tile2.hero .segs i{position:relative}
+.tile2.hero .segs i.ok::before{content:"";position:absolute;left:50%;bottom:100%;width:26px;height:26px;margin-left:-13px;margin-bottom:-2px;background:var(--hbtn);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 23V12.4' stroke='%23000' stroke-width='1.65' stroke-linecap='round' fill='none'/%3E%3Cellipse cx='8.48' cy='11.38' rx='3.80' ry='2.00' transform='rotate(-158 8.48 11.38)'/%3E%3Cellipse cx='15.80' cy='9.44' rx='4.70' ry='2.30' transform='rotate(-36 15.80 9.44)'/%3E%3C/svg%3E") center bottom/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 23V12.4' stroke='%23000' stroke-width='1.65' stroke-linecap='round' fill='none'/%3E%3Cellipse cx='8.48' cy='11.38' rx='3.80' ry='2.00' transform='rotate(-158 8.48 11.38)'/%3E%3Cellipse cx='15.80' cy='9.44' rx='4.70' ry='2.30' transform='rotate(-36 15.80 9.44)'/%3E%3C/svg%3E") center bottom/contain no-repeat;transform-origin:50% 100%;animation:sprout .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--n,0)*90ms + .15s)}
+@keyframes sprout{from{transform:scale(0)}}
+@media (prefers-reduced-motion:reduce){.tile2.hero .segs i.ok::before{animation:none}}
+.tile2.hero .segs i.no{background:color-mix(in srgb,var(--hink) 20%,transparent)}
+.hero .act .ghost{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--hink) 22%,transparent);color:var(--hink)}
 .segs i.ok,.hero .segs i.ok{background:light-dark(#23A15F,#4CC98A)}.segs i.no,.hero .segs i.no{background:light-dark(#DC3B32,#FF6B5F)}.segs i.now{background:var(--ink)}.hero .segs i.now{background:var(--hink)}
 /* card buttons: soft pills, not boxes */
 .tile2 .act button{height:40px;padding:0 18px;border-radius:999px;font-size:14px;transition:transform .15s,filter .15s,background .15s}
@@ -591,7 +607,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
           <ol class="exl" id="exl" hidden></ol>
         </div>
         <div class="tools">
-          <button type="button" class="ghost" id="share">Share</button>
+          <button type="button" class="ghost" id="share">Share card</button>
           <button type="button" class="ghost" id="copy">Copy</button>
           <button type="button" class="flag" id="repBtn">Something wrong?</button>
         </div>
@@ -655,7 +671,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <button type="button" id="instGo" hidden>Install</button>
     <button type="button" class="xx" id="instX" aria-label="Dismiss">✕</button>
   </div>
-  <footer><span>Stemma</span><a href="privacy.html">Privacy</a><a href="mailto:hello@stemmaroots.com">hello@stemmaroots.com</a><button type="button" class="text" id="koShow" hidden style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Korean meanings (한국어 뜻)</button><button type="button" class="text" id="wipe" style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Erase my data on this device</button></footer>
+  <footer><span>Stemma</span><a href="w/">All words</a><a href="privacy.html">Privacy</a><a href="mailto:hello@stemmaroots.com">hello@stemmaroots.com</a><button type="button" class="text" id="koShow" hidden style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Korean meanings (한국어 뜻)</button><button type="button" class="text" id="wipe" style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Erase my data on this device</button></footer>
 </div>
 <div class="dbar" id="dBar" hidden><button type="button" class="ghost" id="dBack">Back to Daily 5</button><button type="button" id="dNext">Next word</button></div>
 <div class="scrim" id="scrim" hidden></div>
@@ -759,24 +775,33 @@ function txt(v){return typeof v==="string"?v:""}
 function typ(t){return TYPES.includes(t)?t:"root"}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function grow(b,fn){ // the pressed pill opens up into the screen it leads to
+  if(document.querySelector(".grow"))return; // a second tap while it is opening would run the next screen twice
   if(reduce||!b||!b.animate||!CSS.supports("clip-path","inset(0 round 1px)")){fn();return}
   const r=b.getBoundingClientRect(),W=innerWidth,H=innerHeight,o=el("div","grow");
   const rgb=c=>(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number),mix=(a,b,t)=>"rgb("+a.map((x,k)=>Math.round(x+(b[k]-x)*t)).join(",")+")";
   const col=getComputedStyle(b).backgroundColor,bgB=getComputedStyle(document.body).backgroundColor;
   const bg=/rgba\(0, 0, 0, 0\)|transparent/.test(bgB)?getComputedStyle(document.documentElement).backgroundColor:bgB;
-  const soft=mix(rgb(col),rgb(bg),.8);
+  const soft=mix(rgb(col),rgb(bg),.55); // a clear mid green: softer than the button, never washed out to white
   const from=`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round ${r.height/2}px)`,to="inset(0px 0px 0px 0px round 0px)";
   o.style.background=col;o.style.clipPath=from;document.body.append(o);
-  // 1) the pill sweeps open and softens toward the page colour  2) the next screen, already drawn underneath, shows through
-  const D=640;let done=false;
+  // 1) the pill opens to fill the screen in solid green (the old screen is fully hidden)
+  // 2) the moment it covers the screen, the next screen is swapped in underneath
+  // 3) the new screen opens out from the button while the green thins and lifts off, so it shows straight away
+  //    Steps run in order, not on timers, so the old screen never flashes back.
+  const D=300;let done=false,ended=false;
   const go=()=>{if(done)return;done=true;try{fn();scrollTo(0,0)}catch(e){console.error(e)}
     const V=["vT","vS","vP","vR"].map(id=>document.getElementById(id)).find(v=>v&&!v.hidden);
-    if(V)V.animate([{transform:"translateY(12px)"},{transform:"none"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"})};
-  setTimeout(go,D*.5);
-  // shape, colour and fade run as separate tracks so the green stays rich while it opens
-  o.animate([{clipPath:from},{clipPath:to}],{duration:D*.55,easing:"cubic-bezier(.3,.8,.2,1)",fill:"forwards"});
-  o.animate([{backgroundColor:col,offset:0},{backgroundColor:col,offset:.32},{backgroundColor:soft,offset:.6},{backgroundColor:bg,offset:1}],{duration:D,easing:"linear",fill:"forwards"});
-  o.animate([{opacity:1,offset:0},{opacity:1,offset:.6,easing:"cubic-bezier(.4,0,.2,1)"},{opacity:0,offset:1}],{duration:D,easing:"linear",fill:"forwards"}).onfinish=()=>{go();o.remove()};
+    if(V){const vr=V.getBoundingClientRect();V.style.transformOrigin=`${r.left+r.width/2-vr.left}px ${r.top+r.height/2-vr.top}px`; // opens out from the button
+      V.animate([{transform:"scale(.94)"},{transform:"none"}],{duration:340,easing:"cubic-bezier(.22,1,.36,1)"}).onfinish=()=>{V.style.transformOrigin=""}}};
+  const end=()=>{if(ended)return;ended=true;go();
+    const f=o.animate([{opacity:1},{opacity:.55,offset:.3},{opacity:0}],{duration:240,easing:"cubic-bezier(.2,0,.3,1)",fill:"forwards"});
+    f.onfinish=()=>o.remove();setTimeout(()=>o.remove(),500)};
+  o.animate([{backgroundColor:col},{backgroundColor:soft}],{duration:D,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+  o.animate([{clipPath:from},{clipPath:to}],{duration:D,easing:"cubic-bezier(.5,0,.15,1)",fill:"forwards"});
+  // swap at 90% of the motion: the green already covers >99% of the screen by then, so nothing old shows,
+  // and the new screen starts opening without a pause. Same animation clock as the shape, so the order always holds.
+  o.animate([{},{}],{duration:D*.9}).onfinish=end;
+  setTimeout(end,D+400); // safety net if the browser skips animation events
 }
 function btn(cls,text,fn){const b=el("button",cls,text);b.type="button";if(fn)b.onclick=fn;return b}
 function keyOf(p){return (typ(p.type)+"-"+txt(p.text).toLowerCase()).replace(/[^a-z0-9-]/g,"").slice(0,60)}
@@ -1491,28 +1516,38 @@ async function cardBlob(d){
   try{await Promise.all(["800 60px Manrope","700 160px Manrope","600 36px Inter","400 36px Inter","500 34px 'Noto Sans KR'"].map(f=>document.fonts.load(f)))}catch(e){}
   x.fillStyle=BRAND.bg;x.fillRect(0,0,W,H);
   const parts=(d.parts||[]).map(p=>({t:txt(p.text),c:BRAND[typ(p.type)],p}));
-  let fs=170;x.font=`700 ${fs}px Manrope, Inter, sans-serif`;
-  const total=()=>parts.reduce((a,p)=>a+x.measureText(p.t).width,0)+(parts.length-1)*fs*.12;
-  while(total()>920&&fs>60){fs-=6;x.font=`700 ${fs}px Manrope, Inter, sans-serif`}
-  let px=(W-total())/2;const base=420;
+  // the word stays one word (letters touch); only the coloured underlines show where it splits
+  let fs=180;const wordW=()=>{x.font=`700 ${fs}px Manrope, Inter, sans-serif`;return x.measureText(parts.map(p=>p.t).join("")).width};
+  while(wordW()>900&&fs>64)fs-=6;
+  const rows=parts.filter(p=>typ(p.p.type)!=="link"&&txt(p.p.meaning));
+  x.font="400 40px Inter, 'Noto Sans KR', sans-serif";
+  const gist=wrapText(x,txt(d.gist)+(koOn&&txt(d.ko)?"  ("+d.ko+")":""),900).slice(0,3);
+  const lit=txt(d.literal);
+  // measure the whole block first, then centre it between the top edge and the footer
+  const capH=fs*.74,blockH=capH+40+100+rows.length*70+(lit?40+56+70:0)+30+gist.length*58;
+  const top=Math.max(110,110+((H-260-110)-blockH)/2);
+  let base=top+capH,px=(W-wordW())/2;
   x.textBaseline="alphabetic";
-  parts.forEach(p=>{const w=x.measureText(p.t).width;x.fillStyle=BRAND.ink;x.fillText(p.t,px,base);x.fillStyle=p.c;x.fillRect(px,base+30,w,14);px+=w+fs*.12});
-  let y=base+150;
-  parts.filter(p=>typ(p.p.type)!=="link"&&txt(p.p.meaning)).forEach(p=>{
-    x.fillStyle=p.c;x.fillRect(90,y-26,34,12);
-    x.font="700 44px Manrope, Inter, sans-serif";x.fillText(p.t,144,y);const tw=x.measureText(p.t).width;
-    x.font="400 38px Inter, sans-serif";x.fillStyle=BRAND.ink;
-    const line=" = "+txt(p.p.meaning)+(koOn&&txt(p.p.ko)?"  ·  "+p.p.ko:"");x.font="400 38px Inter, 'Noto Sans KR', sans-serif";x.fillText(line,144+tw,y);y+=66});
-  y+=30;x.fillStyle=BRAND.mute;x.font="500 32px Inter, sans-serif";x.fillText("Literally",90,y);y+=56;
-  x.fillStyle=BRAND.ink;x.font="700 50px Manrope, Inter, sans-serif";x.fillText("“"+txt(d.literal)+"”",90,y);y+=80;
-  x.font="400 38px Inter, 'Noto Sans KR', sans-serif";x.fillStyle=BRAND.ink;
-  wrapText(x,txt(d.gist)+(koOn&&txt(d.ko)?"  ("+d.ko+")":""),900).slice(0,3).forEach(l=>{x.fillText(l,90,y);y+=54});
+  parts.forEach((p,i)=>{x.font=`700 ${fs}px Manrope, Inter, sans-serif`;const w=x.measureText(p.t).width;x.fillStyle=BRAND.ink;x.fillText(p.t,px,base);
+    x.fillStyle=p.c;const l=i?7:0,r=i<parts.length-1?7:0;x.beginPath();x.roundRect(px+l,base+34,w-l-r,12,6);x.fill();px+=w});
+  let y=base+40+100;
+  rows.forEach(p=>{
+    x.fillStyle=p.c;x.font="700 46px Manrope, Inter, sans-serif";x.fillText(p.t,90,y);const tw=x.measureText(p.t).width;
+    // long meanings (or meaning + Korean) shrink to fit instead of running off the card
+    const m="  "+txt(p.p.meaning)+(koOn&&txt(p.p.ko)?"  ·  "+p.p.ko:"");let ms=40;
+    do{x.font=`400 ${ms}px Inter, 'Noto Sans KR', sans-serif`}while(x.measureText(m).width>900-tw&&(ms-=2)>26);
+    x.fillStyle=BRAND.mute;x.fillText(m,90+tw,y);y+=70});
+  if(lit){y+=40;x.fillStyle=BRAND.mute;x.font="500 32px Inter, sans-serif";x.fillText("Literally",90,y);y+=60;
+    x.fillStyle=BRAND.ink;x.font="700 54px Manrope, Inter, sans-serif";x.fillText("“"+lit+"”",90,y);y+=70}
+  y+=30;x.fillStyle=BRAND.ink;x.font="400 40px Inter, 'Noto Sans KR', sans-serif";
+  gist.forEach(l=>{x.fillText(l,90,y);y+=58});
+  x.fillStyle="#e9ebef";x.fillRect(90,H-250,W-180,2); // hairline above the footer
   // footer: logo + name
-  x.save();x.translate(90,H-170);x.scale(.9,.9);x.lineCap="round";x.lineWidth=9;x.strokeStyle=BRAND.ink;
+  x.save();x.translate(90,H-182);x.scale(.9,.9);x.lineCap="round";x.lineWidth=9;x.strokeStyle=BRAND.ink;
   ["M50 10V72","M50 46C50 60 28 56 28 74","M50 46C50 60 72 56 72 74"].forEach(s=>x.stroke(new Path2D(s)));
   [[28,BRAND.prefix],[50,BRAND.root],[72,BRAND.suffix]].forEach(([cx,c])=>{x.fillStyle=c;x.beginPath();x.arc(cx,82,9,0,7);x.fill()});x.restore();
   x.fillStyle=BRAND.ink;x.font="800 56px Manrope, Inter, sans-serif";x.fillText("stemma",190,H-92);
-  x.fillStyle=BRAND.mute;x.font="500 30px Inter, sans-serif";x.textAlign="right";x.fillText("stemma-wordroot.github.io/stemma",W-90,H-96);x.textAlign="left";
+  x.fillStyle=BRAND.mute;x.font="500 30px Inter, sans-serif";x.textAlign="right";x.fillText("stemmaroots.com",W-90,H-96);x.textAlign="left";
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 $("share").onclick=async()=>{
@@ -1532,7 +1567,7 @@ $("share").onclick=async()=>{
 };
 
 /* ---------- progress ---------- */
-function siteUrl(){return NATIVE?"https://stemma-wordroot.github.io/stemma/":location.origin+location.pathname}
+function siteUrl(){return NATIVE?"https://stemmaroots.com/":location.origin+location.pathname}
 function wordUrl(w){return siteUrl()+"?w="+encodeURIComponent(norm(w))}
 function streak(){const set=new Set(saved.days),d=new Date();if(!set.has(ymd(d))){d.setDate(d.getDate()-1);if(!set.has(ymd(d)))return 0}let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
 // shown from 2 days on: a 1-day "streak" isn't a streak yet, and a bare "1 day" didn't say what it counted
@@ -1931,9 +1966,12 @@ function renderHome(){
   // Daily card
   const t=todays(),rec=dailyRec(),inprog=dq&&dq.key===t.key&&dq.marks.length;
   const hero=el("div","tile2 hero");
-  hero.append(el("p","k","Daily 5"+(t.n?" · #"+t.n:"")));
+  const hk=el("div","hk");hk.append(el("p","k","Daily 5"+(t.n?" · #"+t.n:"")));hero.append(hk);
   const sg=el("div","segs");
-  if(rec&&rec.done){const right=rec.marks.filter(Boolean).length;hero.append(el("h3",null,right+"/"+rec.marks.length+" today"),el("p",null,"New words in "+untilMidnight()+"."));rec.marks.forEach(m=>sg.append(el("i",m?"ok":"no")));hero.append(sg);
+  if(rec&&rec.done){const right=rec.marks.filter(Boolean).length;
+    hk.append(el("p","k left","New in "+untilMidnight())); // countdown sits quietly on the label line
+    const h=el("h3","sc");h.append(document.createTextNode(right+"/"+rec.marks.length),el("span",null,"right today"));hero.append(h);
+    rec.marks.forEach((m,i)=>{const b=el("i",m?"ok":"no");b.style.setProperty("--n",i);sg.append(b)});hero.append(sg);
     const a=el("div","act");const sh=btn("ghost","Share score");sh.onclick=()=>shareScore(sh);a.append(btn(null,"See words",e=>grow(e.currentTarget,()=>{playing=true;const T2=$("today");T2.replaceChildren(dailyResult(false))})),sh);hero.append(a)}
   else{hero.append(el("h3",null,inprog?"Keep going":"Five new words"),el("p",null,"Guess each meaning from its roots. About two minutes."));
     for(let i=0;i<5;i++)sg.append(el("i",inprog&&i<dq.marks.length?(dq.marks[i]?"ok":"no"):""));hero.append(sg);
