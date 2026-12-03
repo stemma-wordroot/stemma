@@ -319,7 +319,8 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .hook p{font-size:17px}
 .exl{margin:4px 0 0;padding-left:1.3em;font-size:17px}
 .exl li{padding:6px 0}
-.exl mark{background:linear-gradient(var(--acc),var(--acc)) 0 100%/100% 2px no-repeat;color:var(--acc);font-weight:600}
+.exl mark{background:none;color:var(--acc);font-weight:600}
+.exl .exk mark{font-weight:500}
 .exk{display:block;font:15px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",Inter,sans-serif;color:var(--ink2);margin-top:2px}
 .hanja{margin:0 0 22px;padding:16px 18px 14px;border:1px solid var(--line);border-radius:16px}
 .hanja h3{font:600 13px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--mute);margin:0}
@@ -354,7 +355,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .stamp .hc b{animation:stamp .5s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*120ms)}
 @keyframes stamp{from{transform:scale(1.9) rotate(-10deg);opacity:0}55%{opacity:1}to{transform:none}}
 .drop li{animation:rise .42s ease both;animation-delay:calc(var(--i)*90ms)}
-.drop mark{animation:sweep .5s ease both;animation-delay:calc(var(--i)*90ms + .25s)}
+.drop mark{animation:fade .4s ease both;animation-delay:calc(var(--i)*90ms + .2s)}
 @keyframes rise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
 @keyframes sweep{from{background-size:0 2px}to{background-size:100% 2px}}
 .fly{position:fixed;z-index:60;pointer-events:none;font:700 22px Manrope,Inter,sans-serif;color:var(--c)}
@@ -1110,13 +1111,26 @@ function renderHonest(d,bare,unsure){
   else if(unsure)H.append(el("b",null,"Origin uncertain. "),document.createTextNode("Experts aren't sure where this word comes from. The split above is the most likely one."));
   H.hidden=!H.childNodes.length;
 }
+/* the Korean line: colour the words that translate the English word, like the English line above.
+   New cards mark them with ⟦ ⟧; older cards fall back to the Korean gloss's core (의존적인 → 의존). */
+function koMark(t,d){
+  const S=el("span","exk");let r=[];
+  if(/⟦[^⟧]+⟧/.test(t)){let plain="";t.split(/(⟦[^⟧]*⟧)/).forEach(x=>{if(x.startsWith("⟦")){const y=x.slice(1,-1);r.push([plain.length,plain.length+y.length]);plain+=y}else plain+=x});t=plain}
+  else{
+    const cores=txt(d.ko).split(/[\s,·/;()]+/).map(x=>x.replace(/(적으로|적인|스러운|스럽다|로운|롭다|하다|하는|하게|되다|되는|한|된|의|을|를|이다)$/,"")).filter(x=>x.length>=2);
+    cores.forEach(c=>{let i=t.indexOf(c);while(i>=0){let a=i,b=i+c.length;while(a>0&&!/\s/.test(t[a-1]))a--;while(b<t.length&&!/[\s.,!?]/.test(t[b]))b++;r.push([a,b]);i=t.indexOf(c,b)}});
+  }
+  r.sort((x,y)=>x[0]-y[0]);const m=[];r.forEach(x=>{const l=m[m.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else m.push([...x])});
+  let k=0;m.forEach(([a,b])=>{S.append(t.slice(k,a),el("mark",null,t.slice(a,b)));k=b});S.append(t.slice(k));
+  return S;
+}
 function renderEx(d){
   const L=$("exl");L.replaceChildren();L.classList.remove("drop");
   const stem=txt(d.word).toLowerCase().slice(0,Math.max(4,txt(d.word).length-3));
   const ek=Array.isArray(d.examples_ko)?d.examples_ko:[];
   exs(d).forEach((s,ix)=>{const li=el("li");li.style.setProperty("--i",ix);const i=stem?s.toLowerCase().indexOf(stem):-1;
     if(i<0)li.textContent=s;else{let j=i+stem.length;while(j<s.length&&/[a-z]/i.test(s[j]))j++;const m=el("mark",null,s.slice(i,j));m.style.setProperty("--i",ix);li.append(s.slice(0,i),m,s.slice(j))}
-    if(koOn&&txt(ek[ix]))li.appendChild(el("span","exk",ek[ix]));
+    if(koOn&&txt(ek[ix]))li.appendChild(koMark(txt(ek[ix]),d));
     L.appendChild(li)});
 }
 function renderRecent(){
