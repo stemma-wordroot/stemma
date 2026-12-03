@@ -1127,6 +1127,7 @@ function render(d,quiet){
   fitParse(P);
   drawShapes($("draw"),d.drawing&&d.drawing.shapes);
   $("cap").textContent=txt(d.drawing&&d.drawing.caption);
+  prepShare();
 }
 function rootSpan(p){return el("span","r "+typ(p.type),txt(p.text))}
 function andList(nodes){const f=document.createDocumentFragment();nodes.forEach((n,i)=>{if(i)f.append(i===nodes.length-1?(nodes.length>2?", and ":" and "):", ");f.append(n)});return f}
@@ -1520,6 +1521,7 @@ async function lookup(raw){
 /* ---------- share as image ---------- */
 const BRAND={bg:"#ffffff",ink:"#141414",mute:"#5d636e",prefix:"#1E6B52",root:"#B4532A",suffix:"#3B3A8C",link:"#8a909a"};
 function wrapText(x,s,max){const out=[];let line="";for(const w of s.split(/\s+/)){const t=line?line+" "+w:w;if(x.measureText(t).width>max&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
+function pill(x,X,Y,W,H){const R=Math.min(H/2,W/2);x.beginPath();x.moveTo(X+R,Y);x.lineTo(X+W-R,Y);x.arc(X+W-R,Y+R,R,-Math.PI/2,Math.PI/2);x.lineTo(X+R,Y+H);x.arc(X+R,Y+R,R,Math.PI/2,Math.PI*1.5);x.closePath();x.fill()}
 async function cardBlob(d){
   const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   try{await Promise.all(["800 60px Manrope","700 160px Manrope","600 36px Inter","400 36px Inter","500 34px 'Noto Sans KR'"].map(f=>document.fonts.load(f)))}catch(e){}
@@ -1538,7 +1540,7 @@ async function cardBlob(d){
   let base=top+capH,px=(W-wordW())/2;
   x.textBaseline="alphabetic";
   parts.forEach((p,i)=>{x.font=`700 ${fs}px Manrope, Inter, sans-serif`;const w=x.measureText(p.t).width;x.fillStyle=BRAND.ink;x.fillText(p.t,px,base);
-    x.fillStyle=p.c;const l=i?7:0,r=i<parts.length-1?7:0;x.beginPath();x.roundRect(px+l,base+34,w-l-r,12,6);x.fill();px+=w});
+    x.fillStyle=p.c;const l=i?7:0,r=i<parts.length-1?7:0;pill(x,px+l,base+34,w-l-r,12);px+=w});
   let y=base+40+100;
   rows.forEach(p=>{
     x.fillStyle=p.c;x.font="700 46px Manrope, Inter, sans-serif";x.fillText(p.t,90,y);const tw=x.measureText(p.t).width;
@@ -1559,19 +1561,29 @@ async function cardBlob(d){
   x.fillStyle=BRAND.mute;x.font="500 30px Inter, sans-serif";x.textAlign="right";x.fillText("stemmaroots.com",W-90,H-96);x.textAlign="left";
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
+let shareFor=null,shareBlob=null;
+function prepShare(){const d=current;if(!d)return;const key=d.word+"|"+koOn;if(shareFor===key&&shareBlob)return;shareFor=key;shareBlob=null;
+  idle(()=>{if(shareFor!==key)return;cardBlob(d).then(bl=>{if(shareFor===key)shareBlob=bl}).catch(()=>{})})}
+function saveImage(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $("share").onclick=async()=>{
-  if(!current)return;const b=$("share");b.disabled=true;
+  if(!current)return;const b=$("share");
+  const key=current.word+"|"+koOn;
   try{
-    const blob=await cardBlob(current);if(!blob)throw 0;
+    // ready-made image: share right inside the tap. Not ready yet: make it now (a second or so).
+    let blob=shareFor===key&&shareBlob;
+    if(!blob){b.disabled=true;blob=await cardBlob(current);b.disabled=false;if(!blob)throw 0;shareFor=key;shareBlob=blob}
     const file=new File([blob],txt(current.word)+"-stemma.png",{type:"image/png"});
     if(NATIVE&&NP.Filesystem&&NP.Share){
       const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]);fr.onerror=no;fr.readAsDataURL(blob)});
       const w=await NP.Filesystem.writeFile({path:file.name,data:b64,directory:"CACHE"});
       await NP.Share.share({title:txt(current.word)+" · Stemma",files:[w.uri]});return;
     }
-    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:txt(current.word)+" · Stemma",text:wordUrl(current.word)});
-    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-  }catch(e){if(!(e&&e.name==="AbortError"))status("st","Couldn't make the image here. Try on the live site.",true)}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:txt(current.word)+" · Stemma"});return}
+      catch(e){if(e&&e.name==="AbortError")return} // closed the share sheet: nothing to do. Any other refusal: save the image instead
+    }
+    saveImage(blob,file.name);status("st","Saved the card image.");setTimeout(()=>status("st",""),2500);
+  }catch(e){if(!(e&&e.name==="AbortError"))status("st","Couldn't make the card image. Please try again.",true)}
   finally{b.disabled=false}
 };
 
