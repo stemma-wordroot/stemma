@@ -288,7 +288,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 
 
 .lg{display:grid;grid-column:1/-1;grid-template-columns:subgrid;column-gap:16px;align-items:baseline;padding:6px 0;background:none;border:0;border-radius:6px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;height:auto}
-.lg .r{justify-self:start;font:700 18px/1.3 Manrope,Inter,sans-serif;padding-bottom:2px;border-bottom:3px solid var(--c)}
+.lg .r{justify-self:start;font:700 18px/1.3 Manrope,Inter,sans-serif;color:var(--c)}
 /* the highlighter now marks only the word you just tapped in Read */
 .passage .tw.on{background:linear-gradient(var(--hlr),var(--hlr)) no-repeat 0 82%/100% 52%;--hlr:light-dark(#FFE7A8,#6B5A2A)}
 .lg .m{font-size:15px;line-height:1.4}.lg .m b{font-weight:600}.lg .m .o{color:var(--mute);margin-left:8px}.lg .m .k{display:block;font-size:14px}
@@ -1559,9 +1559,7 @@ async function cardBlob(d){
   ["M50 10V72","M50 46C50 60 28 56 28 74","M50 46C50 60 72 56 72 74"].forEach(s=>x.stroke(new Path2D(s)));
   [[28,BRAND.prefix],[50,BRAND.root],[72,BRAND.suffix]].forEach(([cx,c])=>{x.fillStyle=c;x.beginPath();x.arc(cx,82,9,0,7);x.fill()});x.restore();
   x.fillStyle=BRAND.ink;x.font="800 56px Manrope, Inter, sans-serif";x.fillText("stemma",190,H-92);
-  {const u="stemmaroots.com/w/"+decodeURIComponent(wordSlug(d.word));let fs=30;x.fillStyle=BRAND.mute;
-   do{x.font=`500 ${fs}px Inter, sans-serif`}while(x.measureText(u).width>W-90-430&&(fs-=1)>18); // stays clear of the logo and name
-   x.textAlign="right";x.fillText(u,W-90,H-96);x.textAlign="left"}
+  x.fillStyle=BRAND.mute;x.font="500 30px Inter, sans-serif";x.textAlign="right";x.fillText("stemmaroots.com",W-90,H-96);x.textAlign="left";
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 const TOUCH=matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
