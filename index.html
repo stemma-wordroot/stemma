@@ -67,9 +67,12 @@ LAYOUT: Today, Search, Roots. Bottom bar on phones, top tabs on computers. A she
 .wtools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 4px}
 .wfind{flex:1 1 200px;height:44px;padding:0 14px;border-radius:12px;border:2.5px solid transparent;background:var(--wash);color:var(--ink);font:16px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .wfind:focus{outline:none;background:var(--bg);border-color:var(--acc)}
-.wsort{display:inline-flex;gap:2px;padding:3px;border-radius:21px;background:var(--wash)}
-.wsort button{height:36px;padding:0 14px;border-radius:18px;background:none;color:var(--mute);font-size:14px}
-.wsort button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.wsort{display:inline-flex;gap:2px;padding:3px;border-radius:21px;background:var(--wash);position:relative;isolation:isolate}
+.wsort::before{content:"";position:absolute;z-index:-1;top:3px;left:0;height:36px;width:var(--tw,0);transform:translateX(var(--tx,0));border-radius:18px;background:var(--bg)}
+.wsort.ready::before{transition:transform .28s cubic-bezier(.3,.7,.2,1),width .28s cubic-bezier(.3,.7,.2,1)}
+.wsort button{height:36px;padding:0 14px;border-radius:18px;background:none;color:var(--mute);font-size:14px;transition:color .2s}
+.wsort button:active:not(:disabled){transform:none}
+.wsort button[aria-pressed=true]{color:var(--ink)}
 .wlist{list-style:none;margin:8px 0 0;padding:0}
 .wlist li+li{border-top:1px solid var(--line)}
 .wrow{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;height:auto;padding:14px 2px;border-radius:0;background:none;color:var(--ink);text-align:left;font-weight:400}
@@ -96,7 +99,7 @@ html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:1040px;margin:0 auto;padding:max(clamp(20px,3.5vw,44px),env(safe-area-inset-top)) max(5vw,20px) 72px}
 [hidden]{display:none!important}
-button{font:600 16px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;transition:transform .12s ease}
+button{font:600 16px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;transition:transform .12s ease}
 button:active:not(:disabled){transform:scale(.97)}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 55%,transparent);outline-offset:2px}
 [tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
@@ -207,7 +210,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .hero .act .ghost{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--hink) 22%,transparent);color:var(--hink)}
 .segs i.ok,.hero .segs i.ok{background:light-dark(#23A15F,#4CC98A)}.segs i.no,.hero .segs i.no{background:light-dark(#DC3B32,#FF6B5F)}.segs i.now{background:var(--ink)}.hero .segs i.now{background:var(--hink)}
 /* card buttons: soft pills, not boxes */
-.tile2 .act button{height:40px;padding:0 18px;border-radius:999px;font-size:14px;transition:transform .15s,filter .15s,background .15s}
+.tile2 .act button{height:38px;padding:0 16px;border-radius:999px;font-size:14px;transition:transform .15s,filter .15s,background .15s}
 .tile2 .act button:hover:not(:disabled){filter:brightness(.94)}
 .tile2:not(.hero) .ghost:hover:not(:disabled){filter:none;background:var(--wash2)}
 .nums{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}.num{flex:1 1 140px;max-width:240px}
@@ -265,7 +268,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 @keyframes sfade{to{opacity:0}}
 @media(min-width:761px){.sheet.out{animation:spop .16s ease-in forwards}@keyframes spop{to{opacity:0;transform:translate(-50%,-46%)}}}
 .passage .tw:active{background:var(--wash)}
-.fam .frow{display:grid;grid-template-columns:minmax(3.6em,max-content) 1fr;align-items:baseline;column-gap:14px;padding:4px 0;background:none;cursor:default}.fam .frow .r{justify-self:start}.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fam .frow{display:grid;grid-template-columns:minmax(3.6em,max-content) 1fr;align-items:baseline;column-gap:14px;padding:4px 0;background:none;cursor:default}.fam .frow .r{justify-self:start}.fam .frow.solo{display:block}.fchips{display:flex;flex-wrap:wrap;gap:6px}
 .psub{margin:6px 0 18px;color:var(--mute);font-size:15px;max-width:56ch}
 .ptext{display:block;width:100%;min-height:200px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:16px/1.65 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);resize:vertical}
 .ptext:focus{outline:2px solid var(--ink);outline-offset:-1px}
@@ -291,7 +294,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .lg .r{justify-self:start;font:700 18px/1.3 Manrope,Inter,sans-serif;color:var(--c)}
 /* the highlighter now marks only the word you just tapped in Read */
 .passage .tw.on{background:linear-gradient(var(--hlr),var(--hlr)) no-repeat 0 82%/100% 52%;--hlr:light-dark(#FFE7A8,#6B5A2A)}
-.lg .m{font-size:15px;line-height:1.4}.lg .m b{font-weight:600}.lg .m .o{color:var(--mute);margin-left:8px}.lg .m .k{display:block;font-size:14px}
+.lg .m{font-size:15px;line-height:1.4}.lg .m b{font-weight:600}.lg .m .o{color:var(--mute);margin-left:8px}.lg .m .k{display:inline;font-size:14px;margin-left:8px}
 .pt.tap:hover .w{border-bottom-width:8px;padding-bottom:3px}
 .pt .w{font:700 var(--ws,clamp(48px,7.2vw,80px))/1.05 Manrope,Inter,sans-serif;letter-spacing:-.02em;padding-bottom:6px;border-bottom:5px solid var(--c);color:var(--ink);transition:border-width .15s,padding .15s}
 .pt .lb{padding:10px 6px 0 2px;font-size:14px;line-height:1.35;overflow-wrap:normal;hyphens:manual}
@@ -413,7 +416,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .fb{margin:0;font-size:15px}
 .score{font:800 72px/1 Manrope,Inter,sans-serif;letter-spacing:-.03em;margin:6px 0 8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
-.row>button:not(.chip),.install button:not(.xx),.empty>button,.dbar button{height:42px;padding:0 20px;border-radius:999px;font-size:15px}
+.row>button:not(.chip),.install button:not(.xx),.empty>button,.dbar button{height:40px;padding:0 18px;border-radius:999px;font-size:15px}
 .row>button:not(.chip):not(.ghost),.install button:not(.xx):not(.ghost),.dbar button:not(.ghost){background:light-dark(#2F6B51,#7FC4A0);color:light-dark(#fff,#12231B)}
 .row>button:not(.chip):hover:not(:disabled),.install button:hover:not(:disabled),.dbar button:hover:not(:disabled){filter:brightness(.94)}
 .dbar button{height:46px}
@@ -548,6 +551,94 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
 .hello h1{font-size:26px}.now{font-size:17px}.eq{font-size:18px;margin:20px 0 18px}.hook p,.exl{font-size:16px}}
 @media(max-width:359px){.wrap{--px:18px}}
 @media(prefers-reduced-motion:reduce){*,::view-transition-new(root){animation:none!important;transition:none!important}}
+.recapT{margin-top:14px;min-height:0}.rlock{margin-top:14px}
+.recapS .rch{font:800 24px/1.2 Manrope,Inter,sans-serif;margin:4px 40px 0 0}
+.rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-top:16px}
+.rcard{margin:0;padding:0;height:auto;background:none;border-radius:14px;display:block}
+.rcard img{width:100%;aspect-ratio:9/16;border-radius:14px;background:var(--wash);object-fit:cover;display:block}
+.hanja.none{border:0;padding:0;margin:0 0 16px}.hanja.none .note{margin:0}
+/* builder: the word, its three actions and the answer sit together at the top; the pieces to pick come after */
+.bpreview{min-height:64px;margin-bottom:12px}
+.bact{gap:6px;margin:0 0 6px;flex-wrap:wrap}
+.builder .row.bact>button:not(.chip){min-height:36px;height:36px;padding:0 13px;font-size:14px}.builder .row.bact>#clear{background:none;padding:0 4px;margin:0;color:var(--mute)}.bact{flex-wrap:wrap}.builder .row.bact>button{white-space:nowrap;flex:none}
+#out:not(:empty){margin:6px 0 14px}
+@media (max-width:520px){.pick{min-height:40px;padding:5px 10px;font-size:15px}.pick small{font-size:11px}.sec:not(.hook){padding:16px 0}.builder{padding:18px}}
+.res li{padding:10px 0}
+.res .ghost{min-height:34px;height:34px;padding:0 12px;font-size:14px}
+.res p .exk{display:inline;margin-left:4px;font-size:13px;color:var(--mute)}.res p .exk::before{content:"· "}
+@media (max-width:520px){.res .w{font-size:21px}.res p{font-size:14px}}
+@media (max-width:520px){.verdict{font-size:17px}}
+.rcards{margin-bottom:14px}.rhint{margin:8px 0 0}
+/* G2 corners everywhere (Safari, the iPhone app, Chrome): a 9-slice mask whose corners are curvature-continuous.
+   --g2 is how far each corner's curve reaches along the edge (about 2.3 × the old radius; for pills, half the height).
+   Where the mask isn't supported the ordinary border-radius still rounds the corner. */
+:root{--g2img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='102' height='102' viewBox='0 0 102 102'%3E%3Cpath d='M50 0H52C102 0 102 0 102 50V52C102 102 102 102 52 102H50C0 102 0 102 0 52V50C0 0 0 0 50 0Z'/%3E%3C/svg%3E")}
+.tile2,.builder,.hook,.frame,.bpreview,.rcard img,.row>button:not(.chip),.tile2 .act button,.chip,.pick,.res .ghost,.dact button,.verdict .lookx,.hanja:not(.none){-webkit-mask-box-image:var(--g2img) 50 fill / var(--g2,16px) stretch}
+.tile2,.builder{--g2:46px}.frame{--g2:40px}.hook,.bpreview,.hanja{--g2:36px}.rcard img{--g2:30px}
+.row>button:not(.chip),.dact button{--g2:20px}.tile2 .act button,.verdict .lookx{--g2:19px}.builder .row.bact>button{--g2:18px}.res .ghost{--g2:17px}.chip{--g2:16px}.pick{--g2:20px}
+/* a mask also clips the focus ring, so draw it inside */
+.row>button:focus-visible,.tile2 .act button:focus-visible,.chip:focus-visible,.pick:focus-visible,.res .ghost:focus-visible,.dact button:focus-visible{outline-offset:-3px}
+/* soft fills instead of hairline borders (a border can't follow the G2 curve) */
+.pick{border-color:transparent}.pick.morep{border-color:transparent;background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.keep .chip{background:color-mix(in srgb,var(--c) 13%,transparent);border-color:transparent;color:var(--c);display:inline-flex;align-items:center;gap:5px;padding:0 13px 0 11px}
+.keep .chip[aria-pressed=true]{background:var(--c);color:var(--bg)}
+.keep .chip::before{display:none}.chip>svg{width:13px;height:13px;flex:none}.row>.chip:has(>svg){display:inline-flex;align-items:center;gap:5px}
+.hanja:not(.none){border-color:transparent;background:var(--wash)}
+/* Remember it: the box keeps its inner margin on phones too; definitions sit a little apart from the word */
+.sec.hook{padding:18px 20px}
+.res p{line-height:1.45;margin-top:6px}
+#backT:not([hidden]){display:block}
+/* "+ root" buttons: a clear 1px outline that follows the G2 curve.
+   The button itself is the outline colour (masked to the G2 shape); a second G2 shape just inside the 1px (transparent) border holds the fill. */
+.chip.prefix,.chip.root,.chip.suffix{position:relative;isolation:isolate;background:var(--c)!important;border-color:transparent!important;color:var(--c);display:inline-flex;align-items:center;gap:5px;padding:0 13px 0 11px}
+.chip.prefix::before,.chip.root::before,.chip.suffix::before{content:"";display:block!important;position:absolute;inset:0;width:auto;height:auto;border-radius:15px;z-index:-1;background:color-mix(in srgb,var(--c) 10%,var(--bg));-webkit-mask-box-image:var(--g2img) 50 fill / 15px stretch}
+.chip.prefix[aria-pressed=true],.chip.root[aria-pressed=true],.chip.suffix[aria-pressed=true]{color:var(--bg)}
+.chip.prefix[aria-pressed=true]::before,.chip.root[aria-pressed=true]::before,.chip.suffix[aria-pressed=true]::before{background:var(--c)}
+/* sliding toggles: G2 track and thumb */
+.wsort,.cseg,.wsort::before,.cseg::before{-webkit-mask-box-image:var(--g2img) 50 fill / var(--g2) stretch}
+.wsort{--g2:21px}.cseg{--g2:22px}.wsort::before{--g2:18px}.cseg::before{--g2:19px}
+/* ---- tab bar: Liquid Glass, after iOS 26 (YouTube, Instagram) ----
+   The bar is a sheet of frosted glass that floats over the page: what scrolls under it shows through, softened.
+   In Chrome the rim also bends what's under it (a displacement map built for the bar's exact size, see lensGlass()).
+   A bright hairline rim and a shadow that hugs the bar give it its edge. The chosen tab sits in a light grey pill. */
+:root{--bar:rgba(255,255,255,.62);--barfx:blur(14px) saturate(1.9) brightness(1.06);
+  --barrim:inset 0 0 0 .5px rgba(0,0,0,.045),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.75);
+  --barsh:0 2px 10px rgba(0,0,0,.07),0 .5px 1.5px rgba(0,0,0,.06);
+  --pill:rgba(0,0,0,.065);--pillrim:none}
+:root.isdark{--bar:rgba(34,35,38,.58);--barfx:blur(14px) saturate(1.6) brightness(.9);
+  --barrim:inset 0 0 0 .5px rgba(255,255,255,.10),inset 0 1px 1px rgba(255,255,255,.16),inset 0 -1px 1px rgba(255,255,255,.06);
+  --barsh:0 2px 12px rgba(0,0,0,.35),0 .5px 1.5px rgba(0,0,0,.3);
+  --pill:rgba(255,255,255,.14);--pillrim:none}
+.seg::before{display:none!important}
+.seg{background:var(--bar);border-color:transparent!important;border-radius:999px;overflow:hidden;box-shadow:var(--barrim),var(--barsh);
+  -webkit-backdrop-filter:var(--barfx);backdrop-filter:var(--barfx)}
+/* overflow:hidden above: the pill can never bounce or stretch out of the bar */
+/* Chrome: the rim refracts (the map is made in lensGlass) */
+.lgx .seg{backdrop-filter:url(#lgRim) var(--barfx)}
+.seg button[aria-selected=true]{color:var(--ink)}
+.lens{position:absolute;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s}
+.lens.on{opacity:1}
+.lens b{position:absolute;inset:0;display:block;transform-origin:50% 50%}
+.lens .gl{position:absolute;inset:0;border-radius:999px;background:var(--pill);box-shadow:var(--pillrim)}
+@media(max-width:600px){
+  .seg{left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom));padding:5px;border-top:0}
+  .seg button{height:52px}
+}
+/* folding sections (phone only; on wider screens they are plain headings) */
+.foldb{all:unset;display:flex;align-items:center;gap:8px;width:100%;font:inherit;color:inherit;cursor:default}
+.foldb .fc{margin-left:auto;font:500 13px Inter,sans-serif;color:var(--mute);text-transform:none;letter-spacing:0}
+.foldb .chev{display:none;width:16px;height:16px;flex:none;color:var(--mute);transition:transform .25s}
+@media(max-width:600px){
+  .foldb{cursor:pointer;min-height:36px}.foldb .chev{display:block}.foldb:not(:has(.fc:not(:empty))) .chev{margin-left:auto}
+  .fold.open .chev{transform:rotate(180deg)}
+  .fold:not(.open) .fam{display:none}
+  .fold:not(.open) #story{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute)}
+  .foldb:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+  /* the picture: smaller on a phone */
+  .frame{max-width:260px;width:100%;margin-inline:auto}
+}
+/* keyboard focus on a tab: a soft ring that follows the capsule, not a hard outline */
+.seg button:focus-visible{outline:none;border-radius:999px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 22%,transparent)}
 </style>
 </head>
 <body>
@@ -647,6 +738,7 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     </div>
   </section>
   <section id="vR" role="tabpanel" aria-labelledby="tabR" hidden>
+    <button type="button" class="backw" id="backT" hidden>← Back to Today</button>
     <div class="cseg" role="group" aria-label="Your collection"><button type="button" id="cW" aria-pressed="false">Words</button><button type="button" id="cR" aria-pressed="true">Roots</button></div>
     <div id="wordsView" hidden></div>
     <div id="rootsView">
@@ -658,16 +750,16 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
         <h2 id="bTitle" class="bt">Build a word</h2>
         <p class="bsub">Snap a beginning, a root and an ending together. See which real words they make.</p>
         <div class="bpreview" id="bprev" aria-live="polite"></div>
-        <div class="slot"><p class="sl"><b>1</b> Beginning <span>optional</span></p><div class="srow" id="sPre"></div></div>
-        <div class="slot"><p class="sl"><b>2</b> Root</p><div class="srow" id="sRoot"></div></div>
-        <div class="slot"><p class="sl"><b>3</b> Ending <span>optional</span></p><div class="srow" id="sSuf"></div></div>
-        <div class="row">
+        <div class="row bact">
           <button type="button" id="find" disabled>Is it a word?</button>
           <button type="button" class="ghost" id="shuffle">Surprise me</button>
-          <button type="button" class="ghost" id="clear">Start over</button>
+          <button type="button" class="text" id="clear">Clear</button>
         </div>
         <div class="status" id="st2" role="status" aria-live="polite"></div>
         <div id="out"></div>
+        <div class="slot"><p class="sl"><b>1</b> Beginning <span>optional</span></p><div class="srow" id="sPre"></div></div>
+        <div class="slot"><p class="sl"><b>2</b> Root</p><div class="srow" id="sRoot"></div></div>
+        <div class="slot"><p class="sl"><b>3</b> Ending <span>optional</span></p><div class="srow" id="sSuf"></div></div>
       </section>
       <p class="note">Saved roots and progress stay on this device.</p>
     </div>
@@ -770,7 +862,7 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store={get(){try{return JSON.parse(localStorage.getItem("stemma")||"{}")}catch(e){return{}}},set(v){try{localStorage.setItem("stemma",JSON.stringify(v))}catch(e){}}};
 let saved=store.get();
 saved.cards=saved.cards||{};saved.recent=saved.recent||[];if(!saved.clean1){saved.recent=saved.recent.filter(w=>!["telescope","benevolent","transparent"].includes(w));saved.clean1=true}saved.roots=saved.roots||{};
-saved.days=saved.days||[];saved.found=saved.found||[];saved.daily=saved.daily||{};saved.hist=saved.hist||{};
+saved.days=saved.days||[];saved.found=saved.found||[];saved.daily=saved.daily||{};delete saved.hist; // old per-day counts: nothing reads them any more
 saved.tree=saved.tree&&typeof saved.tree==="object"?saved.tree:{};saved.knew=Array.isArray(saved.knew)?saved.knew:[];
 const cache=Object.assign({},PRESETS,saved.cards);
 const DAY=864e5,GAPS=[1,2,4,7,15,30];
@@ -813,6 +905,11 @@ function grow(b,fn){ // the pressed pill opens up into the screen it leads to
   setTimeout(end,D+400); // safety net if the browser skips animation events
 }
 function btn(cls,text,fn){const b=el("button",cls,text);b.type="button";if(fn)b.onclick=fn;return b}
+function xBtn(label,fn){const b=btn("x",null,fn);b.setAttribute("aria-label",label);b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';return b}
+// a fresh bottom sheet: drag handle + close button; the caller fills it, then showSheet(S)
+function sheetFrame(cls){const S=$("sheet");S.replaceChildren();S.className=cls;
+  const g=el("div","grab");g.setAttribute("aria-hidden","true");S.append(g);dragClose(g,S);S.append(xBtn("Close",closeSheet));return S}
+function showSheet(S){$("scrim").hidden=false;S.hidden=false;S.focus()}
 function keyOf(p){return (typ(p.type)+"-"+txt(p.text).toLowerCase()).replace(/[^a-z0-9-]/g,"").slice(0,60)}
 function norm(w){return String(w||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim()}
 function clean(v){return txt(v).toLowerCase().replace(/[^a-z]/g,"")}
@@ -863,6 +960,7 @@ function applyTheme(){
   const R=document.documentElement;if(theme==="auto")delete R.dataset.theme;else R.dataset.theme=theme;
   const b=$("themeBtn");b.innerHTML=ICON[theme];b.setAttribute("aria-label",NAMES[theme]);b.title=NAMES[theme];
   const dark=theme==="dark"||(theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+  R.classList.toggle("isdark",dark);
   $("themeColor").setAttribute("content",dark?"#111315":"#ffffff");
 }
 $("themeBtn").onclick=()=>{
@@ -1001,7 +1099,7 @@ function backfillTree(){
 function rootData(p,d){return{text:txt(p.text),type:typ(p.type),meaning:txt(p.meaning),ko:txt(p.ko),origin:txt(p.origin),from:txt(d&&d.word)}}
 function saveChip(p,d,cls){
   const k=keyOf(p),c=btn("chip "+typ(p.type)+(cls?" "+cls:""));
-  const paint=()=>{const on=roots.has(k);c.textContent=(on?"✓ ":"+ ")+txt(p.text);c.setAttribute("aria-pressed",on);c.title=on?"Remove from Roots":"Save to Roots"};
+  const paint=()=>{const on=roots.has(k);c.innerHTML=on?'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.4l2.4 2.4 5.2-5.6"/></svg>':'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 1.8v8.4M1.8 6h8.4"/></svg>';c.append(txt(p.text));c.setAttribute("aria-pressed",on);c.title=on?"Remove from Roots":"Save to Roots"};
   paint();
   c.onclick=()=>{if(roots.has(k))unsave(k);else{fly(c,$("tabR"),txt(p.text),typ(p.type));save(rootData(p,d))}paint()};
   return c;
@@ -1025,9 +1123,7 @@ function wordsWith(p){
 }
 function openRoot(p,from){
   lastFocus=document.activeElement;
-  const S=$("sheet");S.replaceChildren();S.className="sheet "+typ(p.type);
-  const g=el("div","grab");g.setAttribute("aria-hidden","true");S.append(g);dragClose(g,S);
-  const x=btn("x",null,closeSheet);x.setAttribute("aria-label","Close");x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';S.append(x);
+  const S=sheetFrame("sheet "+typ(p.type));
   S.append(el("p","tk",typ(p.type)+(txt(p.origin)?" · "+txt(p.origin):"")));
   S.append(el("div","big",txt(p.text)));
   S.append(el("p","mean",txt(p.meaning)));
@@ -1039,7 +1135,7 @@ function openRoot(p,from){
   const fam=from&&Array.isArray(from.family)?from.family.filter(f=>clean(f.note)&&(clean(f.note)===clean(p.text)||clean(p.text).startsWith(clean(f.note))||clean(f.note).startsWith(clean(p.text)))).map(f=>norm(f.word)).filter(w=>!mine.includes(w)):[];
   if(mine.length){S.append(el("h2",null,"Words you've met with it"));const c=el("div","chips");mine.slice(0,12).forEach(w=>c.append(btn("chip",w,()=>{closeSheet();goWord(w)})));S.append(c)}
   if(fam.length){S.append(el("h2",null,"More words with it"));const c=el("div","chips");fam.forEach(w=>c.append(btn("chip",w,()=>{closeSheet();goWord(w)})));S.append(c)}
-  $("scrim").hidden=false;S.hidden=false;S.focus();
+  showSheet(S);
 }
 function dragClose(g,S){
   let y0=null,t0=0,dy=0;
@@ -1066,10 +1162,10 @@ function renderKeep(){const K=$("keep");K.replaceChildren();if(current)K.append(
 /* ---------- other words built from each piece of this word ---------- */
 function famFor(d,p){const t=clean(p.text);return (Array.isArray(d.family)?d.family:[]).filter(f=>{const n=clean(f.note);return n&&t&&(n===t||t.startsWith(n)||n.startsWith(t))}).map(f=>txt(f.word)).filter(w=>w&&norm(w)!==norm(d.word))}
 function renderHanja(d){
-  const H=$("hanja");H.replaceChildren();H.classList.remove("stamp");
+  const H=$("hanja");H.replaceChildren();H.classList.remove("stamp","none");
   const h=d&&d.hanja;
   if(!hjOn){H.hidden=true;return}
-  if(!h||!Array.isArray(h.chars)||!h.chars.length){H.hidden=false;H.append(el("h3",null,"한자로 보면"));const n=el("p","note","정확하다고 확인된 한자어가 없어서 비워 뒀어요.");n.style.marginTop="6px";H.append(n);return}
+  if(!h||!Array.isArray(h.chars)||!h.chars.length){H.hidden=false;H.classList.add("none");H.append(el("p","note","한자: 확인된 한자어가 없어요."));return}
   ensureSerif();H.hidden=false;
   H.append(el("h3",null,"한자로 보면"));
   const row=el("div","hj"),parts=d.parts||[];
@@ -1122,8 +1218,8 @@ function render(d,quiet){
    ps.forEach(p=>{const ws=famFor(d,p).filter(w=>!used.has(norm(w))).slice(0,4);if(!ws.length)return;ws.forEach(w=>used.add(norm(w)));
      const row=el("div","frow lg "+typ(p.type));row.append(el("span","r",txt(p.text)));const c=el("div","fchips");ws.forEach(w=>c.append(btn("chip",w,()=>goWord(w))));row.append(c);F.append(row)});
    const rest=(d.family||[]).map(f=>txt(f.word)).filter(w=>w&&!used.has(norm(w))&&norm(w)!==norm(d.word)).slice(0,4);
-   if(rest.length){const row=el("div","frow");row.append(el("span"));const c=el("div","fchips");rest.forEach(w=>c.append(btn("chip",w,()=>goWord(w))));row.append(c);F.append(row)}
-   $("famSec").hidden=!F.children.length}
+   if(rest.length){const row=el("div",F.children.length?"frow":"frow solo");if(F.children.length)row.append(el("span"));const c=el("div","fchips");rest.forEach(w=>c.append(btn("chip",w,()=>goWord(w))));row.append(c);F.append(row)}
+   $("famSec").hidden=!F.children.length;{const n=F.querySelectorAll("button,a").length;$("famSec").querySelector(".fc")?.replaceChildren(n?n+(n===1?" word":" words"):"")}}
   fitParse(P);
   drawShapes($("draw"),d.drawing&&d.drawing.shapes);
   $("cap").textContent=txt(d.drawing&&d.drawing.caption);
@@ -1523,9 +1619,38 @@ async function lookup(raw){
 const BRAND={bg:"#ffffff",ink:"#141414",mute:"#5d636e",prefix:"#1E6B52",root:"#B4532A",suffix:"#3B3A8C",link:"#8a909a"};
 function wrapText(x,s,max){const out=[];let line="";for(const w of s.split(/\s+/)){const t=line?line+" "+w:w;if(x.measureText(t).width>max&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
 function pill(x,X,Y,W,H){const R=Math.min(H/2,W/2);x.beginPath();x.moveTo(X+R,Y);x.lineTo(X+W-R,Y);x.arc(X+W-R,Y+R,R,-Math.PI/2,Math.PI/2);x.lineTo(X+R,Y+H);x.arc(X+R,Y+R,R,Math.PI/2,Math.PI*1.5);x.closePath();x.fill()}
+/* shared by every image card: the logo, the footer, fonts and the save / share step */
+const LOGO_PATHS=["M50 10V72","M50 46C50 60 28 56 28 74","M50 46C50 60 72 56 72 74"];
+function drawLogo(x,X,Y,k,stem){x.save();x.translate(X,Y);x.scale(k,k);x.lineCap="round";x.lineWidth=9;x.strokeStyle=stem;
+  LOGO_PATHS.forEach(s=>x.stroke(new Path2D(s)));
+  [[28,BRAND.prefix],[50,BRAND.root],[72,BRAND.suffix]].forEach(([cx,c])=>{x.fillStyle=c;x.beginPath();x.arc(cx,82,9,0,7);x.fill()});x.restore()}
+function drawFoot(x,W,H){x.fillStyle="#e9ebef";x.fillRect(90,H-250,W-180,2); // hairline above the footer
+  drawLogo(x,90,H-182,.9,BRAND.ink);
+  x.fillStyle=BRAND.ink;x.font="800 56px Manrope, Inter, sans-serif";x.fillText("stemma",190,H-92);
+  x.fillStyle=BRAND.mute;x.font="500 30px Inter, sans-serif";x.textAlign="right";x.fillText("stemmaroots.com",W-90,H-96);x.textAlign="left"}
+async function loadFonts(list){try{await Promise.all(list.map(f=>document.fonts.load(f)))}catch(e){}}
+const toPng=cv=>new Promise(r=>cv.toBlob(r,"image/png"));
+// app: the iOS share sheet (Save Image, Messages, Instagram…); phone browser: the share sheet; computer: a download.
+// Returns "shared", "saved" or "cancel" (the person closed the share sheet).
+async function shareImages(items,title){ // items: [{blob,name}]
+  const files=items.map(i=>new File([i.blob],i.name,{type:"image/png"}));
+  if(NATIVE&&NP.Filesystem&&NP.Share){
+    const uris=[];
+    for(const i of items){const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]);fr.onerror=no;fr.readAsDataURL(i.blob)});
+      uris.push((await NP.Filesystem.writeFile({path:i.name,data:b64,directory:"CACHE"})).uri)}
+    try{await NP.Share.share({title,files:uris});return "shared"}
+    catch(e){if(/cancel/i.test(String(e&&(e.message||e))))return "cancel";throw e}
+  }
+  if(TOUCH&&navigator.canShare&&navigator.canShare({files})){
+    try{await navigator.share({files,title});return "shared"}
+    catch(e){if(e&&e.name==="AbortError")return "cancel"} // any other refusal: save the images instead
+  }
+  items.forEach((i,k)=>setTimeout(()=>saveImage(i.blob,i.name),k*400));return "saved"; // spaced out: browsers block back-to-back downloads
+}
+const shareImage=(blob,name,title)=>shareImages([{blob,name}],title);
 async function cardBlob(d){
   const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
-  try{await Promise.all(["800 60px Manrope","700 160px Manrope","600 36px Inter","400 36px Inter","500 34px 'Noto Sans KR'"].map(f=>document.fonts.load(f)))}catch(e){}
+  await loadFonts(["800 60px Manrope","700 160px Manrope","600 36px Inter","400 36px Inter","500 34px 'Noto Sans KR'"]);
   x.fillStyle=BRAND.bg;x.fillRect(0,0,W,H);
   const parts=(d.parts||[]).map(p=>({t:txt(p.text),c:BRAND[typ(p.type)],p}));
   // the word stays one word (letters touch); only the coloured underlines show where it splits
@@ -1554,14 +1679,8 @@ async function cardBlob(d){
     x.fillStyle=BRAND.ink;x.font="700 54px Manrope, Inter, sans-serif";litL.forEach(l=>{x.fillText(l,90,y);y+=66});y+=4}
   y+=30;x.fillStyle=BRAND.ink;x.font="400 40px Inter, 'Noto Sans KR', sans-serif";
   gist.forEach(l=>{x.fillText(l,90,y);y+=58});
-  x.fillStyle="#e9ebef";x.fillRect(90,H-250,W-180,2); // hairline above the footer
-  // footer: logo + name
-  x.save();x.translate(90,H-182);x.scale(.9,.9);x.lineCap="round";x.lineWidth=9;x.strokeStyle=BRAND.ink;
-  ["M50 10V72","M50 46C50 60 28 56 28 74","M50 46C50 60 72 56 72 74"].forEach(s=>x.stroke(new Path2D(s)));
-  [[28,BRAND.prefix],[50,BRAND.root],[72,BRAND.suffix]].forEach(([cx,c])=>{x.fillStyle=c;x.beginPath();x.arc(cx,82,9,0,7);x.fill()});x.restore();
-  x.fillStyle=BRAND.ink;x.font="800 56px Manrope, Inter, sans-serif";x.fillText("stemma",190,H-92);
-  x.fillStyle=BRAND.mute;x.font="500 30px Inter, sans-serif";x.textAlign="right";x.fillText("stemmaroots.com",W-90,H-96);x.textAlign="left";
-  return new Promise(r=>cv.toBlob(r,"image/png"));
+  drawFoot(x,W,H);
+  return toPng(cv);
 }
 const TOUCH=matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 if(!NATIVE&&!TOUCH)$("share").textContent="Save card"; // on a computer the button downloads the image
@@ -1576,31 +1695,20 @@ $("share").onclick=async()=>{
     // ready-made image: share right inside the tap. Not ready yet: make it now (a second or so).
     let blob=shareFor===key&&shareBlob;
     if(!blob){b.disabled=true;blob=await cardBlob(current);b.disabled=false;if(!blob)throw 0;shareFor=key;shareBlob=blob}
-    const file=new File([blob],txt(current.word)+"-stemma.png",{type:"image/png"});
-    if(NATIVE&&NP.Filesystem&&NP.Share){
-      const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]);fr.onerror=no;fr.readAsDataURL(blob)});
-      const w=await NP.Filesystem.writeFile({path:file.name,data:b64,directory:"CACHE"});
-      await NP.Share.share({title:txt(current.word)+" · Stemma",files:[w.uri]});return;
-    }
-    if(TOUCH&&navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title:txt(current.word)+" · Stemma"});return}
-      catch(e){if(e&&e.name==="AbortError")return} // closed the share sheet: nothing to do. Any other refusal: save the image instead
-    }
-    saveImage(blob,file.name);status("st",TOUCH?"Saved the card image.":"Card image saved to your Downloads folder.");setTimeout(()=>status("st",""),2500);
-  }catch(e){if(!(e&&e.name==="AbortError"))status("st","Couldn't make the card image. Please try again.",true)}
+    const r=await shareImage(blob,txt(current.word)+"-stemma.png",txt(current.word)+" · Stemma");
+    if(r==="saved"){status("st",TOUCH?"Saved the card image.":"Card image saved to your Downloads folder.");setTimeout(()=>status("st",""),2500)}
+  }catch(e){status("st","Couldn't make the card image. Please try again.",true)}
   finally{b.disabled=false}
 };
 
 /* ---------- progress ---------- */
-function siteUrl(){return NATIVE?"https://stemmaroots.com/":location.origin+location.pathname}
 function wordSlug(w){return encodeURIComponent(norm(w).replace(/\s+/g,"-"))}
 function wordUrl(w){return "https://stemmaroots.com/w/"+wordSlug(w)+"/"}
 function streak(){const set=new Set(saved.days),d=new Date();if(!set.has(ymd(d))){d.setDate(d.getDate()-1);if(!set.has(ymd(d)))return 0}let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
 // shown from 2 days on: a 1-day "streak" isn't a streak yet, and a bare "1 day" didn't say what it counted
 function renderStreak(){const k=streak(),S=$("streak");S.hidden=k<2;S.textContent=k+"-day streak";S.title="You've studied "+k+" days in a row";S.setAttribute("aria-label",S.title)}
 function markActive(){const t=ymd(new Date());if(!saved.days.includes(t)){saved.days.push(t);saved.days=saved.days.slice(-400)}persistLocal();renderStreak();maybeInstall()}
-function addFound(ws){let n=0;ws.forEach(w=>{w=txt(w).toLowerCase().trim();if(w&&!saved.found.includes(w)){saved.found.push(w);n++}});if(n){const t=ymd(new Date());saved.hist[t]=(saved.hist[t]||0)+n;const ks=Object.keys(saved.hist).sort();while(ks.length>60)delete saved.hist[ks.shift()];saved.found=saved.found.slice(-3000);persistLocal()}}
-function weekWords(){let n=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);n+=saved.hist[ymd(d)]||0}return n}
+function addFound(ws){let n=0;ws.forEach(w=>{w=txt(w).toLowerCase().trim();if(w&&!saved.found.includes(w)){saved.found.push(w);n++}});if(n){saved.found=saved.found.slice(-3000);persistLocal()}}
 function dueList(){const now=Date.now();return [...roots.values()].filter(r=>(r.due||0)<=now)}
 function mastered(){return [...roots.values()].filter(r=>(r.lvl||0)>=3).length}
 function grade(r,ok){r.lvl=ok?Math.min((r.lvl||0)+1,GAPS.length-1):0;r.due=sod()+GAPS[r.lvl]*DAY;roots.set(keyOf(r),r);persistLocal()}
@@ -1629,7 +1737,7 @@ function drawReview(){
   const B=$("rvbox");B.replaceChildren();$("rootsHome").hidden=!!rv;
   if(!rv)return;
   const r=rv.list[rv.i],box=el("div","play");
-  const top=el("div","ptop");const x=btn("x",null,()=>{rv=null;drawReview();renderRoots()});x.setAttribute("aria-label","Stop review");x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const top=el("div","ptop");const x=xBtn("Stop review",()=>{rv=null;drawReview();renderRoots()});
   const sg=el("div","segs");rv.list.forEach((_,i)=>sg.append(el("i",i<rv.i?"ok":i===rv.i?"now":"")));top.append(x,sg);box.append(top);
   const head=el("div","qw "+typ(r.type));head.append(el("span","w",txt(r.text)),el("small",null,r.from?"from “"+txt(r.from)+"”":""));box.append(head);
   box.append(el("p","ask","What does it mean?"));
@@ -1647,7 +1755,6 @@ function drawReview(){
   B.append(box);
 }
 const GROUPS=[["prefix","Prefixes","come first"],["root","Roots","carry the core meaning"],["suffix","Suffixes","come last"]];
-function treeWords(){const s=new Set();Object.values(tree).forEach(e=>e.words.forEach(w=>s.add(w)));return s.size}
 function rootTile(p){
   const b=btn("rt "+typ(p.type));b.append(el("b",null,txt(p.text)),el("span",null,koOn&&txt(p.ko)?txt(p.meaning)+" · "+p.ko:txt(p.meaning)));
   const lv=el("span","lv");lv.setAttribute("aria-label","Mastery "+(p.lvl||0)+" of 5");for(let i=1;i<=5;i++)lv.append(el("i",(p.lvl||0)>=i?"on":""));b.append(lv);
@@ -1675,7 +1782,9 @@ function weekSet(){
   const n=dayNum();for(let i=0;i<7;i++){const r=saved.daily[n-i];if(r&&Array.isArray(r.words))r.words.forEach(w=>out.add(norm(w)))}
   return out;
 }
-function openWords(f){wFilt=f;wQ="";saved.cview="words";store.set(saved);setMode("R")}
+let fromToday=false; // came into the Library from a Today button: show "← Back to Today"
+function openLib(view){saved.cview=view;store.set(saved);fromToday=true;setMode("R");applyCView()}
+function openWords(f){wFilt=f;wQ="";openLib("words")}
 function packParts(d){return (Array.isArray(d&&d.parts)?d.parts:[]).filter(p=>p&&txt(p.text)).map(p=>[txt(p.text),typ(p.type)])}
 function dictAdd(w,d){
   w=norm(w);if(!w||!d)return;const old=saved.dict[w];
@@ -1737,8 +1846,13 @@ function renderWords(){
   if(n>=8){const i=el("input","wfind");i.type="search";i.placeholder="Find in your words";i.setAttribute("aria-label","Find in your words");i.value=wQ;i.autocomplete="off";i.spellcheck=false;
     i.oninput=()=>{wQ=i.value;$("wlist").replaceWith(wordRows())};tools.append(i)}
   const so=el("div","wsort");so.setAttribute("role","group");so.setAttribute("aria-label","Sort");
-  [["recent","Recent"],["az","A–Z"]].forEach(([k,l])=>{const b=btn(null,l,()=>{wSort=k;saved.wsort=k;store.set(saved);renderWords()});b.setAttribute("aria-pressed",wSort===k);so.append(b)});
+  // switching only moves the thumb and swaps the list, so the thumb can slide (rebuilding the toggle would jump)
+  [["recent","Recent"],["az","A–Z"]].forEach(([k,l])=>{const b=btn(null,l,()=>{if(wSort===k)return;wSort=k;saved.wsort=k;store.set(saved);
+    so.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));thumb(b);$("wlist").replaceWith(wordRows())});
+    b.setAttribute("aria-pressed",wSort===k);so.append(b)});
   tools.append(so);V.append(tools,wordRows());
+  const place=()=>thumb(so.querySelector('[aria-pressed="true"]'));requestAnimationFrame(place);
+  if(window.ResizeObserver)new ResizeObserver(place).observe(so); // also when the Words view is shown later or fonts arrive
 }
 function applyCView(){
   const w=saved.cview==="words";$("wordsView").hidden=!w;$("rootsView").hidden=w;
@@ -1778,10 +1892,9 @@ function renderBuilder(){
     const p=build[type];const c=el("div","pc "+type+(p?"":" ph"));
     c.append(el("b",null,p?txt(p.text):"···"),el("span",null,p?txt(p.meaning):label));
     if(p||type==="root")P.append(c)});
-  $("find").disabled=!build.root||busy;$("find").textContent=build.root?"Is it a word?":"Pick a root first";
+  $("find").disabled=!build.root||busy;
 }
 function buildPieces(){return ["prefix","root","suffix"].map(t=>build[t]).filter(Boolean)}
-function putInBuilder(p){const t=typ(p.type)==="link"?"root":typ(p.type);build={prefix:null,root:null,suffix:null};build[t]=p;if(t!=="root")build.root=null;lastR=null;renderBuilder()}
 function renderTray(){renderBuilder()}
 function wordEl(w,parts){
   const s=el("div","w");
@@ -1881,7 +1994,7 @@ function drawDaily(){
   const T=$("today");T.replaceChildren();
   if(!dq){playing=false;renderHome();return}
   const [w,c]=dq.cards[dq.i],box=el("div","play");
-  const top=el("div","ptop");const x=btn("x",null,()=>{playing=false;renderHome()});x.setAttribute("aria-label","Pause Daily 5");x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const top=el("div","ptop");const x=xBtn("Pause Daily 5",()=>{playing=false;renderHome()});
   const sg=el("div","segs");dq.cards.forEach((_,i)=>sg.append(el("i",i<dq.marks.length?(dq.marks[i]?"ok":"no"):i===dq.i?"now":"")));
   top.append(x,sg,el("span","note",(dq.i+1)+"/"+dq.cards.length));top.lastChild.style.margin="0";box.append(top);
   box.append(el("p","note","Guess the meaning from its roots"));
@@ -1913,7 +2026,7 @@ function finishDaily(){
   saved.daily[t.key]={done:true,marks:dq.marks,words:dq.cards.map(x=>txt(x[1].word||x[0]))};
   const ks=Object.keys(saved.daily);if(ks.length>400)delete saved.daily[ks[0]];
   addFound(saved.daily[t.key].words);dq=null;persistLocal();markActive();track("daily-5-finished");
-  const T=$("today");T.replaceChildren();T.append(dailyResult(true));refreshBadges();
+  const T=$("today");T.replaceChildren();T.append(dailyResult(true));rBadge();
 }
 function untilMidnight(){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const mins=Math.round((m-d)/6e4);return Math.floor(mins/60)+"h "+(mins%60)+"m"}
 /* Daily 5 score as an image (emoji squares break in some apps, e.g. KakaoTalk on Windows). No words on it: everyone gets the same five. */
@@ -1923,7 +2036,7 @@ function sproutAt(x,cx,by,size,col){const k=size/24;x.save();x.translate(cx-12*k
 async function scoreBlob(){
   const t=todays(),rec=dailyRec();if(!rec)return null;const right=rec.marks.filter(Boolean).length,n=rec.marks.length,ds=dailyStreak();
   const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
-  try{await Promise.all(["800 260px Manrope","600 40px Inter","500 44px Inter"].map(f=>document.fonts.load(f)))}catch(e){}
+  await loadFonts(["800 260px Manrope","600 40px Inter","500 44px Inter"]);
   x.fillStyle=BRAND.bg;x.fillRect(0,0,W,H);x.textBaseline="alphabetic";
   const G="#2F6B51",MISS="#dfe3de";
   x.fillStyle=BRAND.mute;x.font="600 40px Inter, sans-serif";x.fillText("Daily 5"+(t.n?"  ·  #"+t.n:""),90,390);
@@ -1932,13 +2045,8 @@ async function scoreBlob(){
   const gap=18,bw=(W-180-gap*(n-1))/n,by=860;
   rec.marks.forEach((m,i)=>{const bx=90+i*(bw+gap);x.fillStyle=m?G:MISS;pill(x,bx,by,bw,14);if(m)sproutAt(x,bx+bw/2,by+2,96,G)});
   if(ds>1){x.fillStyle=BRAND.ink;x.font="600 40px Inter, sans-serif";x.fillText(ds+"-day streak",90,990)}
-  x.fillStyle="#e9ebef";x.fillRect(90,H-250,W-180,2);
-  x.save();x.translate(90,H-182);x.scale(.9,.9);x.lineCap="round";x.lineWidth=9;x.strokeStyle=BRAND.ink;
-  ["M50 10V72","M50 46C50 60 28 56 28 74","M50 46C50 60 72 56 72 74"].forEach(s=>x.stroke(new Path2D(s)));
-  [[28,BRAND.prefix],[50,BRAND.root],[72,BRAND.suffix]].forEach(([cx,c])=>{x.fillStyle=c;x.beginPath();x.arc(cx,82,9,0,7);x.fill()});x.restore();
-  x.fillStyle=BRAND.ink;x.font="800 56px Manrope, Inter, sans-serif";x.fillText("stemma",190,H-92);
-  x.fillStyle=BRAND.mute;x.font="500 30px Inter, sans-serif";x.textAlign="right";x.fillText("stemmaroots.com",W-90,H-96);x.textAlign="left";
-  return new Promise(r=>cv.toBlob(r,"image/png"));
+  drawFoot(x,W,H);
+  return toPng(cv);
 }
 let scoreFor=null,scoreImg=null;
 function prepScore(){const t=todays(),rec=dailyRec();if(!rec||!rec.done)return;const key=t.key+"|"+rec.marks.join()+"|"+dailyStreak();if(scoreFor===key&&scoreImg)return;scoreFor=key;scoreImg=null;
@@ -1949,17 +2057,219 @@ function shareScore(b){
   const key=t.key+"|"+rec.marks.join()+"|"+dailyStreak(),done=m=>{b.textContent=m;setTimeout(()=>b.textContent=scoreLabel(),1800)};
   (async()=>{try{
     let blob=scoreFor===key&&scoreImg;if(!blob){blob=await scoreBlob();if(!blob)throw 0;scoreFor=key;scoreImg=blob}
-    const file=new File([blob],"stemma-daily"+(t.n?"-"+t.n:"")+".png",{type:"image/png"});
-    if(NATIVE&&NP.Filesystem&&NP.Share){
-      const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]);fr.onerror=no;fr.readAsDataURL(blob)});
-      const w=await NP.Filesystem.writeFile({path:file.name,data:b64,directory:"CACHE"});await NP.Share.share({title:"Stemma Daily 5",files:[w.uri]});return}
-    if(TOUCH&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Stemma Daily 5"});return}catch(e){if(e&&e.name==="AbortError")return}}
-    saveImage(blob,file.name);done("Saved");
-  }catch(e){if(!(e&&e.name==="AbortError"))done("Couldn't save")}})();
+    if(await shareImage(blob,"stemma-daily"+(t.n?"-"+t.n:"")+".png","Stemma Daily 5")==="saved")done("Saved");
+  }catch(e){done("Couldn't save")}})();
+}
+/* ---------- Recap: two cards a month to share (root type + strangest word), made on the phone from the person's own history ---------- */
+const RECAP_MIN=10; // words looked at in the month before a Recap is worth sharing
+const RTYPES=[
+  {id:"observer",name:"The Observer",about:"seeing",line:"You notice what others miss.",bg:"#D9AC57",ink:"#43300E",sub:"#553E14",acc:"#8E3A17",soft:"#E8B98F",roots:["spect","vis","scope","phot","luc","par","sign"]},
+  {id:"speaker",name:"The Speaker",about:"words and voices",line:"You have a way with words.",bg:"#C9C3E6",ink:"#26245A",sub:"#3A376E",acc:"#3B3A8C",soft:"#DDD8F2",roots:["dict","voc","loqu","log","onym","nomin","rog","mand","scrib","graph"]},
+  {id:"maker",name:"The Maker",about:"making and shaping",line:"You want to know how things are put together.",bg:"#E3D3BC",ink:"#3D2B17",sub:"#5A4329",acc:"#B4532A",soft:"#EFC8AE",roots:["struct","fact","form","morph","pon","ten","sta","junct","plic","press","tort","flect","fract","rupt","sect","tend","solv"]},
+  {id:"traveler",name:"The Traveler",about:"moving",line:"Your words never sit still.",bg:"#BCD7E6",ink:"#1F3346",sub:"#3C5568",acc:"#B4532A",soft:"#F0C9B4",roots:["port","ject","mit","duct","ced","ven","grad","mov","fer","sequ","tract","pel","volv","vert","flu","pend"]},
+  {id:"feeler",name:"The Feeler",about:"feeling and the senses",line:"You feel things deeply.",bg:"#EDC6C0",ink:"#4A1E1A",sub:"#663430",acc:"#9C3A2E",soft:"#F2B3A8",roots:["path","sent","cord","phil","tact","aud","phon","son","spir","vol"]},
+  {id:"thinker",name:"The Thinker",about:"knowing and believing",line:"You want to know why.",bg:"#D3D8E3",ink:"#252B3A",sub:"#414A5E",acc:"#3B3A8C",soft:"#C6C8EC",roots:["sci","cred","soph","psych","jud","jur","fid","ver","lect","quir","mon","simil","dem","crat"]},
+  {id:"naturalist",name:"The Naturalist",about:"life and the living world",line:"You're curious about everything alive.",bg:"#C8DFD6",ink:"#163B33",sub:"#2F544B",acc:"#1E6B52",soft:"#A9D3BF",roots:["bio","geo","hydr","aqu","terr","mar","viv","mort","nat","gen","anthrop","corp","ped","manu","therm","chron","temp","metr"]}
+];
+const RMEAN=new Map(ROOT_MAP.map(r=>[r[0],r[1]]));
+function monthWords(y,m){const D=dictAll(),a=new Date(y,m,1).getTime(),b=new Date(y,m+1,1).getTime();return Object.keys(D).filter(w=>D[w].t>=a&&D[w].t<b)}
+// how many of the words use each root (a root counts once per word)
+function rootCounts(ws){const D=dictAll(),cnt=new Map();
+  ws.forEach(w=>{const seen=new Set();(D[w]?D[w].p:[]).forEach(([t,ty])=>{if(ty==="prefix")return;const r=ROOT_IDX.get(clean(t));if(r&&!seen.has(r[0])){seen.add(r[0]);cnt.set(r[0],(cnt.get(r[0])||0)+1)}})});return cnt}
+// the strongest type, and the runner-up when it has any roots at all
+function typeFor(cnt){const sc=RTYPES.map(t=>[t,t.roots.reduce((s,r)=>s+(cnt.get(r)||0),0)]).sort((a,b)=>b[1]-a[1]);
+  return sc[0][1]?{type:sc[0][0],second:sc[1][1]?sc[1][0]:null}:null}
+function monthType(Y,M){const ws=monthWords(Y,M);if(ws.length<RECAP_MIN)return null;const t=typeFor(rootCounts(ws));return t&&t.type}
+const shortName=t=>t.name.replace(/^The /,"");
+const aOr=w=>(/^[AEIOU]/.test(w)?"an ":"a ")+w;
+const RECAP_LAUNCH="2026-12"; // launch month: its Recap opens as soon as there are enough words, no waiting for the 31st
+// A Recap is for a finished month: it opens on the month's last day and stays until the 7th of the next month.
+function recapData(){
+  const now=new Date(),day=now.getDate();let y=now.getFullYear(),m=now.getMonth();const last=new Date(y,m+1,0).getDate();
+  const nameOf=(Y,M)=>new Date(Y,M,1).toLocaleDateString("en-US",{month:"long"});
+  const thisKey=y+"-"+String(m+1).padStart(2,"0"),teaser=()=>({ready:false,n:monthWords(y,m).length,month:nameOf(y,m),opens:new Date(y,m,last)});
+  let Y=y,M=m;
+  if(day===last||thisKey===RECAP_LAUNCH){}
+  else if(day<=7){const p=new Date(y,m-1,1);Y=p.getFullYear();M=p.getMonth()}
+  else return teaser();
+  const ws=monthWords(Y,M);
+  if(ws.length<RECAP_MIN&&!(Y===y&&M===m))return teaser(); // last month was too quiet: point ahead to this month's
+  y=Y;m=M;
+  const month=nameOf(y,m);
+  const D=dictAll(),cnt=rootCounts(ws),T=typeFor(cnt);
+  if(ws.length<RECAP_MIN||!T)return {ready:false,n:ws.length,month};
+  const type=T.type,second=T.second;
+  // the months before: last month's type, and how many months in a row it has been this one
+  let prev=null,run=1;
+  {let Y2=y,M2=m;for(let i=0;i<12;i++){const p=new Date(Y2,M2-1,1);Y2=p.getFullYear();M2=p.getMonth();const t=monthType(Y2,M2);
+    if(!i)prev=t;if(t&&t===type)run++;else break}}
+  const byCount=[...cnt.keys()].sort((a,b)=>cnt.get(b)-cnt.get(a));
+  // roots met for the first time this month (none of the earlier words used them)
+  const start=new Date(y,m,1).getTime(),before=new Set();
+  Object.values(D).forEach(e=>{if(e.t<start)e.p.forEach(([t,ty])=>{if(ty==="prefix")return;const r=ROOT_IDX.get(clean(t));if(r)before.add(r[0])})});
+  const fresh=byCount.filter(r=>!before.has(r)).slice(0,4);
+  const top=[...byCount.filter(r=>type.roots.includes(r)),...byCount.filter(r=>!type.roots.includes(r))].slice(0,3).map(r=>({r,m:RMEAN.get(r)||"",n:cnt.get(r)}));
+  // strangest word: a word with at least two explained pieces; longer, self-found (not one of our lists) and drawn words win
+  const lists=new Set([...WORDS_C,...WORDS_M].map(norm));
+  const pieces=d=>d.parts.filter(p=>typ(p.type)!=="link"&&txt(p.meaning)).length;
+  const rank=d=>{const w=norm(d.word);return w.length+pieces(d)*3+(lists.has(w)?0:20)+(PRESETS[w]?-40:0)+(d.drawing&&Array.isArray(d.drawing.shapes)&&d.drawing.shapes.length?6:0)};
+  const cands=ws.map(w=>cache[w]).filter(d=>goodCard(d)&&pieces(d)>=2);
+  const word=cands.length?cands.reduce((a,b)=>rank(b)>rank(a)?b:a):null;
+  return {ready:true,n:ws.length,month,key:y+"-"+m,type,second,prev,run,fresh,top,word};
+}
+const hexA=(h,a)=>"rgba("+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(",")+","+a+")";
+function fitFont(x,text,weight,start,min,maxW,fam){let fs=start;do{x.font=`${weight} ${fs}px ${fam||"Manrope, Inter, sans-serif"}`}while(x.measureText(text).width>maxW&&(fs-=2)>=min);return fs}
+// lines of words; a word marked {b:true} is drawn bold in the accent colour
+function richLines(x,words,maxW,font,bold){const out=[];let line=[],w=0;x.font=font;const sp=x.measureText(" ").width;
+  words.forEach(t=>{x.font=t.b?bold:font;const tw=x.measureText(t.s).width;if(line.length&&w+sp+tw>maxW){out.push(line);line=[];w=0}if(line.length)w+=sp;line.push({...t,w:tw});w+=tw});if(line.length)out.push(line);return out}
+function recapHead(x,c,month){
+  x.fillStyle=c.bg;x.fillRect(0,0,1080,1920);
+  drawLogo(x,96,150,.52,c.ink);
+  x.textBaseline="middle";x.fillStyle=c.ink;x.font="800 38px Manrope, Inter, sans-serif";x.fillText("stemma",162,177);
+  x.fillStyle=c.sub;x.font="600 30px Inter, sans-serif";x.textAlign="right";if("letterSpacing" in x)x.letterSpacing="3px";
+  x.fillText(("Recap · "+month).toUpperCase(),984,177);if("letterSpacing" in x)x.letterSpacing="0px";x.textAlign="left";x.textBaseline="alphabetic";
+}
+function recapFoot(x,c,cta){
+  x.fillStyle=c.ink;x.font="600 36px Inter, sans-serif";x.fillText(cta,96,1720);const w=x.measureText(cta).width;
+  x.save();x.translate(96+w+10,1720-29);x.scale(34/24,34/24);x.strokeStyle=c.ink;x.lineWidth=3.2;x.lineCap="round";x.lineJoin="round";x.stroke(new Path2D("M4 12h15M13 5.5l6.5 6.5-6.5 6.5"));x.restore();
+  x.fillStyle=c.sub;x.font="500 34px Inter, sans-serif";x.textAlign="right";x.fillText("stemmaroots.com",984,1720);x.textAlign="left";
+}
+function g2Rect(path,X,Y,W,H,R){const q=Math.min(R*2.3,W/2,H/2);
+  path.moveTo(X+q,Y);path.lineTo(X+W-q,Y);path.bezierCurveTo(X+W,Y,X+W,Y,X+W,Y+q);path.lineTo(X+W,Y+H-q);path.bezierCurveTo(X+W,Y+H,X+W,Y+H,X+W-q,Y+H);
+  path.lineTo(X+q,Y+H);path.bezierCurveTo(X,Y+H,X,Y+H,X,Y+H-q);path.lineTo(X,Y+q);path.bezierCurveTo(X,Y,X,Y,X+q,Y);path.closePath();return path}
+function cream(x,X,Y,W,H,R){x.fillStyle="#FAF6EC";x.fill(g2Rect(new Path2D(),X,Y,W,H,R))}
+// one small drawing per type, in a 200 × 160 box
+const EMBLEM={
+  observer(x,c){x.stroke(new Path2D("M22 80 Q70 34 118 80 Q70 126 22 80 Z"));x.fillStyle=c.soft;x.beginPath();x.arc(70,80,20,0,7);x.fill();x.stroke();x.fillStyle=c.ink;x.beginPath();x.arc(70,80,8,0,7);x.fill();
+    x.strokeStyle=c.acc;x.stroke(new Path2D("M128 70 L150 62 M130 80 L156 80 M128 90 L150 98"));x.fillStyle=c.acc;x.fill(new Path2D("M176 64 L180 74 L190 75 L182 82 L185 92 L176 86 L167 92 L170 82 L162 75 L172 74 Z"))},
+  speaker(x,c){const b=new Path2D("M44 30 H156 Q170 30 170 44 V96 Q170 110 156 110 H96 L66 134 L72 110 H44 Q30 110 30 96 V44 Q30 30 44 30 Z");x.fillStyle=c.soft;x.fill(b);x.stroke(b);x.strokeStyle=c.acc;x.stroke(new Path2D("M56 58 H144 M56 82 H118"))},
+  maker(x,c){[[40,96,c.soft],[104,96,null],[72,50,c.acc]].forEach(([X,Y,f])=>{const p=g2Rect(new Path2D(),X,Y,58,40,6);if(f){x.fillStyle=f;x.fill(p)}x.stroke(p)})},
+  traveler(x,c){x.save();x.setLineDash([2,11]);x.strokeStyle=c.acc;x.lineWidth=5;x.stroke(new Path2D("M34 124 C 76 126, 56 56, 104 64 S 150 98, 160 50"));x.restore();
+    x.fillStyle=c.ink;x.beginPath();x.arc(34,124,8,0,7);x.fill();x.stroke(new Path2D("M147 60 L160 46 L171 62"))},
+  feeler(x,c){const h=new Path2D("M100 138 C 44 100, 28 70, 46 48 C 63 28, 90 34, 100 56 C 110 34, 137 28, 154 48 C 172 70, 156 100, 100 138 Z");x.fillStyle=c.soft;x.fill(h);x.stroke(h);x.strokeStyle=c.acc;x.stroke(new Path2D("M60 62 Q66 52 76 50"))},
+  thinker(x,c){const b=new Path2D("M100 22 C 70 22, 52 44, 52 70 C 52 88, 64 100, 72 110 V122 H128 V110 C 136 100, 148 88, 148 70 C 148 44, 130 22, 100 22 Z");x.fillStyle=c.soft;x.fill(b);x.stroke(b);
+    x.stroke(new Path2D("M80 136 H120 M86 148 H114"));x.strokeStyle=c.acc;x.stroke(new Path2D("M86 92 L100 66 L114 92"))},
+  naturalist(x,c){x.stroke(new Path2D("M40 140 H160"));x.save();x.lineWidth=1;sproutAt(x,100,140,132,c.acc);x.restore()}
+};
+// draws a card's middle part with paint(x,top) (which returns where it ended), centred between the header and the footer
+async function recapCard(c,month,cta,paint){
+  const cv=document.createElement("canvas");cv.width=1080;cv.height=1920;const x=cv.getContext("2d");
+  recapHead(x,c,month);const end=await paint(x,318);
+  const off=Math.max(0,Math.min(160,(1600-end)/2));
+  if(off>8){recapHead(x,c,month);await paint(x,318+off)}
+  recapFoot(x,c,cta);return toPng(cv);
+}
+async function recapTypeBlob(R){
+  const c=R.type;
+  await loadFonts(["800 168px Manrope","800 38px Manrope","600 40px Inter","500 30px Inter"]);
+  return recapCard(c,R.month,"What's your root type?",(x,top)=>{
+    x.fillStyle=c.sub;x.font="600 40px Inter, sans-serif";x.fillText("Your root type",96,top);
+    const a=c.name.split(" ")[0],b=c.name.split(" ").slice(1).join(" ");
+    const fs=fitFont(x,b,800,150,90,888);x.fillStyle=c.ink;x.fillText(a,90,top+26+fs*.86);x.fillText(b,90,top+26+fs*1.78);
+    let y=top+26+fs*1.78;
+    if(R.second){y+=72;x.fillStyle=c.sub;x.font="600 44px Inter, sans-serif";x.fillText("with "+aOr(shortName(R.second))+" side",96,y)}
+    // against the months before: a streak of the same type, or what it was last month
+    const was=R.run>1?shortName(c)+", "+R.run+" months running":R.prev?"Last month: "+R.prev.name:"";
+    if(was){y+=58;x.fillStyle=c.acc;x.font="700 34px Inter, sans-serif";x.fillText(was,96,y)}
+    y+=46;
+    cream(x,96,y,300,240,32);
+    x.save();x.translate(116,y+16);x.scale(1.3,1.3);x.lineWidth=3;x.lineCap="round";x.lineJoin="round";x.strokeStyle=c.ink;EMBLEM[c.id](x,c);x.restore();
+    const words=[..."Most of your words are about".split(" ").map(s=>({s})),...(c.about+".").split(" ").map(s=>({s,b:true}))];
+    const F="600 44px Inter, sans-serif",B="800 44px Inter, sans-serif",L=richLines(x,words,544,F,B);
+    let ty=y+120-(L.length-1)*29+15;
+    L.forEach(line=>{let px=440;line.forEach(t=>{x.font=t.b?B:F;x.fillStyle=t.b?c.acc:c.ink;x.fillText(t.s,px,ty);x.font=F;px+=t.w+x.measureText(" ").width});ty+=58});
+    y+=240+66;
+    x.fillStyle=c.sub;x.font="600 34px Inter, sans-serif";x.fillText("Your top "+(R.top.length>1?R.top.length+" roots":"root"),96,y);y+=24;
+    const tw=(888-36)/3;
+    R.top.forEach((t,i)=>{const X=96+i*(tw+18);cream(x,X,y,tw,170,28);
+      x.fillStyle=c.acc;fitFont(x,t.r,800,58,34,tw-56);x.fillText(t.r,X+28,y+72);
+      x.fillStyle=c.ink;fitFont(x,t.m,600,30,22,tw-56,"Inter, sans-serif");x.fillText(t.m,X+28,y+114);
+      x.fillStyle=c.sub;x.font="500 26px Inter, sans-serif";x.fillText(t.n+(t.n===1?" word":" words"),X+28,y+148)});
+    y+=170;
+    // roots met for the first time this month: different every month
+    if(R.fresh&&R.fresh.length){y+=52;x.fillStyle=c.sub;x.font="600 34px Inter, sans-serif";const lb="New this month";x.fillText(lb,96,y+38);
+      let px=96+x.measureText(lb).width+22;x.font="700 34px Manrope, Inter, sans-serif";
+      R.fresh.forEach(r=>{const w=x.measureText(r).width+44;if(px+w>984)return;cream(x,px,y,w,58,16);x.fillStyle=c.acc;x.fillText(r,px+22,y+40);px+=w+12});y+=58}
+    y+=104;
+    x.fillStyle=c.ink;x.font="800 66px Manrope, Inter, sans-serif";wrapText(x,c.line,888).slice(0,2).forEach(l=>{x.fillText(l,94,y);y+=72});
+    return y-72;
+  });
+}
+function drawingImage(shapes,c){
+  const s=document.createElementNS(SVGNS,"svg");drawShapes(s,shapes);if(!s.childNodes.length)return Promise.resolve(null);
+  s.setAttribute("xmlns",SVGNS);s.setAttribute("viewBox","0 0 200 160");s.setAttribute("width","600");s.setAttribute("height","480");
+  const st=document.createElementNS(SVGNS,"style");
+  st.textContent=`*{stroke:${c.ink};stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.f-none{fill:none}.f-soft{fill:${c.soft}}.f-accent{fill:${c.acc}}.f-ink{fill:${c.ink}}text{stroke:none;fill:${c.sub};font:500 11px sans-serif}`;
+  s.prepend(st);
+  return new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(s))});
+}
+async function recapWordBlob(R){
+  const d=R.word,w=txt(d.word);
+  // the colour follows the word, never the same as the root-type card next to it
+  const pal=RTYPES.filter(t=>t!==R.type),c=pal[[...norm(w)].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%pal.length];
+  await loadFonts(["800 146px Manrope","700 56px Manrope","600 40px Inter","500 36px Inter","700 36px Inter"]);
+  const shapes=d.drawing&&Array.isArray(d.drawing.shapes)&&d.drawing.shapes.length?d.drawing.shapes:null;
+  const im=shapes?await drawingImage(shapes,c):null;
+  const parts=d.parts.map(p=>({t:txt(p.text),ty:typ(p.type),m:txt(p.meaning)})),pcs=parts.filter(p=>p.ty!=="link"),rows=pcs.filter(p=>p.m);
+  return recapCard(c,R.month,"Find your strangest word",(x,top)=>{
+    x.fillStyle=c.sub;x.font="600 40px Inter, sans-serif";x.fillText("The strangest word you met",96,top);
+    const fs=fitFont(x,w,800,146,56,888);x.fillStyle=c.ink;x.fillText(w,92,top+28+fs*.82);
+    let y=top+28+fs*.82+64;
+    const lit=txt(d.literal)||txt(d.gist);x.font="700 54px Manrope, Inter, sans-serif";const litL=wrapText(x,lit,776).slice(0,3);
+    const boxH=56+84+28+rows.length*56+36+2+36+litL.length*64+30;
+    cream(x,96,y,888,boxH,40);
+    let by=y+56+66;
+    // the pieces joined with "+", each in its part colour (beginning green, root rust, ending indigo, as in the app)
+    const es=fitFont(x,pcs.map(p=>p.t).join(" + "),800,84,40,776);let px=152;
+    pcs.forEach((p,i)=>{x.font=`800 ${es}px Manrope, Inter, sans-serif`;
+      if(i){x.fillStyle=c.ink;x.fillText(" + ",px,by);px+=x.measureText(" + ").width}
+      x.fillStyle=BRAND[p.ty]||c.ink;x.fillText(p.t,px,by);px+=x.measureText(p.t).width});
+    by+=72;
+    rows.forEach(p=>{x.font="700 36px Inter, sans-serif";x.fillStyle=BRAND[p.ty]||c.ink;x.fillText(p.t,152,by);const tw=x.measureText(p.t+"   ").width;
+      x.fillStyle=c.ink;fitFont(x,p.m,500,36,24,776-tw,"Inter, sans-serif");x.fillText(p.m,152+tw,by);by+=56});
+    x.fillStyle=hexA(c.ink,.14);x.fillRect(152,by,776,2);by+=84;
+    x.fillStyle=c.ink;x.font="700 54px Manrope, Inter, sans-serif";litL.forEach(l=>{x.fillText(l,152,by);by+=64});
+    y+=boxH+48;
+    // its picture when it has one; otherwise a line to smile at
+    if(im&&y+330<1620){const H=Math.min(400,1620-y);cream(x,96,y,888,H,40);const h=H-48,wd=h*1.25;x.drawImage(im,96+(888-wd)/2,y+24,wd,h);return y+H}
+    y+=50;x.fillStyle=c.ink;x.font="800 70px Manrope, Inter, sans-serif";wrapText(x,"Yes, there's a word for that.",888).forEach(l=>{x.fillText(l,94,y);y+=76});
+    return y-76;
+  });
+}
+let recapUrls=[];
+function openRecap(){
+  const R=recapData();if(!R.ready)return;
+  lastFocus=document.activeElement;
+  const S=sheetFrame("sheet mini recapS");
+  S.append(el("h2","rch","Your "+R.month+" Recap"),el("p","note","Made on your phone from the words you read. Nothing is sent anywhere."));
+  const row=el("div","rcards");S.append(row);
+  recapUrls.forEach(u=>URL.revokeObjectURL(u));recapUrls=[];
+  const save=!NATIVE&&!TOUCH,label=save?"Save both cards":"Share both cards";
+  const jobs=[["root-type",recapTypeBlob,"Your root type"],...(R.word?[["strangest-word",recapWordBlob,"Strangest word"]]:[])];
+  const all=el("button",null,jobs.length>1?label:(save?"Save card":"Share card"));all.type="button";all.disabled=true;
+  const flash=(b,m,back)=>{b.textContent=m;setTimeout(()=>b.textContent=back,1800)};
+  const go=async(items,b,back)=>{try{const r=await shareImages(items,"My Stemma Recap");if(r!=="cancel")items.forEach(i=>track("recap-"+i.id));if(r==="saved"&&b)flash(b,"Saved",back)}catch(e){if(b)flash(b,"Couldn't save",back)}};
+  const made=jobs.map(([id,make,alt])=>{
+    const f=btn("rcard");f.setAttribute("aria-label",(save?"Save ":"Share ")+alt.toLowerCase()+" card");const im=el("img");im.alt="";f.append(im);row.append(f);
+    return make(R).then(blob=>{if(!blob)throw 0;const u=URL.createObjectURL(blob);recapUrls.push(u);im.src=u;const it={blob,name:"stemma-recap-"+id+".png",id};f.onclick=()=>go([it],all,all.textContent);return it})
+      .catch(()=>{f.replaceWith(el("p","note","Couldn't make this card. Close and try again."));return null})});
+  Promise.all(made).then(items=>{items=items.filter(Boolean);if(!items.length)return;const back=all.textContent;all.disabled=false;all.onclick=()=>go(items,all,back)});
+  {const rw=el("div","row");rw.append(all);S.append(rw)}if(jobs.length>1)S.append(el("p","note rhint","Or tap a card to "+(save?"save":"share")+" just that one."));
+  showSheet(S);
+}
+function recapTile(){
+  const R=recapData();
+  if(!R.ready){
+    if(R.n<3)return null;
+    const when=R.opens?" on "+R.opens.toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";
+    return el("p","note rlock",R.n>=RECAP_MIN?"Your "+R.month+" Recap opens"+when+". "+R.n+" words so far.":"Your "+R.month+" Recap opens"+when+" once you've read "+RECAP_MIN+" words ("+R.n+" so far).")}
+  const t=el("div","tile2 recapT");
+  t.append(el("p","k","Recap · "+R.month),el("h3",null,"You're "+aOr(shortName(R.type))),el("p",null,(R.second?"With "+aOr(shortName(R.second))+" side. ":"")+"Your root type and the strangest word you met, as cards to share."));
+  const a=el("div","act");a.append(btn("ghost","Open Recap",openRecap));t.append(a);return t;
 }
 function dailyResult(fresh){
   const t=todays(),rec=dailyRec(),right=rec.marks.filter(Boolean).length,box=el("div","play");
-  const top=el("div","ptop");const x=btn("x",null,()=>{playing=false;renderHome()});x.setAttribute("aria-label","Close");x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const top=el("div","ptop");const x=xBtn("Close",()=>{playing=false;renderHome()});
   const sg=el("div",fresh?"segs fill":"segs");rec.marks.forEach(m=>sg.append(el("i",m?"ok":"no")));top.append(x,sg);box.append(top);
   box.append(el("p","note",t.n?"Daily 5 · #"+t.n:"Daily 5 · sample"));
   const s=el("p","score",right+"/"+rec.marks.length);box.append(s);
@@ -2044,7 +2354,7 @@ function renderHome(){
   const due=dueList().length,rc=el("div","tile2");
   rc.append(el("p","k","Your roots"));
   if(due){rc.append(el("h3",null,due+(due===1?" root to review":" roots to review")),el("p",null,"Quick quiz, spaced out so they stick."));const a=el("div","act");a.append(btn("ghost","Review",e=>grow(e.currentTarget,startReview)));rc.append(a)}
-  else if(roots.size){rc.append(el("h3",null,"All caught up"),el("p",null,"Next review "+whenNext()+"."));const a=el("div","act");a.append(btn("ghost","See your roots",()=>setMode("R")));rc.append(a)}
+  else if(roots.size){rc.append(el("h3",null,"All caught up"),el("p",null,"Next review "+whenNext()+"."));const a=el("div","act");a.append(btn("ghost","See your roots",()=>openLib("roots")));rc.append(a)}
   else{rc.append(el("h3",null,"Start a collection"),el("p",null,"Save a hard root with “+”. It comes back here for quick reviews."));const a=el("div","act");a.append(btn("ghost","Look up a word",()=>{setMode("S");$("q").focus()}));rc.append(a)}
   g.append(rc);T.append(g);
   // numbers
@@ -2054,8 +2364,8 @@ function renderHome(){
    [[ww,ww===1?"word this week":"words this week",()=>openWords("week")],[kn,kn===1?"word built from your roots":"words built from your roots",()=>openWords("built")]]
     .forEach(([v,l,fn])=>{if(v>0){const d=n(v,l);const b=btn("num nbtn");b.append(...d.childNodes);b.onclick=fn;nums.append(b)}})}
   if(nums.children.length)T.append(nums);
+  {const rt=recapTile();if(rt)T.append(rt)}
 }
-function refreshBadges(){rBadge()}
 
 /* ---------- navigation ---------- */
 function setMode(m){
@@ -2068,7 +2378,8 @@ function setMode(m){
   rBadge();
   if(m==="S")fitParse($("parse"))
   if(m!=="S"){fromDaily=false;if(!playing)fromRes=false}
-  if(m!=="R")wFilt=null;
+  if(m!=="R"){wFilt=null;fromToday=false}
+  $("backT").hidden=!(m==="R"&&fromToday);
   const dOn=!!(m==="S"&&fromDaily&&playing&&dq);$("dBar").hidden=!dOn;document.body.classList.toggle("dnav",dOn);
   if(dOn)$("dNext").textContent=dq.i+1>=dq.cards.length?"See my score":"Next word ("+(dq.i+2)+"/"+dq.cards.length+")";
   document.querySelector("footer").hidden=m!=="S";
@@ -2163,8 +2474,60 @@ document.addEventListener("keydown",e=>{
 
 /* ---------- wiring ---------- */
 function thumb(b){const g=b&&b.parentNode;if(!g||!b.offsetWidth)return;g.style.setProperty("--tx",b.offsetLeft+"px");g.style.setProperty("--tw",b.offsetWidth+"px");if(!g.classList.contains("ready"))requestAnimationFrame(()=>g.classList.add("ready"))}
+$("backT").onclick=()=>setMode("T");
 function cThumb(){thumb($(saved.cview==="words"?"cW":"cR"))}
-function tThumb(){thumb(document.querySelector('.seg [aria-selected="true"]'))}
+// the lens: span.lens (position) > b (squash and stretch) > i.gl (glass)
+const LENS=(()=>{const n=document.querySelector("nav.seg"),L=el("span","lens"),w=el("b");L.setAttribute("aria-hidden","true");w.append(el("i","gl"));L.append(w);n.prepend(L);return L})();
+let lensAt=null;
+function moveLens(b){
+  if(!b||!b.offsetWidth)return;
+  const phone=matchMedia("(max-width:600px)").matches,ix=phone?3:0,iy=0;
+  const x=b.offsetLeft+ix,y=b.offsetTop+iy,w=b.offsetWidth-2*ix,h=b.offsetHeight-2*iy;
+  Object.assign(LENS.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"});
+  const from=lensAt;lensAt={x,h,id:b.id};
+  if(!from||from.h!==h){requestAnimationFrame(()=>LENS.classList.add("on"));return}
+  if(from.id===b.id||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const dx=from.x-x,k=Math.min(1,Math.abs(dx)/(w*2.2)),sx=.2*k,sy=.13*k;
+  // glide over, overshoot a touch and settle back; the overshoot never reaches past the bar's inner edge
+  const nav=b.parentNode,room=dx<0?nav.clientWidth-(x+w):x,ov=Math.max(0,Math.min(Math.abs(dx)*.04,room-4))*Math.sign(dx);
+  LENS.animate([{transform:`translateX(${dx}px)`,easing:"cubic-bezier(.3,.75,.35,1)"},{transform:`translateX(${-ov}px)`,offset:.6,easing:"cubic-bezier(.4,0,.3,1)"},{transform:"none"}],{duration:620});
+  // stretch along the move, squash across it, then a small rebound
+  LENS.firstChild.animate([{transform:"none"},{transform:`scale(${1+sx},${1-sy})`,offset:.22},{transform:`scale(${1-sx*.35},${1+sy*.4})`,offset:.5},
+    {transform:`scale(${1+sx*.1},${1-sy*.1})`,offset:.74},{transform:"none"}],{duration:620,easing:"ease-out"});
+  // the chosen tab's icon and label come into focus as the glass arrives
+  b.animate([{filter:"blur(2px)",opacity:.55},{filter:"none",opacity:1}],{duration:260,easing:"ease-out"});
+}
+// phone: "How it got there" and "Same roots, other words" fold to one line so the word page stays short.
+// What you open stays open next time (saved.fold).
+[["story",$("story").parentNode],["fam",$("famSec")]].forEach(([k,sec])=>{
+  sec.classList.add("fold");const h=sec.querySelector("h3"),b=el("button","foldb");b.type="button";
+  b.append(el("span",null,h.textContent));if(k==="fam")b.append(el("span","fc"));
+  b.insertAdjacentHTML("beforeend",'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+  h.replaceChildren(b);
+  const set=o=>{sec.classList.toggle("open",o);b.setAttribute("aria-expanded",o)};set(!!(saved.fold||{})[k]);
+  b.onclick=()=>{const o=!sec.classList.contains("open");saved.fold={...(saved.fold||{}),[k]:o};store.set(saved);set(o)};
+});
+// Chrome only: the bar's rim bends what's under it, like real glass. A displacement map is drawn for the bar's exact
+// size: inside a ~16px band along the edge, each point looks a little further in, so the content there is squeezed and
+// mirrored the way a glass edge does it. Other browsers (Safari, the iPhone app) keep the frosted glass without it.
+const LG=(()=>{const ua=navigator.userAgentData;return !!(ua&&ua.brands&&ua.brands.some(b=>/Chromium/.test(b.brand)))})();
+function lensGlass(){
+  if(!LG)return;const n=document.querySelector("nav.seg");const W=Math.round(n.offsetWidth),H=Math.round(n.offsetHeight);if(!W||!H)return;
+  let f=$("lgRimDefs");if(f&&f.dataset.k===W+"x"+H)return;
+  if(!f){f=document.createElementNS(SVGNS,"svg");f.id="lgRimDefs";f.setAttribute("width","0");f.setAttribute("height","0");f.setAttribute("aria-hidden","true");f.style.position="absolute";
+    f.innerHTML='<filter id="lgRim" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" scale="44" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    document.body.append(f);document.documentElement.classList.add("lgx")}
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),im=x.createImageData(W,H),R=H/2,band=16;
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++){
+    // distance to the capsule's edge, and the outward direction there
+    const cx=Math.min(Math.max(px+.5,R),W-R),dx=px+.5-cx,dy=py+.5-R,r=Math.hypot(dx,dy)||1,d=R-r;
+    let ox=0,oy=0;if(d>0&&d<band){const k=Math.pow(1-d/band,2);ox=-dx/r*k;oy=-dy/r*k}
+    const o=(py*W+px)*4;im.data[o]=128+ox*127;im.data[o+1]=128+oy*127;im.data[o+2]=128;im.data[o+3]=255}
+  x.putImageData(im,0,0);
+  f.dataset.k=W+"x"+H;const fi=f.querySelector("feImage");fi.setAttribute("href",c.toDataURL());fi.setAttribute("width",W);fi.setAttribute("height",H);
+  f.querySelector("filter").setAttribute("width",W);f.querySelector("filter").setAttribute("height",H);
+}
+function tThumb(){moveLens(document.querySelector('.seg [aria-selected="true"]'));lensGlass()}
 if(window.ResizeObserver){new ResizeObserver(cThumb).observe($("cW").parentNode);new ResizeObserver(tThumb).observe(document.querySelector("nav.seg"))}
 function cSwap(v){if(saved.cview===v)return;saved.cview=v;store.set(saved);if(v==="words")applyCView();else renderRoots();const V=$(v==="words"?"wordsView":"rootsView");V.classList.remove("cswap");void V.offsetWidth;V.classList.add("cswap")}
 $("cW").onclick=()=>cSwap("words");
@@ -2172,7 +2535,7 @@ $("cR").onclick=()=>cSwap("roots");
 $("dBack").onclick=()=>{fromDaily=false;setMode("T")};
 $("dNext").onclick=()=>{fromDaily=false;setMode("T");const n=$("today").querySelector("[data-next]");if(n)n.click()};
 $("home").onclick=()=>{playing=false;setMode("T")};
-$("tabT").onclick=()=>{if(mode==="T"&&playing){playing=false}setMode("T")};$("tabS").onclick=()=>setMode("S");$("tabP").onclick=()=>setMode("P");$("tabR").onclick=()=>setMode("R");
+$("tabT").onclick=()=>{if(mode==="T"&&playing){playing=false}setMode("T")};$("tabS").onclick=()=>setMode("S");$("tabP").onclick=()=>setMode("P");$("tabR").onclick=()=>{fromToday=false;setMode("R")};
 const hashMode=()=>location.hash==="#roots"?"R":location.hash==="#search"?"S":location.hash==="#read"?"P":"T";
 window.addEventListener("hashchange",()=>setMode(hashMode()));
 $("f").addEventListener("submit",e=>{e.preventDefault();trail=[];fromRes=false;lookup($("q").value)});
@@ -2207,7 +2570,7 @@ async function loadWords(){
     const DL=Array.isArray(j.daily)?j.daily.filter(w=>/^[a-z]{5,}$/.test(w)):[];
     POOL=DL.length>=50?(()=>{const p=[...new Set(DL)],r=rng(20261204);for(let i=p.length-1;i>0;i--){const k=Math.floor(r()*(i+1));[p[i],p[k]]=[p[k],p[i]]}return p})():[...seeded(WORDS_C,20261202),...seeded(WORDS_M,20261203)];
     if(NATIVE)scheduleReminders();
-    if(current)render(current,true);refreshBadges();if(mode==="T"&&!playing)renderHome();prefetchDaily();
+    if(current)render(current,true);rBadge();if(mode==="T"&&!playing)renderHome();prefetchDaily();
   }catch(e){}
 }
 
@@ -2226,7 +2589,7 @@ backfillTree();
 renderRecent();
 ["benevolent","telescope","transparent"].forEach(w=>$("tryChips").append(btn("chip",w,()=>lookup(w))));
 if(saved.recent.length&&cache[saved.recent[0]])render(cache[saved.recent[0]]);else $("intro").hidden=false;
-renderTray();renderStreak();refreshBadges();
+renderTray();renderStreak();rBadge();
 
 /* ---------- Read: paste a passage, tap any word to see its roots in place ---------- */
 const SAMPLE="The new mayor promised a transparent budget, and for a while the city believed her. She seemed benevolent, the kind of leader who remembers everyone's name. But a few circumspect reporters kept asking where the money went. Looked at through the telescope of hindsight, the story reads less like kindness and more like a careful performance, though calling her malevolent would still go too far.";
@@ -2267,13 +2630,11 @@ function markRead(s,d){
 function readWord(s){
   const w=s.dataset.w;lastFocus=s;
   document.querySelectorAll("#pOut .on").forEach(x=>x.classList.remove("on"));s.classList.add("on");
-  const S=$("sheet");S.replaceChildren();S.className="sheet mini";
-  const g=el("div","grab");g.setAttribute("aria-hidden","true");S.append(g);dragClose(g,S);
-  const x=btn("x",null,closeSheet);x.setAttribute("aria-label","Close");x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';S.append(x);
+  const S=sheetFrame("sheet mini");
   const body=el("div");S.append(body);
   {const big=el("div","big2 wait2");big.append(el("span",null,w));const st=el("ol","steps st2");["Splitting it into roots","Writing a memory trick","Double-checking every fact"].forEach((t,i)=>st.append(el("li",i?"":"on",t)));body.append(big,st);
    const mark=i=>[...st.children].forEach((li,j)=>{li.className=j<i?"done":j===i?"on":""});const T=[setTimeout(()=>mark(1),7000),setTimeout(()=>mark(2),15000)];S._wt=T}
-  $("scrim").hidden=false;S.hidden=false;S.focus();
+  showSheet(S);
   getCard(w).then(d=>{
     (S._wt||[]).forEach(clearTimeout);
     if(S.hidden||!s.classList.contains("on"))return;
