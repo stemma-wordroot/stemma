@@ -610,9 +610,9 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
   --barsh:0 2px 12px rgba(0,0,0,.35),0 .5px 1.5px rgba(0,0,0,.3);
   --pill:rgba(255,255,255,.14);--pillrim:none}
 .seg::before{display:none!important}
-.seg{background:var(--bar);border-color:transparent!important;border-radius:999px;overflow:hidden;box-shadow:var(--barrim),var(--barsh);
+.seg{background:var(--bar);border-color:transparent!important;border-radius:999px;box-shadow:var(--barrim),var(--barsh);
   -webkit-backdrop-filter:var(--barfx);backdrop-filter:var(--barfx)}
-/* overflow:hidden above: the pill can never bounce or stretch out of the bar */
+/* the bounce never reaches past the bar's inner edge (moveLens limits the overshoot); only a lifted lens may rise above it */
 /* Chrome: the rim refracts (the map is made in lensGlass) */
 .lgx .seg{backdrop-filter:url(#lgRim) var(--barfx)}
 .seg button[aria-selected=true]{color:var(--ink)}
@@ -639,6 +639,36 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
 }
 /* keyboard focus on a tab: a soft ring that follows the capsule, not a hard outline */
 .seg button:focus-visible{outline:none;border-radius:999px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 22%,transparent)}
+/* lifted glass (press and hold on a touch screen) */
+.seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media(pointer:coarse){.seg{touch-action:none}}
+.lens b{transition:transform .26s cubic-bezier(.3,1.5,.5,1)}
+.lift .lens b{transform:scale(1.16,1.22)}
+/* lifted, the glass rises above the tabs and works as a lens: .mag holds a copy of the tab row that moves with the finger,
+   magnified and bent at the rim by an SVG displacement filter (lensWarp). The filter shifts red, green and blue by slightly
+   different amounts, so the colour fringes come from the refraction itself, strongest at the rim. */
+:root{--magbg:rgba(248,249,251,.95)}:root.isdark{--magbg:rgba(46,47,51,.95)}
+.lift .lens{z-index:2}
+.lens .mag{position:absolute;inset:0;border-radius:999px;overflow:hidden;background:var(--magbg);opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
+.lift .lens .mag{opacity:1;visibility:visible;transition:opacity .12s}
+/* Safari and the iPhone app (no SVG lens filter there): stacked copies of the tab row, from shrunk at the rim (what is beside
+   the glass is drawn in at its edge) to magnified in the middle; each layer's edge fades out (featherMask), so it blends smoothly. */
+.lens .ly{position:absolute;background:var(--magbg);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.lgw .lens .mag{inset:-16px;border-radius:0;overflow:visible}
+.lgw .lens .ly{display:none}
+.lens{transform-origin:50% 50%}
+.lens .mrow{position:absolute;display:block}
+.lens .mrow button{position:absolute;margin:0}
+.lens .mrow button.on{color:var(--ink)}
+.lift .lens .gl{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.85),inset 0 1.5px 1.5px rgba(255,255,255,.95),inset 0 -1px 2px rgba(255,255,255,.55),
+    inset 5px 3px 7px -4px rgba(255,110,165,.5),inset -5px -3px 7px -4px rgba(80,160,255,.5),
+    inset -4px 4px 7px -5px rgba(110,220,170,.4),inset 4px -4px 7px -5px rgba(255,200,90,.4),
+    0 8px 22px rgba(28,40,90,.16),0 1px 3px rgba(28,40,90,.1)}
+:root.isdark .lift .lens .gl{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 55%);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 0 1.5px 1.5px rgba(255,255,255,.35),
+    inset 5px 3px 7px -4px rgba(255,110,165,.4),inset -5px -3px 7px -4px rgba(80,160,255,.4),0 8px 22px rgba(0,0,0,.45)}
+@media(prefers-reduced-motion:reduce){.lift .lens b{transform:none}}
 </style>
 </head>
 <body>
@@ -2497,6 +2527,82 @@ function moveLens(b){
   // the chosen tab's icon and label come into focus as the glass arrives
   b.animate([{filter:"blur(2px)",opacity:.55},{filter:"none",opacity:1}],{duration:260,easing:"ease-out"});
 }
+// Touch: press and hold the tab bar (or start sliding along it) and the glass lifts: it grows, clears up and shows a faint
+// rim. It then follows the finger like a drop of liquid, trailing a little and stretching with speed, and works as a lens:
+// the tabs it passes over are magnified in the middle and drawn in and bent at the rim. In Chrome one SVG filter does the
+// bending (lensWarp); elsewhere (Safari, the iPhone app) a stack of copies of the tab row, each a little more magnified
+// towards the middle and each with a soft edge (featherMask), so the magnification changes smoothly from rim to centre.
+// In the iPhone app each tab passed gives a light tap. Letting go picks the tab under the finger, and the glass settles
+// in with the usual bounce. A quick tap works as before.
+(()=>{
+  const nav=document.querySelector("nav.seg"),tabs=[...nav.querySelectorAll('[role="tab"]')];
+  const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hap=k=>{const H=NP.Haptics;if(!H)return;const f=k==="lift"?()=>{H.impact({style:"LIGHT"});return H.selectionStart()}:k==="end"?()=>H.selectionEnd():()=>H.selectionChanged();try{Promise.resolve(f()).catch(()=>{})}catch(e){}};
+  let P=null,swallow=false,warp=false;
+  // layer 0 is the rim (row shrunk to .9: what is beside the glass shows at its edge); layers 1..6 step in 2.5px at a time,
+  // each magnified a little more, up to 1.18 in the middle
+  const K=7,kOf=i=>.9+.28*Math.pow(i/(K-1),.8),inset=i=>i*2.5;
+  const M=el("span","mag"),row=el("span","mrow");M.append(row);
+  const LY=[];for(let i=1;i<K;i++){const e=el("span","ly"),r=el("span","mrow");e.append(r);M.append(e);LY.push({e,r,i})}
+  LENS.firstChild.prepend(M);
+  const copy=()=>tabs.map(t=>{const c=t.cloneNode(true);c.removeAttribute("id");c.removeAttribute("role");c.removeAttribute("aria-selected");c.removeAttribute("aria-controls");c.classList.toggle("on",t.getAttribute("aria-selected")==="true");c.tabIndex=-1;
+      Object.assign(c.style,{left:t.offsetLeft+"px",top:t.offsetTop+"px",width:t.offsetWidth+"px",height:t.offsetHeight+"px"});return c});
+  const mirror=()=>{ // copy the tabs as they are now, at the same places
+    const w=LENS.offsetWidth,h=LENS.offsetHeight;
+    warp=LG&&lensWarp(w,h);nav.classList.toggle("lgw",warp);M.style.filter=warp?"url(#lgLens)":"";
+    const size={width:nav.clientWidth+"px",height:nav.clientHeight+"px"};
+    row.replaceChildren(...copy());Object.assign(row.style,size);
+    LY.forEach(l=>{l.e.hidden=warp;if(warp){l.r.replaceChildren();return}
+      const n=inset(l.i),m=`url(${featherMask(w-2*n,h-2*n,4)})`;
+      l.r.replaceChildren(...copy());Object.assign(l.r.style,size);
+      Object.assign(l.e.style,{inset:n+"px",webkitMaskImage:m,maskImage:m})});
+  };
+  // a row copy, offset so it lines up with the real tabs, scaled k (on screen) about the glass's centre
+  const aim=(r,o,x,k)=>{const t=LENS.offsetTop,w=LENS.offsetWidth,h=LENS.offsetHeight;
+    Object.assign(r.style,{left:o-x+"px",top:o-t+"px",transformOrigin:`${x+w/2}px ${t+h/2}px`,transform:still()?"none":`scale(${(k/1.16).toFixed(4)},${(k/1.22).toFixed(4)})`})};
+  const nearest=cx=>tabs.reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-cx)<Math.abs(a.offsetLeft+a.offsetWidth/2-cx)?b:a);
+  const target=fx=>{const w=LENS.offsetWidth,pad=parseFloat(getComputedStyle(nav).paddingLeft)||0;return Math.max(pad,Math.min(nav.clientWidth-pad-w,fx-w/2))};
+  const draw=x=>{ // put the glass at x and line the copies up
+    LENS.style.left=x+"px";
+    // the glass grows 16% wide and 22% tall (.lift .lens b); the view inside is scaled evenly, never stretched by it
+    if(warp)aim(row,16,x,1.18);else{aim(row,0,x,kOf(0));LY.forEach(l=>aim(l.r,-inset(l.i),x,kOf(l.i)))}
+  };
+  // each frame the glass eases toward the finger and stretches along its speed, then rounds up again when it stops
+  const tick=()=>{if(!P||!P.lifted)return;
+    const tx=target(P.fx),px=P.x;P.x=still()?tx:px+(tx-px)*.3;if(Math.abs(tx-P.x)<.05)P.x=tx;
+    const v=P.x-px;P.st+=((still()?0:Math.min(.2,Math.abs(v)/40))-P.st)*.25;
+    draw(P.x);LENS.style.transform=P.st>.002?`scale(${(1+P.st).toFixed(4)},${(1-P.st*.55).toFixed(4)})`:"";
+    const near=nearest(P.x+LENS.offsetWidth/2);if(near!==P.over){P.over=near;hap("tick")}
+    P.raf=requestAnimationFrame(tick)};
+  const lift=()=>{if(!P||P.lifted)return;P.lifted=true;P.over=null;P.st=0;mirror();nav.classList.add("lift");
+    try{nav.setPointerCapture(P.id)}catch(e){}hap("lift");P.x=target(P.fx);draw(P.x);P.over=nearest(P.x+LENS.offsetWidth/2);tick()};
+  nav.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse"||!e.isPrimary)return;
+    const r=nav.getBoundingClientRect();P={id:e.pointerId,sx:e.clientX,fx:e.clientX-r.left,lifted:false,over:null,x:0,st:0};
+    P.t=setTimeout(lift,170);
+  });
+  nav.addEventListener("pointermove",e=>{
+    if(!P||e.pointerId!==P.id)return;const r=nav.getBoundingClientRect();P.fx=e.clientX-r.left;
+    if(!P.lifted&&Math.abs(e.clientX-P.sx)>8){clearTimeout(P.t);lift()}
+  });
+  const end=e=>{
+    if(!P||e.pointerId!==P.id)return;clearTimeout(P.t);const was=P;P=null;if(!was.lifted)return; // a plain tap: the button's own click handles it
+    cancelAnimationFrame(was.raf);nav.classList.remove("lift");LENS.style.transform="";hap("end");
+    const b=nearest(target(was.fx)+LENS.offsetWidth/2);   // the tab under the finger
+    lensAt={...(lensAt||{}),x:was.x,id:"drag"};          // the settle animation starts from where the glass was
+    if(e.type==="pointerup"&&b.getAttribute("aria-selected")!=="true")b.click();else moveLens(nav.querySelector('[aria-selected="true"]'));
+    swallow=true;setTimeout(()=>swallow=false,0);         // the browser's own click after this lift must not pick another tab
+  };
+  nav.addEventListener("pointerup",end);nav.addEventListener("pointercancel",end);
+  nav.addEventListener("click",e=>{if(swallow){e.stopPropagation();e.preventDefault()}},true);
+  nav.addEventListener("contextmenu",e=>e.preventDefault());
+})();
+// A capsule W×H as a mask image whose edge fades out over f px (drawn pixel by pixel, so it works in every browser).
+const featherMask=(()=>{const C={};return(W,H,f)=>{W=Math.max(2,Math.round(W));H=Math.max(2,Math.round(H));const k=W+"x"+H+"x"+f;if(C[k])return C[k];
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),im=x.createImageData(W,H),R=H/2;
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++){const cx=Math.min(Math.max(px+.5,R),W-R),d=R-Math.hypot(px+.5-cx,py+.5-R),a=Math.max(0,Math.min(1,d/f));
+    const o=(py*W+px)*4;im.data[o]=im.data[o+1]=im.data[o+2]=0;im.data[o+3]=Math.round(a*a*(3-2*a)*255)}
+  x.putImageData(im,0,0);return C[k]=c.toDataURL()}})();
 // phone: "How it got there" and "Same roots, other words" fold to one line so the word page stays short.
 // What you open stays open next time (saved.fold).
 [["story",$("story").parentNode],["fam",$("famSec")]].forEach(([k,sec])=>{
@@ -2526,6 +2632,28 @@ function lensGlass(){
   x.putImageData(im,0,0);
   f.dataset.k=W+"x"+H;const fi=f.querySelector("feImage");fi.setAttribute("href",c.toDataURL());fi.setAttribute("width",W);fi.setAttribute("height",H);
   f.querySelector("filter").setAttribute("width",W);f.querySelector("filter").setAttribute("height",H);
+}
+// The lifted glass's lens. .mag is the lens plus a 16px margin (P) holding the tab row around it, so the rim can reach outside.
+// The map, made for the lens's exact size: inside, points are drawn from a little nearer the middle (a gentle magnification);
+// in a ~9px band along the rim they are drawn from outside the lens, so what is next to the glass bends round its edge,
+// the way a real glass edge pulls in its surroundings. Red, green and blue go slightly different distances: the soft colour
+// fringe of real glass. The map's blue channel is the capsule's shape and cuts the result to it.
+function lensWarp(W,H){
+  W=Math.round(W);H=Math.round(H);if(!W||!H)return false;
+  const P=16,MW=W+2*P,MH=H+2*P;
+  let f=$("lgLensDefs");if(f&&f.dataset.k===W+"x"+H)return true;
+  const S=28,ch=(k,m)=>`<feDisplacementMap in="SourceGraphic" in2="m" scale="${S*k}" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix type="matrix" values="${m} 0 0 0 1 0" result="c${k}"/>`;
+  if(!f){f=document.createElementNS(SVGNS,"svg");f.id="lgLensDefs";f.setAttribute("width","0");f.setAttribute("height","0");f.setAttribute("aria-hidden","true");f.style.position="absolute";document.body.append(f)}
+  f.innerHTML=`<filter id="lgLens" x="0" y="0" width="${MW}" height="${MH}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage result="m" x="0" y="0" width="${MW}" height="${MH}" preserveAspectRatio="none"/>`+
+    ch(1,"1 0 0 0 0 0 0 0 0 0 0 0 0 0 0")+ch(1.06,"0 0 0 0 0 0 1 0 0 0 0 0 0 0 0")+ch(1.12,"0 0 0 0 0 0 0 0 0 0 0 0 1 0 0")+
+    `<feComposite in="c1" in2="c1.06" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="c1.12" operator="arithmetic" k2="1" k3="1" result="rgb"/>`+
+    `<feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0" result="cap"/><feComposite in="rgb" in2="cap" operator="in"/></filter>`;
+  const c=document.createElement("canvas");c.width=MW;c.height=MH;const x=c.getContext("2d"),im=x.createImageData(MW,MH),R=H/2,band=9,cl=v=>Math.max(-1,Math.min(1,v));
+  for(let py=0;py<MH;py++)for(let px=0;px<MW;px++){
+    const qx=px+.5-P,qy=py+.5-P,cx=Math.min(Math.max(qx,R),W-R),dx=qx-cx,dy=qy-R,r=Math.hypot(dx,dy)||1,d=R-r;
+    let ox=0,oy=0;if(d>-1){const e=Math.pow(Math.max(0,1-Math.max(d,0)/band),2);ox=cl(-(qx-W/2)/(W/2)*.25+dx/r*e*.85);oy=cl(-(qy-R)/R*.18+dy/r*e*.85)}
+    const o=(py*MW+px)*4;im.data[o]=128+ox*127;im.data[o+1]=128+oy*127;im.data[o+2]=Math.round(Math.max(0,Math.min(1,d+.5))*255);im.data[o+3]=255}
+  x.putImageData(im,0,0);f.querySelector("feImage").setAttribute("href",c.toDataURL());f.dataset.k=W+"x"+H;return true;
 }
 function tThumb(){moveLens(document.querySelector('.seg [aria-selected="true"]'));lensGlass()}
 if(window.ResizeObserver){new ResizeObserver(cThumb).observe($("cW").parentNode);new ResizeObserver(tThumb).observe(document.querySelector("nav.seg"))}
