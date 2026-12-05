@@ -1,0 +1,14 @@
+{
+  "appId": "com.stemmaroots.app",
+  "appName": "Stemma",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#ffffff"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#1E6B52"
+    }
+  }
+}
