@@ -619,11 +619,22 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
 .lens{position:absolute;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s}
 .lens.on{opacity:1}
 .lens b{position:absolute;inset:0;display:block;transform-origin:50% 50%}
-.lens .gl{position:absolute;inset:0;border-radius:999px;background:var(--pill);box-shadow:var(--pillrim)}
+.lens .gl{position:absolute;inset:0;border-radius:999px;background-color:var(--pill);box-shadow:var(--pillrim)}
 @media(max-width:600px){
-  .seg{left:14px;right:14px;bottom:max(10px,calc(env(safe-area-inset-bottom) - 12px));padding:5px;border-top:0}
-  .seg button{height:52px}
+  /* phone bar: icon + small label. Scrolling down shrinks it to a short row of icons (.mini); scrolling up, reaching the
+     top or picking a tab brings it back. Width, height and labels all move on one curve, so it reads as one shape */
+  .seg{--em:cubic-bezier(.32,.72,0,1);left:14px;right:14px;bottom:max(10px,calc(env(safe-area-inset-bottom) - 8px));padding:5px;border-top:0;
+    transition:left .42s var(--em),right .42s var(--em),padding .42s var(--em)}
+  .seg button{height:44px;gap:2px;font-size:10.5px;transition:height .42s var(--em),gap .42s var(--em),color .2s}
+  .seg .ti{width:21px;height:21px}
+  .seg button>span:not(.dot){display:block;height:13px;line-height:13px;overflow:hidden;transition:opacity .2s .12s,height .42s var(--em),transform .42s var(--em)}
+  .seg .dot{top:5px;transition:top .42s var(--em)}
+  .seg.mini{left:max(14px,calc(50% - 118px));right:max(14px,calc(50% - 118px));padding:4px}
+  .seg.mini button{height:40px;gap:0}
+  .seg.mini button>span:not(.dot){opacity:0;height:0;transform:scale(.85);transition:opacity .12s,height .42s var(--em),transform .42s var(--em)}
+  .seg.mini .dot{top:7px}
 }
+@media(prefers-reduced-motion:reduce){.seg,.seg button,.seg button>span{transition:none!important}}
 /* folding sections (phone only; on wider screens they are plain headings) */
 .foldb{all:unset;display:flex;align-items:center;gap:8px;width:100%;font:inherit;color:inherit;cursor:default}
 .foldb .fc{margin-left:auto;font:500 13px Inter,sans-serif;color:var(--mute);text-transform:none;letter-spacing:0}
@@ -660,15 +671,24 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
 .lens .mrow{position:absolute;display:block}
 .lens .mrow button{position:absolute;margin:0}
 .lens .mrow button.on{color:var(--ink)}
-.lift .lens .gl{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%);
+/* lifting and landing cross-fade between the grey pill and the clear glass (colour, rim and highlight all ease together) */
+.lens .gl{transition:background-color .38s ease,box-shadow .38s ease}
+.lens .gl::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .3s ease;
+  background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%)}
+.lift .lens .gl::before{opacity:1}
+:root.isdark .lens .gl::before{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 55%)}
+.lift .lens .gl{background-color:transparent;
   box-shadow:inset 0 0 0 .5px rgba(255,255,255,.85),inset 0 1.5px 1.5px rgba(255,255,255,.95),inset 0 -1px 2px rgba(255,255,255,.55),
     inset 5px 3px 7px -4px rgba(255,110,165,.5),inset -5px -3px 7px -4px rgba(80,160,255,.5),
     inset -4px 4px 7px -5px rgba(110,220,170,.4),inset 4px -4px 7px -5px rgba(255,200,90,.4),
     0 8px 22px rgba(28,40,90,.16),0 1px 3px rgba(28,40,90,.1)}
-:root.isdark .lift .lens .gl{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 55%);
+:root.isdark .lift .lens .gl{background-color:transparent;
   box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 0 1.5px 1.5px rgba(255,255,255,.35),
     inset 5px 3px 7px -4px rgba(255,110,165,.4),inset -5px -3px 7px -4px rgba(80,160,255,.4),0 8px 22px rgba(0,0,0,.45)}
 @media(prefers-reduced-motion:reduce){.lift .lens b{transform:none}}
+/* the chosen tab's icon gets heavier: its lines thicken */
+.seg .ti .k{transition:stroke-width .2s ease}
+.seg button[aria-selected=true] .ti .k,.seg .mrow button.on .ti .k{stroke-width:2.4}
 </style>
 </head>
 <body>
@@ -681,10 +701,10 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
     <span class="streak" id="streak" hidden></span>
     <button type="button" class="icon" id="themeBtn"></button>
     <nav class="seg" role="tablist" aria-label="Sections">
-      <button type="button" role="tab" id="tabT" aria-selected="true" aria-controls="vT"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Today</span></button>
-      <button type="button" role="tab" id="tabS" aria-selected="false" aria-controls="vS"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button>
-      <button type="button" role="tab" id="tabP" aria-selected="false" aria-controls="vP"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 10h14M5 14h9M5 18h11"/><path d="M15.5 15.5h4" stroke-width="3" opacity=".45"/></svg><span>Read</span></button>
-      <button type="button" role="tab" id="tabR" aria-selected="false" aria-controls="vR"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v11M12 9c0 3.5-5 3-5 7M12 9c0 3.5 5 3 5 7"/><circle cx="7" cy="19.5" r="1.5" fill="currentColor"/><circle cx="12" cy="17.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span>Library</span><span class="dot" id="rDot" hidden></span></button>
+      <button type="button" role="tab" id="tabT" aria-selected="true" aria-controls="vT"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect class="k" x="4" y="5" width="16" height="15" rx="3"/><path class="k" d="M4 10h16M9 3v4M15 3v4"/></svg><span>Today</span></button>
+      <button type="button" role="tab" id="tabS" aria-selected="false" aria-controls="vS"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle class="k" cx="11" cy="11" r="6.5"/><path class="k" d="M16 16l4.5 4.5"/></svg><span>Search</span></button>
+      <button type="button" role="tab" id="tabP" aria-selected="false" aria-controls="vP"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="k" d="M5 6h14M5 10h14M5 14h9M5 18h11"/><path d="M15.5 15.5h4" stroke-width="3" opacity=".45"/></svg><span>Read</span></button>
+      <button type="button" role="tab" id="tabR" aria-selected="false" aria-controls="vR"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="k" d="M12 3v11M12 9c0 3.5-5 3-5 7M12 9c0 3.5 5 3 5 7"/><circle cx="7" cy="19.5" r="1.5" fill="currentColor"/><circle cx="12" cy="17.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span>Library</span><span class="dot" id="rDot" hidden></span></button>
     </nav>
   </header>
 
@@ -2508,15 +2528,22 @@ $("backT").onclick=()=>setMode("T");
 function cThumb(){thumb($(saved.cview==="words"?"cW":"cR"))}
 // the lens: span.lens (position) > b (squash and stretch) > i.gl (glass)
 const LENS=(()=>{const n=document.querySelector("nav.seg"),L=el("span","lens"),w=el("b");L.setAttribute("aria-hidden","true");w.append(el("i","gl"));L.append(w);n.prepend(L);return L})();
-let lensAt=null;
+let lensAt=null,lensLand=null; // lensLand: the lifted glass's size when a finger lets go (moveLens lands it)
 function moveLens(b){
   if(!b||!b.offsetWidth)return;
   const phone=matchMedia("(max-width:600px)").matches,ix=phone?3:0,iy=0;
   const x=b.offsetLeft+ix,y=b.offsetTop+iy,w=b.offsetWidth-2*ix,h=b.offsetHeight-2*iy;
   Object.assign(LENS.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"});
-  const from=lensAt;lensAt={x,h,id:b.id};
+  const from=lensAt,land=lensLand;lensAt={x,h,id:b.id};lensLand=null;
   if(!from||from.h!==h){requestAnimationFrame(()=>LENS.classList.add("on"));return}
-  if(from.id===b.id||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  if(land){ // a lifted glass let go: glide to the tab while it shrinks, dips a little below its size and settles, like a drop landing
+    const dx=from.x-x,nav=b.parentNode,room=dx<0?nav.clientWidth-(x+w):x,ov=Math.max(0,Math.min(Math.abs(dx)*.03,room-4))*Math.sign(dx);
+    if(dx)LENS.animate([{transform:`translateX(${dx}px)`,easing:"cubic-bezier(.25,.8,.3,1)"},{transform:`translateX(${-ov}px)`,offset:.62,easing:"cubic-bezier(.4,0,.3,1)"},{transform:"none"}],{duration:560});
+    LENS.firstChild.animate([{transform:`scale(${land.sx},${land.sy})`,easing:"cubic-bezier(.3,.6,.35,1)"},{transform:"scale(.965,1.03)",offset:.5,easing:"cubic-bezier(.45,0,.4,1)"},
+      {transform:"scale(1.012,.99)",offset:.76,easing:"ease-in-out"},{transform:"none"}],{duration:560});
+    return}
+  if(from.id===b.id)return;
   const dx=from.x-x,k=Math.min(1,Math.abs(dx)/(w*2.2)),sx=.2*k,sy=.13*k;
   // glide over, overshoot a touch and settle back; the overshoot never reaches past the bar's inner edge
   const nav=b.parentNode,room=dx<0?nav.clientWidth-(x+w):x,ov=Math.max(0,Math.min(Math.abs(dx)*.04,room-4))*Math.sign(dx);
@@ -2577,7 +2604,7 @@ function moveLens(b){
   const lift=()=>{if(!P||P.lifted)return;P.lifted=true;P.over=null;P.st=0;mirror();nav.classList.add("lift");
     try{nav.setPointerCapture(P.id)}catch(e){}hap("lift");P.x=target(P.fx);draw(P.x);P.over=nearest(P.x+LENS.offsetWidth/2);tick()};
   nav.addEventListener("pointerdown",e=>{
-    if(e.pointerType==="mouse"||!e.isPrimary)return;
+    if(e.pointerType==="mouse"||!e.isPrimary||nav.classList.contains("mini"))return; // the small bar is tap only
     const r=nav.getBoundingClientRect();P={id:e.pointerId,sx:e.clientX,fx:e.clientX-r.left,lifted:false,over:null,x:0,st:0};
     P.t=setTimeout(lift,170);
   });
@@ -2588,6 +2615,7 @@ function moveLens(b){
   const end=e=>{
     if(!P||e.pointerId!==P.id)return;clearTimeout(P.t);const was=P;P=null;if(!was.lifted)return; // a plain tap: the button's own click handles it
     cancelAnimationFrame(was.raf);nav.classList.remove("lift");LENS.style.transform="";hap("end");
+    if(!still())lensLand={sx:(1.16*(1+was.st)).toFixed(4),sy:(1.22*(1-was.st*.55)).toFixed(4)}; // the landing starts from the size it had
     const b=nearest(target(was.fx)+LENS.offsetWidth/2);   // the tab under the finger
     lensAt={...(lensAt||{}),x:was.x,id:"drag"};          // the settle animation starts from where the glass was
     if(e.type==="pointerup"&&b.getAttribute("aria-selected")!=="true")b.click();else moveLens(nav.querySelector('[aria-selected="true"]'));
@@ -2596,6 +2624,23 @@ function moveLens(b){
   nav.addEventListener("pointerup",end);nav.addEventListener("pointercancel",end);
   nav.addEventListener("click",e=>{if(swallow){e.stopPropagation();e.preventDefault()}},true);
   nav.addEventListener("contextmenu",e=>e.preventDefault());
+})();
+// Phone: the bar shrinks while you scroll down (after 24px of the same direction, so small jitters do nothing) and comes
+// back when you scroll up, near the top, or after picking a tab. The bounce past the bottom of the page is ignored.
+(()=>{
+  const nav=document.querySelector("nav.seg"),ph=matchMedia("(max-width:600px)");let y0=scrollY,acc=0;
+  const set=m=>{if(nav.classList.contains("mini")!==m)nav.classList.toggle("mini",m)};
+  addEventListener("scroll",()=>{
+    const y=scrollY,d=y-y0;y0=y;
+    if(!ph.matches){set(false);return}
+    if(nav.classList.contains("lift"))return;
+    if(y<60){acc=0;set(false);return}
+    if(y>document.documentElement.scrollHeight-innerHeight-2)return;
+    acc=Math.sign(d)===Math.sign(acc)?acc+d:d;
+    if(acc>24)set(true);else if(acc<-24)set(false);
+  },{passive:true});
+  nav.addEventListener("click",()=>{acc=0;set(false)});
+  ph.addEventListener?.("change",()=>set(false));
 })();
 // A capsule W×H as a mask image whose edge fades out over f px (drawn pixel by pixel, so it works in every browser).
 const featherMask=(()=>{const C={};return(W,H,f)=>{W=Math.max(2,Math.round(W));H=Math.max(2,Math.round(H));const k=W+"x"+H+"x"+f;if(C[k])return C[k];
@@ -2655,7 +2700,8 @@ function lensWarp(W,H){
     const o=(py*MW+px)*4;im.data[o]=128+ox*127;im.data[o+1]=128+oy*127;im.data[o+2]=Math.round(Math.max(0,Math.min(1,d+.5))*255);im.data[o+3]=255}
   x.putImageData(im,0,0);f.querySelector("feImage").setAttribute("href",c.toDataURL());f.dataset.k=W+"x"+H;return true;
 }
-function tThumb(){moveLens(document.querySelector('.seg [aria-selected="true"]'));lensGlass()}
+// the bar's size changes every frame while it shrinks or grows: the glass follows at once, the Chrome rim map once it has settled
+function tThumb(){moveLens(document.querySelector('.seg [aria-selected="true"]'));clearTimeout(tThumb.t);tThumb.t=setTimeout(lensGlass,150)}
 if(window.ResizeObserver){new ResizeObserver(cThumb).observe($("cW").parentNode);new ResizeObserver(tThumb).observe(document.querySelector("nav.seg"))}
 function cSwap(v){if(saved.cview===v)return;saved.cview=v;store.set(saved);if(v==="words")applyCView();else renderRoots();const V=$(v==="words"?"wordsView":"rootsView");V.classList.remove("cswap");void V.offsetWidth;V.classList.add("cswap")}
 $("cW").onclick=()=>cSwap("words");
