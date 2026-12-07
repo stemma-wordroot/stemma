@@ -374,7 +374,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .flag{height:36px;padding:0 4px;margin-left:4px;background:none;color:var(--mute);font:400 14px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--mute) 50%,transparent)}
 .flag:hover{color:var(--ink)}
 .report{display:grid;gap:8px}
-.report textarea{font:15px/1.4 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:80px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
+.report textarea{font:16px/1.4 Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:80px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
 .report textarea:focus{outline:none;border-color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:22px}
 .legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:6px}
@@ -569,6 +569,13 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
 @media (max-width:520px){.res .w{font-size:21px}.res p{font-size:14px}}
 @media (max-width:520px){.verdict{font-size:17px}}
 .rcards{margin-bottom:14px}.rhint{margin:8px 0 0}
+/* a very long word (Stemma takes up to 60 letters) wraps instead of pushing the page sideways */
+#recent button{max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main,.sheet,.status{overflow-wrap:break-word}.pt .w{overflow-wrap:normal} /* a word's pieces wrap between pieces, never inside one */
+/* short phones (iPhone SE): pull Today's first screen together so Daily 5's Start sits above the tab bar */
+@media(max-width:600px) and (max-height:700px){.hello{margin-bottom:12px}.hello h1{font-size:25px}.hello .sub{font-size:15px;margin-top:6px}
+  .week{margin-bottom:14px}.week i{width:26px;height:26px;border-radius:13px}.week div{gap:4px}.wkcap{margin-bottom:6px}
+  .hero{padding:18px}.tile2.hero .segs{margin:10px 0 10px}.hero .act{margin-top:0}.tile2 h3{font-size:22px}}
 .rcard{cursor:zoom-in}
 /* Recap viewer: a dark full-screen stage (as in Photos), whatever the theme */
 .rview{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;color:#fff;-webkit-user-select:none;user-select:none}
@@ -2177,7 +2184,7 @@ function recapData(){
   const start=new Date(y,m,1).getTime(),before=new Set();
   Object.values(D).forEach(e=>{if(e.t<start)e.p.forEach(([t,ty])=>{if(ty==="prefix")return;const r=ROOT_IDX.get(clean(t));if(r)before.add(r[0])})});
   const fresh=byCount.filter(r=>!before.has(r)).slice(0,4);
-  const top=[...byCount.filter(r=>type.roots.includes(r)),...byCount.filter(r=>!type.roots.includes(r))].slice(0,3).map(r=>({r,m:RMEAN.get(r)||"",n:cnt.get(r)}));
+  const top=byCount.filter(r=>type.roots.includes(r)).slice(0,3).map(r=>({r,m:RMEAN.get(r)||"",n:cnt.get(r)})); // the roots that made the type (the card names them as such)
   // strangest word: a word with at least two explained pieces; longer, self-found (not one of our lists) and drawn words win
   const lists=new Set([...WORDS_C,...WORDS_M].map(norm));
   const pieces=d=>d.parts.filter(p=>typ(p.type)!=="link"&&txt(p.meaning)).length;
@@ -2243,12 +2250,12 @@ async function recapTypeBlob(R){
     y+=46;
     cream(x,96,y,300,240,32);
     x.save();x.translate(116,y+16);x.scale(1.3,1.3);x.lineWidth=3;x.lineCap="round";x.lineJoin="round";x.strokeStyle=c.ink;EMBLEM[c.id](x,c);x.restore();
-    const words=[..."Most of your words are about".split(" ").map(s=>({s})),...(c.about+".").split(" ").map(s=>({s,b:true}))];
+    const words=[..."Your words lean most toward".split(" ").map(s=>({s})),...(c.about+".").split(" ").map(s=>({s,b:true}))];
     const F="600 44px Inter, sans-serif",B="800 44px Inter, sans-serif",L=richLines(x,words,544,F,B);
     let ty=y+120-(L.length-1)*29+15;
     L.forEach(line=>{let px=440;line.forEach(t=>{x.font=t.b?B:F;x.fillStyle=t.b?c.acc:c.ink;x.fillText(t.s,px,ty);x.font=F;px+=t.w+x.measureText(" ").width});ty+=58});
     y+=240+66;
-    x.fillStyle=c.sub;x.font="600 34px Inter, sans-serif";x.fillText("Your top "+(R.top.length>1?R.top.length+" roots":"root"),96,y);y+=24;
+    x.fillStyle=c.sub;x.font="600 34px Inter, sans-serif";x.fillText("Your "+shortName(R.type)+" root"+(R.top.length>1?"s":""),96,y);y+=24;
     const tw=(888-36)/3;
     R.top.forEach((t,i)=>{const X=96+i*(tw+18);cream(x,X,y,tw,170,28);
       x.fillStyle=c.acc;fitFont(x,t.r,800,58,34,tw-56);x.fillText(t.r,X+28,y+72);
@@ -2841,12 +2848,12 @@ function hardWord(w){
 }
 function drawPassage(){
   const t=$("pText").value.slice(0,4000);const O=$("pOut");O.replaceChildren();
-  const re=/[A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z]/g;let last=0,m,n=0;
+  const re=/[A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z]/g;let last=0,m;
   while((m=re.exec(t))){
     if(m.index>last)O.append(document.createTextNode(t.slice(last,m.index)));
     const raw=m[0],w=norm(raw.replace(/’/g,"'")).replace(/'s$/,"");
     if(w.length>=3&&/^[a-z][a-z'-]*$/.test(w)){
-      const hard=hardWord(w);const s=el("span","tw"+(hard?" hw":""),raw);s.tabIndex=hard?0:-1;s.setAttribute("role","button");s.dataset.w=w;if(hard)n++;
+      const hard=hardWord(w);const s=el("span","tw"+(hard?" hw":""),raw);s.tabIndex=hard?0:-1;s.setAttribute("role","button");s.dataset.w=w;
       const known=cache[w]||(saved.cards&&saved.cards[w]);if(known&&goodCard(known))markRead(s,known);
       s.onclick=()=>readWord(s);s.onkeydown=k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();readWord(s)}};
       O.append(s);
@@ -2854,8 +2861,12 @@ function drawPassage(){
     last=m.index+raw.length;
   }
   if(last<t.length)O.append(document.createTextNode(t.slice(last)));
-  $("pNote").textContent=n?n+(n===1?" harder word marked.":" harder words marked.")+" Tap any word.":"No harder words here. Tap any word.";
+  passNote();
 }
+// the note under a passage names both kinds of marks: dotted = a harder word, coloured = a word whose roots are already shown
+function passNote(){const O=$("pOut"),n=O.querySelectorAll(".tw.hw:not(.done)").length,k=O.querySelectorAll(".tw.done").length,bits=[];
+  if(n)bits.push(n+(n===1?" harder word dotted":" harder words dotted"));if(k)bits.push(k+(k===1?" word already split into roots":" words already split into roots"));
+  $("pNote").textContent=(bits.length?bits.join(" · ")+". ":"No harder words here. ")+"Tap any word."}
 function markRead(s,d){
   const raw=s.textContent,ps=(d.parts||[]).filter(p=>txt(p.text));
   const joined=ps.map(p=>clean(p.text)).join("");
@@ -2876,7 +2887,7 @@ function readWord(s){
   getCard(w).then(d=>{
     (S._wt||[]).forEach(clearTimeout);
     if(S.hidden||!s.classList.contains("on"))return;
-    const info=noteLookup(d);markRead(s,d);addFound([w]);markActive();
+    const info=noteLookup(d);markRead(s,d);passNote();addFound([w]);markActive();
     body.replaceChildren();
     const big=el("div","big2 split2");(d.parts||[]).forEach((p,i)=>{const e=el("span",typ(p.type),txt(p.text));e.style.setProperty("--n",i);big.append(e)});body.append(big);
     const one=rootless(d),L=el("div","rlist");
