@@ -1,5 +1,8 @@
-# CapApp-SPM
+# Stemma for iPhone
 
-This package is used to host SPM dependencies for your Capacitor project
+The Stemma website (www/) packaged as an iPhone app with Capacitor.
+App-only features: works offline, a daily reminder with that day's first Daily 5 word, the iPhone share sheet for word and Recap cards, and a light tap (haptics) when you slide between tabs.
 
-Do not modify the contents of it or there may be unintended consequences.
+Built in the cloud by Codemagic (codemagic.yaml) and delivered to TestFlight. No Mac needed.
+
+To update the app with a new version of the website: replace the files in www/ with the site's files, then run a new build in Codemagic.
