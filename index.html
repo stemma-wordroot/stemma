@@ -569,6 +569,25 @@ header{margin-bottom:18px}.brand b{font-size:23px}.brand svg{width:26px;height:2
 @media (max-width:520px){.res .w{font-size:21px}.res p{font-size:14px}}
 @media (max-width:520px){.verdict{font-size:17px}}
 .rcards{margin-bottom:14px}.rhint{margin:8px 0 0}
+.rcard{cursor:zoom-in}
+/* Recap viewer: a dark full-screen stage (as in Photos), whatever the theme */
+.rview{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;color:#fff;-webkit-user-select:none;user-select:none}
+.rvbg{position:absolute;inset:0;background:rgba(12,14,13,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.rvtop,.rvbot,.rvtrack{position:relative}
+.rvtop{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 6px}
+.rview .x{background:rgba(255,255,255,.14);color:#fff}
+.rvcount{margin:0;font:600 14px Inter,sans-serif;color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
+.rvtrack{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.rvtrack::-webkit-scrollbar{display:none}
+.rvslide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:8px 20px;box-sizing:border-box;min-height:0}
+.rvslide img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.rvbot{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 20px calc(env(safe-area-inset-bottom) + 16px)}
+.rvdots{display:flex;gap:7px}.rvdots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.32);transition:background .2s,width .2s}
+.rvdots i.on{background:#fff;width:18px}
+.rvact{background:#fff;color:#111;min-width:200px}
+.rvarr{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;padding:0;border-radius:22px;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff}
+.rvarr svg{width:20px;height:20px}.rvarr.prev{left:18px}.rvarr.next{right:18px}.rvarr:disabled{opacity:0;pointer-events:none}
+@media(pointer:coarse){.rvarr{display:none}}
 /* G2 corners everywhere (Safari, the iPhone app, Chrome): a 9-slice mask whose corners are curvature-continuous.
    --g2 is how far each corner's curve reaches along the edge (about 2.3 × the old radius; for pills, half the height).
    Where the mask isn't supported the ordinary border-radius still rounds the corner. */
@@ -2300,12 +2319,51 @@ function openRecap(){
   const flash=(b,m,back)=>{b.textContent=m;setTimeout(()=>b.textContent=back,1800)};
   const go=async(items,b,back)=>{try{const r=await shareImages(items,"My Stemma Recap");if(r!=="cancel")items.forEach(i=>track("recap-"+i.id));if(r==="saved"&&b)flash(b,"Saved",back)}catch(e){if(b)flash(b,"Couldn't save",back)}};
   const made=jobs.map(([id,make,alt])=>{
-    const f=btn("rcard");f.setAttribute("aria-label",(save?"Save ":"Share ")+alt.toLowerCase()+" card");const im=el("img");im.alt="";f.append(im);row.append(f);
-    return make(R).then(blob=>{if(!blob)throw 0;const u=URL.createObjectURL(blob);recapUrls.push(u);im.src=u;const it={blob,name:"stemma-recap-"+id+".png",id};f.onclick=()=>go([it],all,all.textContent);return it})
+    const f=btn("rcard");f.setAttribute("aria-label","See the "+alt.toLowerCase().replace(/^your /,"")+" card big");const im=el("img");im.alt="";f.append(im);row.append(f);
+    return make(R).then(blob=>{if(!blob)throw 0;const u=URL.createObjectURL(blob);recapUrls.push(u);im.src=u;return {blob,name:"stemma-recap-"+id+".png",id,url:u,alt:alt+" card",f}})
       .catch(()=>{f.replaceWith(el("p","note","Couldn't make this card. Close and try again."));return null})});
-  Promise.all(made).then(items=>{items=items.filter(Boolean);if(!items.length)return;const back=all.textContent;all.disabled=false;all.onclick=()=>go(items,all,back)});
-  {const rw=el("div","row");rw.append(all);S.append(rw)}if(jobs.length>1)S.append(el("p","note rhint","Or tap a card to "+(save?"save":"share")+" just that one."));
+  Promise.all(made).then(items=>{items=items.filter(Boolean);if(!items.length)return;const back=all.textContent;all.disabled=false;all.onclick=()=>go(items,all,back);
+    items.forEach((it,k)=>it.f.onclick=()=>recapViewer(items,k,go,save))});
+  {const rw=el("div","row");rw.append(all);S.append(rw)}S.append(el("p","note rhint","Tap a card to see it big"+(jobs.length>1?" and "+(save?"save":"share")+" just that one.":".")));
   showSheet(S);
+}
+// Full-screen look at the Recap cards: the tapped card grows out of its thumbnail; swipe (or ←/→, or the side arrows on a
+// computer) to the other card; one button shares or saves the card on screen. Close with ×, Esc, or a tap beside the card;
+// it shrinks back into its thumbnail.
+function recapViewer(items,start,go,save){
+  const n=items.length,V=el("div","rview"),bg=el("div","rvbg"),top=el("div","rvtop"),cnt=el("p","rvcount"),track=el("div","rvtrack"),bot=el("div","rvbot"),dots=el("div","rvdots");
+  V.setAttribute("role","dialog");V.setAttribute("aria-modal","true");V.setAttribute("aria-label","Recap cards");
+  const x=xBtn("Close",()=>close());top.append(x,cnt);
+  const imgs=items.map(it=>{const sl=el("div","rvslide"),im=el("img");im.src=it.url;im.alt=it.alt;im.draggable=false;sl.append(im);track.append(sl);return im});
+  items.forEach(()=>dots.append(el("i")));
+  const act=el("button","rvact",save?"Save this card":"Share this card");act.type="button";
+  bot.append(...(n>1?[dots]:[]),act);V.append(bg,top,track,bot);
+  const arrows=n>1?[["prev","Previous card","M15 5l-7 7 7 7",-1],["next","Next card","M9 5l7 7-7 7",1]].map(([c,l,d,s])=>{const b=el("button","rvarr "+c);b.type="button";b.setAttribute("aria-label",l);
+    b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;b.onclick=()=>goTo(i+s);V.append(b);return b}):[];
+  document.body.append(V);
+  let i=start,shut=false;
+  const set=k=>{i=k;cnt.textContent=n>1?(k+1)+" / "+n:"";[...dots.children].forEach((d,j)=>d.classList.toggle("on",j===k));
+    if(arrows.length){arrows[0].disabled=k===0;arrows[1].disabled=k===n-1}};
+  const goTo=k=>{k=Math.max(0,Math.min(n-1,k));track.scrollTo({left:k*track.clientWidth,behavior:reduce?"auto":"smooth"})};
+  track.scrollLeft=start*track.clientWidth;set(start);
+  track.addEventListener("scroll",()=>{const k=Math.round(track.scrollLeft/track.clientWidth);if(k!==i&&k>=0&&k<n)set(k)},{passive:true});
+  act.onclick=()=>go([items[i]],act,act.textContent);
+  track.addEventListener("click",e=>{if(e.target.tagName!=="IMG")close()});
+  const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}
+    else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();e.stopImmediatePropagation();goTo(i+(e.key==="ArrowRight"?1:-1))}
+    else if(e.key==="Tab"){const f=[...V.querySelectorAll("button:not(:disabled)")];const a=f.indexOf(document.activeElement);
+      if(e.shiftKey&&a<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}};
+  addEventListener("keydown",key,true);
+  // the card flies between its thumbnail and its place on screen
+  const fly=(k,back)=>{const im=imgs[k],th=items[k].f.querySelector("img");if(reduce||!th||!th.offsetWidth)return Promise.resolve();
+    const a=th.getBoundingClientRect(),b=im.getBoundingClientRect(),z=a.width/b.width,from={transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${z})`,borderRadius:14/z+"px"},to={transform:"none",borderRadius:"16px"};
+    im.style.transformOrigin="0 0";return im.animate(back?[to,from]:[from,to],{duration:back?260:360,easing:back?"cubic-bezier(.4,0,.2,1)":"cubic-bezier(.2,.8,.2,1)",fill:"both"}).finished.catch(()=>{})};
+  if(!reduce){bg.animate([{opacity:0},{opacity:1}],{duration:300,easing:"ease-out"});[top,bot,...arrows].forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:260,delay:140,fill:"backwards"}))}
+  fly(start,false);x.focus({preventScroll:true});
+  async function close(){if(shut)return;shut=true;removeEventListener("keydown",key,true);
+    if(!reduce){[top,bot,...arrows].forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:140,fill:"forwards"}));bg.animate([{opacity:1},{opacity:0}],{duration:280,easing:"ease-in",fill:"forwards"});
+      imgs.forEach((im,k)=>{if(k!==i)im.style.visibility="hidden"});await fly(i,true)}
+    V.remove();items[i].f.focus({preventScroll:true})}
 }
 function recapTile(){
   const R=recapData();
@@ -2515,6 +2573,12 @@ $("rep").addEventListener("submit",async e=>{
 /* ---------- keyboard: / search · 1–4 answer · Enter next · Esc close ---------- */
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){closeSheet();return}
+  // while a sheet (a modal dialog) is open, Tab and Shift+Tab go round inside it, never into the page behind
+  if(e.key==="Tab"&&!$("sheet").hidden){const S=$("sheet"),f=[...S.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.getClientRects().length);
+    if(!f.length){e.preventDefault();S.focus();return}
+    const a=document.activeElement,i=f.indexOf(a);
+    if(!S.contains(a)||(e.shiftKey&&i<=0)||(!e.shiftKey&&i===f.length-1)){e.preventDefault();(e.shiftKey?f[f.length-1]:f[0]).focus()}
+    return}
   const typing=/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName);
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==="/"){e.preventDefault();setMode("S");$("q").focus();$("q").select();return}
