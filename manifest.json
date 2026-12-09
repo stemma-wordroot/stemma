@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Stemma: Word Roots",
   "short_name": "Stemma",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Double-click any English word to see the Latin and Greek roots inside it. Build SAT, GRE and TOEFL vocabulary without flashcards.",
   "homepage_url": "https://stemmaroots.com/",
   "icons": {
