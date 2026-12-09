@@ -145,6 +145,7 @@ header{display:flex;align-items:center;gap:10px 12px;margin-bottom:26px}
 .sw[aria-disabled=true] .knob{transform:none!important;color:var(--mute)!important}
 /* chips and pills */
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+#recent{flex:1 1 100%;min-width:0;min-height:32px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#recent::-webkit-scrollbar{display:none}#recent>*{flex:none}
 .chip{font:500 14px Inter,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;height:32px;padding:0 12px;border-radius:16px;border:1px solid transparent;background:var(--wash);color:var(--ink);flex:none}
 .chip small{color:var(--mute);font-size:12px;margin-left:6px}
 .chip.miss{background:none;border-color:var(--line);color:var(--ink)}
@@ -235,7 +236,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .go:disabled{opacity:.15}
 .kbd{font:500 12px Inter,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px;flex:none}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 18px;margin-top:12px}
-.opts{display:flex;flex-wrap:wrap;gap:0 18px}
+.opts{display:flex;flex-wrap:wrap;gap:0 18px;flex-basis:100%}
 .card{border-top:1px solid var(--line);margin-top:10px;padding-top:clamp(24px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:clamp(24px,4vw,56px)}
 .intro{border-top:1px solid var(--line);margin-top:10px;padding-top:28px;max-width:560px}
 .intro p{margin:0 0 14px;font-size:17px;color:var(--ink2)}
@@ -324,9 +325,9 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .teaser .chip{background:var(--bg)}
 .teaser .ans{margin:0;font-size:15px;color:var(--ink2)}
 .teaser.cubed{background:none;padding:0;border-radius:0}.teaser.cubed .k{margin:0 0 10px}
-.cw{height:140px;perspective:1100px}@media (min-width:560px){.cw{height:118px}}
+.cw{height:140px;perspective:1100px;border-radius:16px;overflow:hidden}@media (min-width:560px){.cw{height:118px}}
 .cube{position:relative;height:100%;transform-style:preserve-3d}
-.face{position:absolute;inset:0;background:var(--wash);border-radius:16px;padding:16px 18px;backface-visibility:hidden;overflow:hidden}
+.face{position:absolute;inset:0 -24px;background:var(--wash);padding:16px 42px;backface-visibility:hidden;overflow:hidden}
 .face .tq{margin:0 0 6px}
 .now{font-size:19px;line-height:1.5;font-weight:500;margin:0;max-width:44ch;text-wrap:pretty}
 .ko{color:var(--mute);margin:2px 0 0}.ko:empty{display:none}
