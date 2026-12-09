@@ -75,9 +75,9 @@
 .steps li.on{color:var(--ink);font-weight:600}.steps li.on::before{background:var(--root);animation:pulse .7s ease-in-out infinite alternate}
 .steps li.done::before{background:var(--acc)}
 .dyk{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
-.cw{height:100px;perspective:1100px;margin:0 0 6px}
+.cw{height:100px;perspective:1100px;margin:0 0 6px;border-radius:10px;overflow:hidden}
 .cube{position:relative;height:100%;transform-style:preserve-3d;transform:translateZ(-50px)}
-.face{position:absolute;inset:0;padding:10px 12px;border-radius:10px;background:var(--wash);backface-visibility:hidden;overflow:hidden}
+.face{position:absolute;inset:0 -24px;padding:10px 36px;background:var(--wash);backface-visibility:hidden;overflow:hidden}
 .face.f0{transform:translateZ(50px)}.face.f1{transform:rotateX(-90deg) translateZ(50px)}
 .face b{display:block;font:700 15px/1.3 "Stemma Manrope",Manrope,system-ui,sans-serif;margin:0 0 3px}
 .face span{display:block;font-size:13px;line-height:1.45;color:var(--ink)}
