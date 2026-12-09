@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stemma</title>
+<style>
+@font-face{font-family:"Stemma Inter";font-weight:200 800;src:url(fonts/inter-latin.woff2) format("woff2")}
+@font-face{font-family:"Stemma Manrope";font-weight:200 800;src:url(fonts/manrope-latin.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:#fff;--ink:#141414;--mute:#5f6570;--line:#e9ebef;--wash:#f4f4f2;--acc:#1E6B52}
+@media (prefers-color-scheme:dark){:root{--bg:#16191c;--ink:#eceef2;--mute:#9aa1ac;--line:#2a2f36;--wash:#1f2328;--acc:#5FC39A}}
+*{box-sizing:border-box}
+body{margin:0;width:380px;background:var(--bg);color:var(--ink);font:14px/1.5 "Stemma Inter",system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{display:flex;align-items:center;gap:8px;padding:14px 18px 12px;font:800 17px "Stemma Manrope",system-ui,sans-serif}
+header svg{width:20px;height:20px}
+main{padding:0 18px}
+form{display:flex;gap:6px;margin:0 0 16px}
+input[type=text]{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--wash);color:var(--ink);font:15px "Stemma Inter",system-ui,sans-serif;outline:none}
+input[type=text]:focus{border-color:var(--acc);background:var(--bg)}
+form button{height:40px;padding:0 14px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:600 14px "Stemma Inter",system-ui,sans-serif;cursor:pointer}
+.label{font-size:12px;color:var(--mute);margin:0 0 6px}
+#res{padding:0 0 16px;border-bottom:1px solid var(--line)}
+.list{padding:12px 0 4px}
+.list[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:0;border-radius:8px;padding:4px 10px;background:var(--wash);color:var(--ink);font:13px "Stemma Inter",system-ui,sans-serif;cursor:pointer}
+.chips button:hover{background:var(--line)}
+details{border-top:1px solid var(--line);margin-top:12px}
+summary{cursor:pointer;list-style:none;font-size:12px;color:var(--mute);padding:10px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" ›"}
+details[open] summary::after{content:" ⌄"}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 10px;font-size:13px}
+.sw{appearance:none;width:36px;height:20px;border-radius:10px;background:var(--line);position:relative;cursor:pointer;margin:0;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw:checked{background:var(--acc)}.sw:checked::after{transform:translateX(16px)}
+.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+footer{padding:10px 18px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;justify-content:space-between}
+footer a{color:inherit;text-decoration:none}
+footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"><path d="M50 10V72"/><path d="M50 46C50 60 28 56 28 74"/><path d="M50 46C50 60 72 56 72 74"/></g><circle cx="28" cy="82" r="9" fill="#1E6B52"/><circle cx="50" cy="82" r="9" fill="#B4532A"/><circle cx="72" cy="82" r="9" fill="#3B3A8C"/></svg>
+  stemma
+</header>
+<main>
+  <form id="f" autocomplete="off"><input type="text" id="q" placeholder="Type any English word" maxlength="60" spellcheck="false" aria-label="Word" autofocus><button type="submit">Explain</button></form>
+  <p class="label" id="reslabel"></p>
+  <div id="res"></div>
+  <div class="list" id="recentBox" hidden><p class="label">Recent</p><div class="chips" id="recent"></div></div>
+  <div class="list" id="savedBox" hidden><p class="label">Saved</p><div class="chips" id="saved"></div></div>
+  <details>
+    <summary>Settings</summary>
+    <label class="set"><span>Double-click a word on any page</span><input type="checkbox" class="sw" id="dbl"></label>
+    <label class="set"><span>Korean meanings (한국어 뜻)</span><input type="checkbox" class="sw" id="ko"></label>
+    <label class="set"><span>Hanja (한자로 보면)</span><input type="checkbox" class="sw" id="hj"></label>
+  </details>
+</main>
+<footer><a href="https://stemmaroots.com/" target="_blank" rel="noopener">Daily 5 on stemmaroots.com</a><a href="https://stemmaroots.com/privacy.html" target="_blank" rel="noopener">Privacy</a></footer>
+<script src="presets.js"></script>
+<script src="card.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

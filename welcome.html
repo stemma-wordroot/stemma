@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to Stemma</title>
+<style>
+@font-face{font-family:"Stemma Inter";font-weight:200 800;src:url(fonts/inter-latin.woff2) format("woff2")}
+@font-face{font-family:"Stemma Manrope";font-weight:200 800;src:url(fonts/manrope-latin.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:#fff;--ink:#141414;--mute:#5f6570;--line:#e9ebef;--wash:#f4f4f2;--acc:#1E6B52;--prefix:#1E6B52;--root:#B4532A;--suffix:#3B3A8C}
+@media (prefers-color-scheme:dark){:root{--bg:#111315;--ink:#eceef2;--mute:#9aa1ac;--line:#2a2f36;--wash:#1f2328;--acc:#5FC39A;--prefix:#5FC39A;--root:#F08C5C;--suffix:#A3A2F2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Stemma Inter",system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:620px;margin:0 auto;padding:56px 24px 80px}
+.brand{display:flex;align-items:center;gap:8px;font:800 18px "Stemma Manrope",system-ui,sans-serif;margin:0 0 40px}
+.brand svg{width:22px;height:22px}
+h1{font:800 36px/1.15 "Stemma Manrope",system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+h1 .u{display:inline-block;padding-bottom:4px;background:linear-gradient(var(--c),var(--c)) center bottom/calc(100% - 4px) 4px no-repeat}
+.lead{color:var(--mute);margin:0 0 36px;font-size:17px}
+.steps{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:2px}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.num{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:600 12px "Stemma Inter",system-ui,sans-serif;color:var(--mute);margin-top:1px}
+.done .num{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.done .num span{display:none}.done .num::after{content:"✓"}
+.steps b{font-weight:600}
+.steps p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.try{font:400 22px/1.7 Georgia,"Times New Roman",serif;padding:24px 26px;border:1px solid var(--line);border-radius:16px;margin:0 0 16px;user-select:text}
+.pw{cursor:pointer;text-decoration:underline dotted;text-decoration-color:var(--mute);text-underline-offset:5px;text-decoration-thickness:1.5px;border-radius:4px}
+.pw:hover{background:var(--wash)}
+.pw.seen{text-decoration:underline solid;text-decoration-color:var(--acc)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 20px}
+#card{min-height:10px}
+#card .sc{width:100%;max-width:none;box-shadow:none}
+.out{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
+.out a{font:600 14px "Stemma Inter",system-ui,sans-serif;padding:9px 16px;border-radius:10px;text-decoration:none;background:var(--wash);color:var(--ink)}
+.out a.go{background:var(--ink);color:var(--bg)}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"><path d="M50 10V72"/><path d="M50 46C50 60 28 56 28 74"/><path d="M50 46C50 60 72 56 72 74"/></g><circle cx="28" cy="82" r="9" fill="#1E6B52"/><circle cx="50" cy="82" r="9" fill="#B4532A"/><circle cx="72" cy="82" r="9" fill="#3B3A8C"/></svg>
+    stemma
+  </div>
+
+  <h1>Every hard word is built from <span class="u" style="--c:var(--root)">small</span><span class="u" style="--c:var(--suffix)">er</span> ones.</h1>
+  <p class="lead">Stemma shows you the pieces, right where you're reading. Try it now.</p>
+
+  <ol class="steps">
+    <li id="s1"><span class="num"><span>1</span></span><div><b>Double-click a word below</b><p>Any of the dotted ones. A card opens with its roots.</p></div></li>
+    <li id="s2"><span class="num"><span>2</span></span><div><b>Pin Stemma to your toolbar</b><p>Click the puzzle piece at the top right of Chrome, then the pin next to Stemma. The popup keeps your recent and saved words.</p></div></li>
+    <li id="s3"><span class="num"><span>3</span></span><div><b>Read anything</b><p>News, papers, homework. Double-click any English word. <kbd>Esc</kbd> closes the card.</p></div></li>
+  </ol>
+
+  <p class="try" id="try">The diplomat gave a <span class="pw">circumspect</span> answer, but her <span class="pw">benevolent</span> tone suggested the tension was only <span class="pw">transient</span>.</p>
+  <p class="hint" id="hint">Double-click a dotted word.</p>
+  <div id="card"></div>
+
+  <div class="out">
+    <a class="go" href="https://en.wikipedia.org/wiki/Special:Random" target="_blank" rel="noopener">Try it on a random article</a>
+    <a href="https://stemmaroots.com/" target="_blank" rel="noopener">Open the Daily 5</a>
+  </div>
+</div>
+<script src="presets.js"></script>
+<script src="card.js"></script>
+<script src="welcome.js"></script>
+</body>
+</html>
