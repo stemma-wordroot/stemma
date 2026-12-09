@@ -235,7 +235,7 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .go:disabled{opacity:.15}
 .kbd{font:500 12px Inter,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px;flex:none}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 18px;margin-top:12px}
-.opts{display:flex;flex-wrap:wrap;gap:0 18px;flex-basis:100%}
+.opts{display:flex;flex-wrap:wrap;gap:0 18px}
 .card{border-top:1px solid var(--line);margin-top:10px;padding-top:clamp(24px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:clamp(24px,4vw,56px)}
 .intro{border-top:1px solid var(--line);margin-top:10px;padding-top:28px;max-width:560px}
 .intro p{margin:0 0 14px;font-size:17px;color:var(--ink2)}
@@ -323,6 +323,11 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .teaser .tq{font:600 19px/1.35 Manrope,Inter,sans-serif;margin:0 0 12px;text-wrap:balance}
 .teaser .chip{background:var(--bg)}
 .teaser .ans{margin:0;font-size:15px;color:var(--ink2)}
+.teaser.cubed{background:none;padding:0;border-radius:0}.teaser.cubed .k{margin:0 0 10px}
+.cw{height:140px;perspective:1100px}@media (min-width:560px){.cw{height:118px}}
+.cube{position:relative;height:100%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;background:var(--wash);border-radius:16px;padding:16px 18px;backface-visibility:hidden;overflow:hidden}
+.face .tq{margin:0 0 6px}
 .now{font-size:19px;line-height:1.5;font-weight:500;margin:0;max-width:44ch;text-wrap:pretty}
 .ko{color:var(--mute);margin:2px 0 0}.ko:empty{display:none}
 .eq{font:600 20px/1.35 Manrope,Inter,sans-serif;margin:22px 0 20px;text-wrap:balance}
@@ -1663,8 +1668,20 @@ function factRotate(box,w){
     if(!pool.length){seen=[];pool=FACTS.filter(f=>f[0]!==w&&f[0]!==last)}
     const f=pool[Math.floor(Math.random()*pool.length)];seenSet([...seen,f[0]]);last=f[0];return f;
   };
-  const show=()=>{const [word,t]=next();box.replaceChildren(el("p","k","Did you know?"),el("p","tq",word),el("p","ans",t));if(!reduce&&box.animate)box.animate([{opacity:0},{opacity:1}],{duration:300})};
-  show();waitT.push(setInterval(show,9000));
+  // the fact box is a cube: every few seconds it rolls forward and the next fact comes up from below
+  const cw=el("div","cw"),cube=el("div","cube"),f0=el("div","face"),f1=el("div","face");cube.append(f0,f1);cw.append(cube);
+  box.classList.add("cubed");box.replaceChildren(el("p","k","Did you know?"),cw);
+  const fill=(f,[word,t])=>f.replaceChildren(el("p","tq",word),el("p","ans",t));
+  const size=()=>{const h=cw.offsetHeight/2;cube.style.transform=`translateZ(-${h}px)`;f0.style.transform=`translateZ(${h}px)`;f1.style.transform=`rotateX(-90deg) translateZ(${h}px)`;return h};
+  fill(f0,next());size();
+  waitT.push(setInterval(()=>{
+    if(!cube.isConnected)return;
+    const f=next();
+    if(reduce||!cube.animate){fill(f0,f);return}
+    const h=size();fill(f1,f);
+    cube.animate([{transform:`translateZ(-${h}px) rotateX(0deg)`},{transform:`translateZ(-${h}px) rotateX(90deg)`}],{duration:650,easing:"cubic-bezier(.65,0,.35,1)"})
+      .onfinish=()=>{fill(f0,f);f1.replaceChildren()};
+  },6000));
 }
 
 /* each word gets its own address (?w=word), so the phone's back gesture returns to the previous word */
