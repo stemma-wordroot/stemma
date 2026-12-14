@@ -523,6 +523,29 @@ body.dnav .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 @media(min-width:761px){.sheet{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:24px;animation:pop2 .25s ease}.sheet .grab{display:none}@keyframes pop2{from{opacity:0;transform:translate(-50%,-46%)}}}
 .install{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:22px;padding:10px 12px 10px 16px;background:var(--wash);border-radius:16px;font-size:14px}
 .install p{margin:0;flex:1 1 220px}
+.wl{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px}
+.wl .wt{flex:1 1 260px;min-width:0}
+.wl h2{font:600 15px/1.4 Inter,"Noto Sans KR",sans-serif;color:var(--ink);margin:0}
+.wl p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.wl p a{color:inherit}
+.wl .wf{flex:1 1 320px;max-width:420px}
+.wl form{position:relative;display:flex;align-items:center;gap:12px;border-bottom:1.5px solid var(--line)}
+.wl form::after{content:"";position:absolute;left:0;right:0;bottom:-1.5px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--pre) 0 calc(33.3% - 3px),transparent 0 33.3%,var(--root) 0 calc(66.6% - 3px),transparent 0 66.6%,var(--suf) 0);
+  transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.32,.72,0,1)}
+.wl form:focus-within::after{transform:scaleX(1)}
+.wl input{flex:1;min-width:0;height:44px;padding:0;border:0;background:none;color:var(--ink);font:400 16px Inter,"Noto Sans KR",sans-serif}
+.wl input:focus-visible{outline:none}
+.wl input::placeholder{color:var(--mute)}
+.wl button{height:44px;padding:0 2px;background:none;color:var(--acc);font:600 15px Inter,sans-serif;flex:none;border-radius:6px}
+.wl button span{display:inline-block;margin-left:4px;transition:transform .15s ease}
+.wl button:hover span{transform:translateX(3px)}
+@media(prefers-reduced-motion:reduce){.wl form::after,.wl button span{transition:none}}
+.wl .status{margin:8px 0 0;min-height:0;font-size:14px}
+.wl .status:empty{display:none}
+.wl .status.ok{color:var(--acc)}
+.wl+footer{margin-top:28px}
+@media(max-width:520px){.wl .wf{flex-basis:100%;max-width:none}}
 .install button{height:38px;font-size:14px;padding:0 14px}
 .install .xx{background:none;color:var(--mute);width:38px;padding:0;border-radius:19px}
 .remind{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;padding:14px 0;border-top:1px solid var(--line)}
@@ -854,8 +877,46 @@ main,.sheet,.status{overflow-wrap:break-word}.pt .w{overflow-wrap:normal} /* a w
     <button type="button" id="instGo" hidden>Install</button>
     <button type="button" class="xx" id="instX" aria-label="Dismiss">✕</button>
   </div>
+  <section class="wl" id="wl" aria-labelledby="wlTitle">
+    <div class="wt">
+      <h2 id="wlTitle">Stemma app is coming</h2>
+      <p>One email when it's on the App Store, plus a few updates. Unsubscribe anytime. <a href="privacy.html">Privacy</a></p>
+    </div>
+    <div class="wf">
+      <form id="wlForm" novalidate>
+        <input type="email" id="wlEmail" name="email_address" placeholder="you@email.com" autocomplete="email" aria-label="Email address" required>
+        <button type="submit" id="wlGo">Notify me<span aria-hidden="true">→</span></button>
+      </form>
+      <div class="status" id="wlSt" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
   <footer><span>Stemma</span><a href="w/">All words</a><a href="privacy.html">Privacy</a><a href="mailto:hello@stemmaroots.com">hello@stemmaroots.com</a><button type="button" class="text" id="koShow" hidden style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Korean meanings (한국어 뜻)</button><button type="button" class="text" id="wipe" style="height:auto;font-size:13px;font-weight:400;color:var(--mute)">Erase my data on this device</button></footer>
 </div>
+<script>
+(()=>{
+  const KIT_FORM="10327217";
+  const box=document.getElementById("wl"),f=document.getElementById("wlForm"),
+        em=document.getElementById("wlEmail"),go=document.getElementById("wlGo"),st=document.getElementById("wlSt");
+  if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){box.hidden=true;return}
+  const say=(t,c)=>{st.textContent=t;st.className="status"+(c?" "+c:"")};
+  try{if(localStorage.getItem("stemma-wl")){f.hidden=true;say("You're on the list.","ok")}}catch(e){}
+  f.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const v=em.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){say("Please check your email address.","err");em.focus();return}
+    go.disabled=true;say("Sending…");
+    const url="https://app.kit.com/forms/"+KIT_FORM+"/subscriptions",body=new URLSearchParams({email_address:v});
+    let ok=false;
+    try{const r=await fetch(url,{method:"POST",body,headers:{Accept:"application/json"}});ok=r.ok}
+    catch(err){try{await fetch(url,{method:"POST",body,mode:"no-cors"});ok=true}catch(e2){}}
+    go.disabled=false;
+    if(!ok){say("Couldn't send. Check your connection and try again.","err");return}
+    try{localStorage.setItem("stemma-wl","1")}catch(e){}
+    f.hidden=true;say("Almost done: check your inbox and tap the confirm link.","ok");
+  });
+})();
+</script>
 <div class="dbar" id="dBar" hidden><button type="button" class="ghost" id="dBack">Back to Daily 5</button><button type="button" id="dNext">Next word</button></div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Root" tabindex="-1" hidden></div>
